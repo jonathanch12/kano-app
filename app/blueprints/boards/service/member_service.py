@@ -1,8 +1,8 @@
 """Board members: add by email, list, and remove."""
-from sqlalchemy import select, update
+from sqlalchemy import select
 
 from app.blueprints.boards.schema import BoardMembership, MemberSchema
-from app.blueprints.cards.schema import Card
+from app.blueprints.cards.service.assignees import remove_user_assignments
 from app.blueprints.users.schema import User
 from app.errors import BadRequest, Conflict, Forbidden, NotFound
 from app.extensions import db
@@ -83,7 +83,7 @@ def list_members(user, board_id):
 
 
 def remove_member(user, board_id, target_user_id):
-    """Soft delete a membership and clear the member's card assignments in one transaction.
+    """Soft delete a membership and that member's card assignments in one transaction.
 
     Order: 404 Board, 403 level, 404 target, then the owner and rank rules (design A15).
     """
@@ -103,11 +103,6 @@ def remove_member(user, board_id, target_user_id):
     )
     if changed == 0:
         raise NotFound("Member not found")
-    db.session.execute(
-        update(Card)
-        .where(Card.board_id == board_id, Card.assignee_id == target_user_id, active(Card))
-        .values(assignee_id=None, updated_at=ts)
-        .execution_options(synchronize_session=False)
-    )
+    remove_user_assignments(board_id, target_user_id, ts)  # same deleted_at, no Notification
     db.session.commit()
     return {"user_id": str(target_user_id)}

@@ -3,6 +3,7 @@ from sqlalchemy import select
 
 from app.blueprints.boards.schema import Board, BoardMembership
 from app.blueprints.cards.schema import Card, CardLink, ChecklistItem
+from app.blueprints.cards.service.assignees import soft_delete_assignees
 from app.blueprints.columns.schema import Column
 from app.blueprints.comments.schema import Comment
 from app.extensions import db
@@ -23,6 +24,7 @@ def soft_delete_board_tree(board_id):
         session, ChecklistItem, ChecklistItem.card_id.in_(board_cards), deleted_at=ts
     )
     soft_delete_where(session, CardLink, CardLink.card_id.in_(board_cards), deleted_at=ts)
+    soft_delete_assignees(board_cards, ts)
     soft_delete_where(session, Card, Card.board_id == board_id, deleted_at=ts)
     soft_delete_where(session, Column, Column.board_id == board_id, deleted_at=ts)
     soft_delete_where(

@@ -2,6 +2,7 @@
 from sqlalchemy import func, select
 
 from app.blueprints.cards.schema import Card, CardLink, ChecklistItem
+from app.blueprints.cards.service.assignees import soft_delete_assignees
 from app.blueprints.columns.schema import Column, ColumnSchema
 from app.blueprints.comments.schema import Comment
 from app.errors import BadRequest
@@ -44,6 +45,7 @@ def delete_column(user, column_id):
         db.session, ChecklistItem, ChecklistItem.card_id.in_(column_cards), deleted_at=ts
     )
     soft_delete_where(db.session, CardLink, CardLink.card_id.in_(column_cards), deleted_at=ts)
+    soft_delete_assignees(column_cards, ts)
     soft_delete_where(db.session, Card, Card.column_id == column_id, deleted_at=ts)
     soft_delete_where(db.session, Column, Column.column_id == column_id, deleted_at=ts)
     db.session.commit()

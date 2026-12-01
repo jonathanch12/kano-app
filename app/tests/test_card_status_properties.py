@@ -162,12 +162,12 @@ def test_assignee_is_accepted_iff_admin_manager_or_member_and_guests_get_no_noti
     headers = auth_header(board.owner)
     if on_update:
         card = make_card(column)
-        response = patch(client, headers, card.card_id, {"assignee_id": str(candidate.user_id)})
+        response = patch(client, headers, card.card_id, {"assignee_ids": [str(candidate.user_id)]})
         assert_envelope(response, 200 if allowed else 400)
     else:
         response = client.post(
             f"/api/columns/{column.column_id}/cards",
-            json={"title": "T", "assignee_id": str(candidate.user_id)},
+            json={"title": "T", "assignee_ids": [str(candidate.user_id)]},
             headers=headers,
         )
         assert_envelope(response, 201 if allowed else 400)
@@ -182,7 +182,7 @@ def test_assignee_is_accepted_iff_admin_manager_or_member_and_guests_get_no_noti
     st.one_of(st.none(), st.sampled_from(STATUSES)),
 )
 def test_partial_update_changes_only_supplied_fields_plus_completed_at(
-    client, reset_database, make_board, make_column, make_card, auth_header, fetch, title, status
+    client, reset_database, make_board, make_column, make_card, auth_header, fetch, assignee_of, title, status
 ):
     reset_database()
     board = make_board()
@@ -194,5 +194,5 @@ def test_partial_update_changes_only_supplied_fields_plus_completed_at(
     stored = row(fetch, card.card_id)
     assert stored.title == (title if title is not None else "Original")
     assert stored.status == (status if status is not None else "NOT_STARTED")
-    assert (stored.description, stored.labels, stored.assignee_id) == ("Kept", ["a"], None)
+    assert (stored.description, stored.labels, assignee_of(card.card_id)) == ("Kept", ["a"], None)
     assert (stored.completed_at is not None) == (stored.status == "DONE")

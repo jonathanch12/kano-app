@@ -11,7 +11,7 @@ from helpers import assert_envelope
 pytestmark = pytest.mark.e2e
 
 DETAIL_FIELDS = {
-    "card_id", "board_id", "column_id", "title", "description", "due_date", "labels", "assignee",
+    "card_id", "board_id", "column_id", "title", "description", "due_date", "labels", "assignees",
     "order", "status", "completed_at", "created_at", "updated_at", "checklist_done",
     "checklist_total", "link_count", "checklist", "links",
 }
@@ -187,7 +187,7 @@ def _seed_children(app, board, count_cards, items_per_card, links_per_card, user
         db.session.commit()
 
 
-def test_board_detail_query_count_is_5_and_the_same_for_10_and_500_cards(
+def test_board_detail_query_count_is_6_and_the_same_for_10_and_500_cards(
     client, app, make_board, auth_header, query_counter
 ):
     small, large = make_board(), make_board()
@@ -200,7 +200,7 @@ def test_board_detail_query_count_is_5_and_the_same_for_10_and_500_cards(
         counts[name] = counter.count
         card = data["columns"][0]["cards"][0]
         assert (card["checklist_done"], card["checklist_total"], card["link_count"]) == (2, 3, 2)
-    assert counts["small"] == counts["large"] == 5, counts
+    assert counts["small"] == counts["large"] == 6, counts
 
 
 @pytest.mark.perf
@@ -246,7 +246,7 @@ def test_property_counts_match_the_rows_and_the_query_count_is_constant(
         expected[str(card.card_id)] = (sum(live), len(live), links.count(False))
     with query_counter() as counter:
         data = assert_envelope(client.get(f"/api/boards/{board.board_id}", headers=auth_header(board.owner)), 200)
-    assert counter.count == 5, counter.statements
+    assert counter.count == 6, counter.statements  # V16: 6 with the assignees query
     shown = {
         c["card_id"]: (c["checklist_done"], c["checklist_total"], c["link_count"])
         for c in data["columns"][0]["cards"]

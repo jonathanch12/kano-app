@@ -142,7 +142,7 @@ def test_a_member_token_may_not_repeat_but_the_two_columns_are_independent(app, 
     assert execute(app, sql, id=uuid.uuid4(), **kwargs) == UNIQUE_VIOLATION
 
 
-def test_the_schema_has_exactly_the_nine_application_tables(app):
+def test_the_schema_has_exactly_the_application_tables(app):
     from app.extensions import db
 
     with app.app_context():
@@ -152,7 +152,7 @@ def test_the_schema_has_exactly_the_nine_application_tables(app):
     tables = set(rows) - {"alembic_version"}
     assert tables == {
         "users", "boards", "board_memberships", "columns", "cards", "comments", "notifications",
-        "checklist_items", "card_links",
+        "checklist_items", "card_links", "card_assignees",
     }, f"Unexpected tables {sorted(tables)}. {REVIEW_HINT}"
 
 

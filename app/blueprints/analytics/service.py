@@ -3,7 +3,7 @@ from sqlalchemy import and_, func, select
 
 from app.blueprints.analytics.schema import AnalyticsSchema
 from app.blueprints.boards.schema import BoardMembership
-from app.blueprints.cards.schema import Card
+from app.blueprints.cards.schema import Card, CardAssignee
 from app.blueprints.columns.schema import Column
 from app.blueprints.comments.schema import Comment
 from app.blueprints.users.schema import User
@@ -44,9 +44,10 @@ def _completed_this_week(board_id, now):
 
 def _member_activity(board_id):
     assigned = (
-        select(Card.assignee_id.label("user_id"), func.count(Card.card_id).label("n"))
-        .where(Card.board_id == board_id, active(Card), Card.assignee_id.is_not(None))
-        .group_by(Card.assignee_id)
+        select(CardAssignee.user_id.label("user_id"), func.count(Card.card_id).label("n"))
+        .join(Card, Card.card_id == CardAssignee.card_id)
+        .where(Card.board_id == board_id, active(Card), active(CardAssignee))
+        .group_by(CardAssignee.user_id)
         .subquery()
     )
     written = (

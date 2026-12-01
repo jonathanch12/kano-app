@@ -95,7 +95,7 @@ def test_list_members_in_creation_order(client, make_board, make_member, auth_he
 
 
 def test_remove_member_clears_assignments_and_blocks_access(
-    client, make_board, make_member, make_column, make_card, auth_header, fetch
+    client, make_board, make_member, make_column, make_card, auth_header, fetch, assignee_of
 ):
     from app.blueprints.cards.schema import Card
 
@@ -109,9 +109,9 @@ def test_remove_member_clears_assignments_and_blocks_access(
     other_card = make_card(make_column(other_board), "other board", assignee=removed)
     data = assert_envelope(client.delete(member_url(board, removed), headers=auth_header(board.owner)), 200)
     assert data == {"user_id": str(removed.user_id)}
-    assert fetch(Card, mine.card_id).assignee_id is None
-    assert fetch(Card, theirs.card_id).assignee_id == kept.user_id
-    assert fetch(Card, other_card.card_id).assignee_id == removed.user_id
+    assert assignee_of(mine.card_id) is None
+    assert assignee_of(theirs.card_id) == kept.user_id
+    assert assignee_of(other_card.card_id) == removed.user_id
     assert_envelope(client.get(f"/api/boards/{board.board_id}", headers=auth_header(removed)), 403)
     assert_envelope(client.get(members_url(board), headers=auth_header(removed)), 403)
     listed = assert_envelope(client.get(members_url(board), headers=auth_header(board.owner)), 200)
@@ -210,7 +210,7 @@ def test_membership_can_be_recreated_after_removal(
 @DB_SETTINGS
 @given(st.integers(min_value=0, max_value=4), st.integers(min_value=0, max_value=4))
 def test_removal_clears_only_the_removed_members_cards(
-    client, reset_database, make_board, make_member, make_column, make_card, auth_header, fetch, mine, others
+    client, reset_database, make_board, make_member, make_column, make_card, auth_header, fetch, assignee_of, mine, others
 ):
     from app.blueprints.cards.schema import Card
 
@@ -222,5 +222,5 @@ def test_removal_clears_only_the_removed_members_cards(
     removed_cards = [make_card(column, assignee=removed) for _ in range(mine)]
     kept_cards = [make_card(column, assignee=kept) for _ in range(others)]
     assert_envelope(client.delete(member_url(board, removed), headers=auth_header(board.owner)), 200)
-    assert all(fetch(Card, c.card_id).assignee_id is None for c in removed_cards)
-    assert all(fetch(Card, c.card_id).assignee_id == kept.user_id for c in kept_cards)
+    assert all(assignee_of(c.card_id) is None for c in removed_cards)
+    assert all(assignee_of(c.card_id) == kept.user_id for c in kept_cards)

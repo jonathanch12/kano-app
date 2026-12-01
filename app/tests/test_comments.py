@@ -236,7 +236,8 @@ def test_unassigned_card_notifies_only_the_admin_and_admin_author_nobody(client,
     assert_envelope(client.post(comments_url(card), json={"content": "hi"}, headers=auth_header(plain)), 201)
     assert len(notes(admin)) == 1 and notes(assignee) == []
     assert_envelope(client.post(comments_url(card), json={"content": "again"}, headers=auth_header(admin)), 201)
-    assert len(notes(admin)) == 1 and notes(assignee) == [] and notes(plain) == []
+    # V16: the earlier commenter (plain) is a Card_Participant, so the admin's second comment reaches them
+    assert len(notes(admin)) == 1 and notes(assignee) == [] and len(notes(plain)) == 1
 
 
 def test_rejected_comment_creates_no_notification(client, setup, auth_header, count_rows):

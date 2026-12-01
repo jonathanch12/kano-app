@@ -2770,20 +2770,20 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
 
 **V16 revision (requirements V16, design V16).** V16 replaces the single Card assignee by 0 to 10 assignees in the new table `card_assignees` (Requirements 49 to 51 and the amended criteria; design A23 to A25, B28 to B30, D28 to D33, Properties 84 to 94, "V16 data models and migration"). All tasks 1 to 70.8 stay exactly as written (text, checkboxes, waves); a checked box of an earlier task describes the V15 state and does not claim V16 behaviour. The new tasks 71 to 86 are appended below, all unchecked, in the V12 style. A V16 task that changes earlier work names the task it supersedes, and the earlier task stays as history. Every V16 backend task reads `guidelines/backend.md` and `guidelines/database.md`, and every V16 frontend task reads `guidelines/frontend.md` and `guidelines/design-system.md`, before generating code (read only: an agent task never modifies `guidelines/`); the frontend tasks also note `web/AGENTS.md` (read the relevant Next.js docs in `web/node_modules/next/dist/docs/` before using any Next API). Every file stays at or below 300 lines.
 
-- [ ] 71. Phase 40 (V16): Backend model, pure rules, schemas, helper, and pure notification functions (no database needed to write; blocked tasks follow task 72)
-  - [ ] 71.1 Add the `CardAssignee` model and change the `Card` model
+- [x] 71. Phase 40 (V16): Backend model, pure rules, schemas, helper, and pure notification functions (no database needed to write; blocked tasks follow task 72)
+  - [x] 71.1 Add the `CardAssignee` model and change the `Card` model
     - Create `app/blueprints/cards/schema/assignee_model.py` with `CardAssignee` (`card_assignees`, PK `card_assignee_id`, `card_id`, `user_id`, `SoftDeleteMixin`, FKs `fk_card_assignees_cards` and `fk_card_assignees_users`, partial unique index `uq_card_assignees_card_user_active` on (`card_id`, `user_id`) with `postgresql_where=db.text("is_deleted = false")`, `ix_card_assignees_card_id`, `ix_card_assignees_user_id`)
     - In `app/blueprints/cards/schema/card_model.py` remove the column `assignee_id`, the foreign key `fk_cards_users`, the index `ix_cards_assignee_id`, and the relationship `assignee`; add `assignees = db.relationship("CardAssignee", primaryjoin=..., lazy="raise", viewonly=True)`; make the new model importable from the `cards` schema package so Alembic sees 10 tables; reference other models by string name only
     - Supersedes the `assignee_id` and `Card.assignee` parts of tasks 3.2 and 3.3 (they stay as history)
     - _Requirements: 1.4, 1.9, 2.2, 2.18, 2.19, 29.3_
     - _Design: A23 (Model), Data Models "V16 data models and migration", D28_
 
-  - [ ] 71.2 Add the pure assignee rules
+  - [x] 71.2 Add the pure assignee rules
     - Create `app/blueprints/cards/service/assignee_rules.py` (no database or Flask import): `MAX_ASSIGNEES = 10`, `validate_assignee_ids(value) -> list[UUID]` (a list, at most 10 items, each a valid UUID string, no duplicates after parsing, so the same id with and without hyphens is a duplicate; the error message names `assignee_ids`), and `diff_assignees(current, new) -> (added, removed, kept)` on sets
     - _Requirements: 49.4, 49.5, 49.6, 2.18_
     - _Design: A23 (Validation layers, Service flow), D30_
 
-  - [ ] 71.3 Change the card schemas
+  - [x] 71.3 Change the card schemas
     - In `app/blueprints/cards/schema/card_schemas.py` add `assignee_ids = fields.List(fields.UUID(), allow_none=False, validate=...)` (using `validate_assignee_ids`) to `CardCreateSchema` and `CardUpdateSchema`; add `CardAssigneeSchema` (`user_id`, `name`) and the field `assignees` (`attribute="assignee_list"`) to `CardSchema`, `CardSearchSchema`, and the board detail Card schema; remove `assignee` and `assignee_id` from every schema; add a `@validates_schema(pass_original=True)` hook that raises a `ValidationError` naming `assignee_id` when the raw body has that key (also together with a valid `assignee_ids`); check `app/blueprints/users/schema.py`, which also mentions `assignee`, and change it only if it serializes the single assignee
     - The route validates the body before the service checks the role (request lifecycle unchanged, Open issue 79): a Board_Guest who sends `assignee_id` gets 400, and nothing changes in either case; this is the design's reading and is recorded in the V16 Notes
     - Supersedes the `assignee_id` parts of tasks 8.1, 8.2, and 11.1 to 11.5 (they stay as history)
@@ -2791,19 +2791,19 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: A23 (Request contract, Validation layers 1), Open issue 79_
     - Depends on: 71.1, 71.2
 
-  - [ ] 71.4 Add the helper `assert_assignees_are_writers`
+  - [x] 71.4 Add the helper `assert_assignees_are_writers`
     - In the shared permissions module (the repository has it as the package `app/permissions/`: `helpers.py` and `__init__.py`, while Requirement 1 criterion 5 names `permissions.py`; see the V16 Notes) add `assert_assignees_are_writers(board_id, user_ids)`: no query for an empty list; otherwise one query that selects the user ids with a non-deleted Board_Membership of the role `admin`, `manager`, or `member` on the Board, and a 400 whose message names `assignee_ids` when the found set differs from the requested set (a guest, a removed member, a non-participant, and an unknown id all fail)
     - Remove `assert_assignee_is_writer` and its export, and update every caller listed by `grep assignee_is_writer app/` (the card service in task 73.2); `docs/backend-v6-design-notes.md` stays as history
     - _Requirements: 49.7, 11.5, 11.22, 43.2, 1.6_
     - _Design: A23 (Validation layers 3), A4-V6 and A15 helper rows (V16 markers), D29_
 
-  - [ ] 71.5 Add the pure notification recipient functions
+  - [x] 71.5 Add the pure notification recipient functions
     - In `app/blueprints/notifications/service/notification_service.py` (pure part, no database import) add `NOTIFIABLE_ROLES = ("admin", "manager", "member")`, `assignment_recipients(added, current_user_id)` (the added Users except the actor, sorted by `str`), and `comment_recipients(author_id, assignee_ids, admin_id, commenter_ids, active_roles)` (the union of assignees, earlier commenters, and the admin, minus the author, filtered to the Users whose active role is in `NOTIFIABLE_ROLES`, sorted by `str`, no duplicates)
     - _Requirements: 13.1, 13.2, 13.12_
     - _Design: A24 (Pure functions), D31_
 
-- [ ] 72. Phase 41 (V16): [MANUAL] Migration_Step for `card_assignees` (blocks every task that needs the table)
-  - [ ] 72.1 [MANUAL] Generate, hand-edit, and run the V16 migration on the development and test databases
+- [x] 72. Phase 41 (V16): [MANUAL] Migration_Step for `card_assignees` (blocks every task that needs the table)
+  - [x] 72.1 [MANUAL] Generate, hand-edit, and run the V16 migration on the development and test databases
     - NOT executed by the agent, and no migration script is written or committed by an agent task (Requirement 3 criterion 12, as for task 45.1). From `app/` with the venv active and the V16 models of task 71.1 in place: run `flask db migrate -m "V16 card_assignees"`; open the generated file and edit it by hand so that the steps run in this order: (a) `op.create_table("card_assignees", ...)` with `fk_card_assignees_cards`, `fk_card_assignees_users`, the partial unique index `uq_card_assignees_card_user_active` (`unique=True`, `postgresql_where=sa.text("is_deleted = false")`), `ix_card_assignees_card_id`, and `ix_card_assignees_user_id`; (b) the hand-written data copy that inserts one `card_assignees` row for every Card with a non-null `assignee_id`, with a Python-generated `card_assignee_id` (`uuid.uuid4()`), `created_at` and `updated_at` of the migration time, and `is_deleted` and `deleted_at` copied from that Card (the code of the design section "V16 migration" step (b)); (c) `op.drop_index("ix_cards_assignee_id", table_name="cards")`; (d) `op.drop_constraint("fk_cards_users", "cards", type_="foreignkey")` and `op.drop_column("cards", "assignee_id")`. Autogenerate does not copy data, so step (b) stands before (c) and (d); if (b) is forgotten, `flask db upgrade` succeeds and every assignment is lost silently (Open issue 86)
     - Before the upgrade run `SELECT count(*) FROM cards WHERE assignee_id IS NOT NULL`, and after it `SELECT count(*) FROM card_assignees`; the two numbers must be equal. Then run `flask db upgrade` against the local development database and against the test database (`DATABASE_URL` and `TEST_DATABASE_URL` as in task 4.2 and 45.1)
     - The deployed database is NOT migrated by this task: it is migrated with the same edited file in task 84, before the V16 API is deployed (Open issue 85)
@@ -2812,20 +2812,20 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Data Models "V16 data models and migration" (steps (a) to (d)), Part D V16 notes (Migration), Open issues 85 and 86_
     - Depends on: 71.1
 
-  - [ ] 72.2 [MANUAL] Verify the schema and decide the downgrade
+  - [x] 72.2 [MANUAL] Verify the schema and decide the downgrade
     - NOT executed by the agent. Check in `psql` or the SQL console on both databases: `information_schema` lists exactly the 10 tables (users, boards, board_memberships, columns, cards, comments, notifications, checklist_items, card_links, card_assignees); `cards` has no column `assignee_id` and no index `ix_cards_assignee_id`; `card_assignees` has the two named foreign keys, the two plain indexes, and the partial unique index with its `WHERE is_deleted = false`; the two counts of task 72.1 are equal; a soft deleted Card that had an assignee has a soft deleted `card_assignees` row with the same `deleted_at`. Decide the downgrade (Open issue 85): either a lossy `downgrade()` that re-adds `assignee_id`, its FK, and its index and sets it from the earliest non-deleted row of each Card, or `raise NotImplementedError`; record the decision and the counts in `docs/deployment.md` (task 81.3 copies them)
     - _Requirements: 3.12, 2.18, 2.19, 1.9_
     - _Design: Data Models "V16 data models and migration" (Downgrade), Part D V16 notes (Migration), Open issues 85 and 86_
     - Depends on: 72.1
 
-- [ ] 73. Phase 42 (V16): Backend services, cascades, notifications, board detail, My Tasks, analytics, overdue, and OpenAPI
-  - [ ] 73.1 Add the assignee service module
+- [x] 73. Phase 42 (V16): Backend services, cascades, notifications, board detail, My Tasks, analytics, overdue, and OpenAPI
+  - [x] 73.1 Add the assignee service module
     - Create `app/blueprints/cards/service/assignees.py`: `assignees_for_cards(card_ids)` (one query for any number of Cards: `card_assignees` joined to `users`, non-deleted rows and non-deleted users, ordered by `created_at` then `user_id`, a dict of card id to a list of `{user_id, name}` with an empty list for a Card without rows), `apply_assignee_change(card, new_ids, now)` (reads the current set, uses `diff_assignees`, soft deletes the removed rows with `deleted_at=now`, inserts the added rows in `str` order with one shared `created_at`, and returns `(added, removed, kept)`), `remove_user_assignments(board_id, user_id, deleted_at)` (one bulk UPDATE of that User's non-deleted rows on the Cards of the Board), and `soft_delete_assignees(card_ids_subquery, deleted_at)`
     - _Requirements: 49.1, 49.2, 49.3, 49.10, 2.18, 8.11_
     - _Design: A23 (Service flow, Read side, Member removal), D30_
     - Depends on: 71.2, 71.3, 72.2
 
-  - [ ] 73.2 Change the card service: diff, validation order, and assignment notifications
+  - [x] 73.2 Change the card service: diff, validation order, and assignment notifications
     - In `app/blueprints/cards/service/card_service.py`: `create_card` runs the route validation, `get_column_for_writer`, `assert_assignees_are_writers`, inserts the Card (flush), calls `apply_assignee_change`, creates one `assignment` Notification for each User of `assignment_recipients(added, current_user_id)`, sets `card.assignee_list` from `assignees_for_cards`, and commits once; `update_card` takes the `FOR UPDATE` row lock when `assignee_ids` is present, runs the helper before any write so a 400 changes no other field of the request, applies the other fields (the status rule is unchanged), calls `apply_assignee_change`, notifies only the newly added Users except the actor (none for kept, none for removed, none when the set is the same in another order, none for a PATCH without `assignee_ids`), and commits once; the PATCH of the position sets `assignee_list` for its response; the old single-assignee code and the `assignee_id` handling are removed
     - Every Card response (create, update, position) carries `assignees` and no `assignee` or `assignee_id`; a body with `assignee_id` gives 400 (task 71.3)
     - Supersedes the single-assignee parts of tasks 8.1, 8.2, 8.4, 10.1, 10.2, 46.11, and 46.12 (they stay as history)
@@ -2833,76 +2833,76 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: A23 (Service flow, table of the V16 write paths), A24 (Assignment on create and update)_
     - Depends on: 71.2, 71.3, 71.4, 71.5, 73.1
 
-  - [ ] 73.3 Change the comment recipient rule
+  - [x] 73.3 Change the comment recipient rule
     - In `app/blueprints/comments/service.py` `create_comment`: after `get_card_for_writer`, and before the new Comment is added, read the earlier commenters (`DISTINCT author_id` of the non-deleted Comments on the Card), the Card's assignee user ids from `card_assignees`, and the Board_Admin (`board.created_by`); read `active_roles` from the non-deleted Board_Memberships of the union; insert the Comment; create one `comment` Notification (message `<author name> commented on "<title>"`, at most 255 characters) for each User of `comment_recipients(...)`. A guest (also one who commented before a role change), the author, and a User with no active membership get none; a User whose only Comments are soft deleted and who is neither an assignee nor the admin gets none; there is no per-recipient query
     - Supersedes the V1 to V15 rule "assignee of the Card or Board_Admin" in tasks 10.1 and 10.2 (they stay as history)
     - _Requirements: 13.2, 13.12, 12.1_
     - _Design: A24 (`comments/service.create_comment`), D31_
     - Depends on: 71.5, 72.2
 
-  - [ ] 73.4 Check and state the notification payload
+  - [x] 73.4 Check and state the notification payload
     - In the Notification schema and `GET /api/notifications`, return `card_id` and `board_id` for every item, also when the Card is soft deleted later; `board_id` comes from the denormalized column of D11, so no join with `cards` is added; the Notification types and the check constraint stay `assignment` and `comment` (no Notification migration); if either field is already returned, only the test (task 74.7) and the OpenAPI text (task 73.11) are added
     - _Requirements: 13.13, 13.14_
     - _Design: A24 (GET `/api/notifications`), A11 shape row (V16), D11_
     - Depends on: 72.2
 
-  - [ ] 73.5 Change the board detail query plan to 6 queries
+  - [x] 73.5 Change the board detail query plan to 6 queries
     - In `app/blueprints/boards/service/board_service.py` (and the cards loading code it uses) remove `joinedload` on the assignee from query 4 (Cards), keep the grouped counts query, and add query 6, one call of `assignees_for_cards(all card ids of the Board)`, then set `assignee_list` on each Card; the total is the user lookup, the Board with its membership, the Columns, the Cards, the counts, and the assignees: 6 statements, identical for 0, 10, and 500 Cards; no `assignee` or `assignee_id` key in the Card JSON
     - Supersedes the five-query plan of tasks 8.1 and 46.2 (they stay as history)
     - _Requirements: 29.2, 44.4, 49.9, 49.10_
     - _Design: A9 and A18 V16 notes, A25, D21 (V16 marker), Correctness Property 71 (extended)_
     - Depends on: 71.3, 73.1, 72.2
 
-  - [ ] 73.6 Soft delete `card_assignees` in the cascades
+  - [x] 73.6 Soft delete `card_assignees` in the cascades
     - In `app/blueprints/boards/service/cascade.py` (Board and Column) and the card delete service (Card) add one bulk `UPDATE card_assignees SET is_deleted = true, deleted_at = <shared value> WHERE card_id IN (<Card ids of the Board | the Column | the Card>) AND is_deleted = false`, using the shared `deleted_at` of the cascade and `soft_delete_assignees`; rows deleted earlier keep their own `deleted_at`; a failure rolls back the whole transaction
     - _Requirements: 2.9, 2.10, 2.11, 2.13_
     - _Design: A5 and A17 V16 markers, A23 (Member removal, role change, and cascades), Correctness Property 90_
     - Depends on: 73.1, 72.2
 
-  - [ ] 73.7 Change member removal and the role change to `guest`
+  - [x] 73.7 Change member removal and the role change to `guest`
     - In `app/blueprints/boards/service/member_service.py` (`remove_member`) and `role_service.py` (`change_role` to `guest`) replace the old "set `assignee_id` to NULL on the Cards of the Board" with `remove_user_assignments(board_id, user_id, deleted_at)` inside the same transaction and with the same `deleted_at` as the membership change; the other assignees of the same Cards stay unchanged; no Notification is created; a role change to `manager` keeps the assignments
     - Supersedes the single-assignee clearing of tasks 25.3, 25.4, 46.11, and 46.12 (they stay as history)
     - _Requirements: 8.11, 43.10, 13.3_
     - _Design: A20 V16 markers, A23 (Member removal, role change, and cascades), Correctness Property 90_
     - Depends on: 73.1, 72.2
 
-  - [ ] 73.8 Change My Tasks and card search
+  - [x] 73.8 Change My Tasks and card search
     - In `app/blueprints/cards/service/search_service.py` `assignee=me` selects the non-deleted Cards, on non-deleted Boards, with `Card.card_id IN (SELECT card_id FROM card_assignees WHERE user_id = :me AND is_deleted = false)` (an IN or EXISTS test, never a join that duplicates a Card), so a Card with two assignees is returned once to each of them with its full `assignees` list; search by `q` and My Tasks call `assignees_for_cards` once for the returned page; the query parameter keeps the name `assignee=me`
     - Supersedes the single-assignee filter of tasks 11.x, 25.6, and 46.15 (they stay as history)
     - _Requirements: 11.10, 25.6, 49.1, 49.10_
     - _Design: A10 V16 note, A25, Correctness Property 91_
     - Depends on: 73.1, 72.2
 
-  - [ ] 73.9 Change the analytics member activity
+  - [x] 73.9 Change the analytics member activity
     - In `app/blueprints/analytics/service.py` count, for each Board_Member (the roles `admin`, `manager`, and `member`), the non-deleted Cards of the Board with a non-deleted `card_assignees` row of that member, so a Card with two assignees counts once for each and the sum can exceed the number of Cards; Comments are counted as before; 0 when none; no extra query beyond the aggregate
     - Supersedes the single-assignee count of tasks 14.5 and 46.17 (they stay as history)
     - _Requirements: 14.4_
     - _Design: A8 V16 comment, Correctness Property 91 (analytics part)_
     - Depends on: 72.2
 
-  - [ ] 73.10 Change the overdue list to every assignee
+  - [x] 73.10 Change the overdue list to every assignee
     - In `app/blueprints/notifications/service/overdue_service.py` return an Overdue_Card to every assignee who holds the role `admin`, `manager`, or `member`, and an unassigned Card (no non-deleted `card_assignees` row) only to the `admin` and `manager`; use EXISTS and NOT EXISTS inside the one query (no extra query, `total` unchanged); `URGENT` is not done, a Card due today is not overdue, and a guest-only User gets an empty list as before
     - Supersedes the single-assignee conditions of tasks 44.x and 46.x for overdue (they stay as history)
     - _Requirements: 40.2_
     - _Design: A19 V16 marker and code comment, Correctness Property 91 (overdue part)_
     - Depends on: 72.2
 
-  - [ ] 73.11 Update `app/openapi.yaml` for the breaking change
+  - [x] 73.11 Update `app/openapi.yaml` for the breaking change
     - Replace `assignee` with `assignees: [{user_id, name}]` in every Card example and schema (board detail, search, My Tasks, create, update, position); replace `assignee_id` with `assignee_ids` (list of at most 10 distinct UUID strings, optional, `[]` clears, an absent field leaves the list unchanged) in the POST and PATCH bodies; state that `assignee_id` gives 400 and that the change is a breaking change of the API contract; update the 400 text of POST and PATCH (more than 10, duplicates, not a list or null, malformed UUID, a guest, a removed member, a non-participant, an unknown id); update the texts of the member removal and role change (they remove that User's assignments and create no notification); list `card_id` and `board_id` as required in the notification item; raise the document version (the V6 change to 2.0.0 is the precedent); the board detail text says 6 queries where it names the number
     - Supersedes the V15 OpenAPI examples at the lines that name `assignee` and `assignee_id` (kept in git history)
     - _Requirements: 49.11, 13.13_
     - _Design: A25 (contract change), Part D V16 notes (Deployment order)_
     - Depends on: 73.2, 73.3, 73.4, 73.5, 73.7, 73.8
 
-- [ ] 74. Phase 43 (V16): Backend tests (pytest)
-  - [ ] 74.1 Update the existing tests and fixtures that the V16 changes break
+- [x] 74. Phase 43 (V16): Backend tests (pytest)
+  - [x] 74.1 Update the existing tests and fixtures that the V16 changes break
     - Update, never delete, skip, or weaken (Requirement 51 criterion 5): `app/tests/data_fixtures.py` and the factories (a Card is made with `assignees` through `card_assignees` rows, no `assignee_id`), and every test that sends `assignee_id`, reads `assignee`, or counts five queries; the files that name `assignee` today are `test_analytics.py`, `test_card_detail.py`, `test_card_notifications.py`, `test_card_search.py`, `test_card_status.py`, `test_card_status_properties.py`, `test_cards_position.py`, `test_cards_properties.py`, `test_comments.py`, `test_members.py`, `test_notifications.py`, `test_overdue.py`, `test_performance.py`, `test_role_change.py`, `test_soft_delete.py`, and `test_v11_hygiene.py`; also check `test_envelope_status.py`, `test_infrastructure.py`, `test_models_metadata.py` (10 tables, no `assignee_id`), `test_role_levels.py`, and `test_tokens.py`, which `grep` lists; the test-database safety check expects the 10 table names; the board detail query assertions of the old tests change from 5 to 6
     - Supersedes the single-assignee assertions of tasks 5.1, 8.x, 11.x, 14.x, 27.x, and 46.x (they stay as history)
     - _Requirements: 51.5, 31.8, 33.22, 33.25_
     - _Design: Testing Strategy V16 additions (first paragraph)_
     - Depends on: 73.2, 73.3, 73.4, 73.5, 73.6, 73.7, 73.8, 73.9, 73.10
 
-  - [ ] 74.2 Write `test_assignee_rules.py` (pure and schema level)
+  - [x] 74.2 Write `test_assignee_rules.py` (pure and schema level)
     - Hypothesis over `validate_assignee_ids` and the card schemas: lists of 0 to 12 items, repeats (also with and without hyphens), items that are not valid UUID strings (number, `null`, malformed), non-list values (`null`, string, object, number), the empty list accepted, the absent field accepted, and a body with `assignee_id` rejected alone and together with a valid `assignee_ids`; each rejection names `assignee_ids` or `assignee_id`
     - Property test: **Property 84: Assignee list validation**
     - **Validates: Requirements 49.4, 49.5, 49.6, 49.8**
@@ -2910,7 +2910,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 84, Testing Strategy V16 additions (Assignee rules)_
     - Depends on: 71.2, 71.3
 
-  - [ ] 74.3 Write `test_assignee_diff.py` (pure)
+  - [x] 74.3 Write `test_assignee_diff.py` (pure)
     - Hypothesis over `diff_assignees` with generated sets and every permutation of the new list and of the iteration order of the current set: `added = new - current`, `removed = current - new`, `kept = current & new`, the three disjoint, `added | kept = new`, `removed | kept = current`, and the result is the same for every permutation
     - Property test: **Property 87: The assignee diff and the stored order do not depend on the request order** (pure part; the stored-order part is in task 74.6)
     - **Validates: Requirements 49.1, 49.3**
@@ -2918,13 +2918,13 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 87, Testing Strategy V16 additions (Assignee rules)_
     - Depends on: 71.2
 
-  - [ ] 74.4 Write `test_card_assignees.py` (endpoint examples)
+  - [x] 74.4 Write `test_card_assignees.py` (endpoint examples)
     - Create with `assignee_ids`; replace with add, remove, keep (the kept row keeps its `card_assignee_id`), clear with `[]`, and an absent field that leaves the list unchanged; status 400 for 11 ids, a duplicate id, `null`, a malformed UUID, a Board_Guest, a removed member, a non-participant, an unknown id, and `assignee_id` (alone and with a valid `assignee_ids`), each naming the field and leaving the Card, the other fields of the same request, and the assignees unchanged; a User can be assigned again after removal (the partial unique index ignores soft deleted rows); a Board_Guest who sends a valid Card write gets 403 and the assignees do not change; a guest in `assignee_ids` gets 400; every Card response has `assignees` and no `assignee` or `assignee_id`
     - _Requirements: 51.1, 49.1 to 49.8, 11.22, 11.23, 31.15_
     - _Design: Testing Strategy V16 additions (Endpoint 400s, Replace semantics, Guest)_
     - Depends on: 74.1
 
-  - [ ] 74.5 Write `test_assignee_writers.py`
+  - [x] 74.5 Write `test_assignee_writers.py`
     - Hypothesis over Boards whose memberships have arbitrary roles (`admin`, `manager`, `member`, `guest`, none, soft deleted) and lists of at most 10 distinct valid ids (members, guests, removed members, non-participants, unknown ids): a create or update is accepted iff every id is a writer of the Board; a rejection returns 400, leaves every field of the same request (title, description, due date, labels, status, assignees) and the Card unchanged, and creates no Notification; a counter of statements shows one membership query for a non-empty list and none for `[]`
     - Property test: **Property 85: Assignees must be writers of the Board, and a rejection changes nothing**
     - **Validates: Requirements 49.7, 11.5, 11.22, 43.2**
@@ -2932,7 +2932,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 85, Testing Strategy V16 additions (Endpoint 400s)_
     - Depends on: 74.1, 71.4
 
-  - [ ] 74.6 Write `test_assignee_replace.py`
+  - [x] 74.6 Write `test_assignee_replace.py`
     - Hypothesis over an initial set S (0 to 10 Users, with earlier soft deleted rows) and a valid new list L: after PATCH the set of non-deleted users equals L; rows in both keep `card_assignee_id` and `created_at`; removed rows are soft deleted with a `deleted_at`; a User in L but not in S gets a new row, also after an earlier removal; `[]` clears; no `assignee_ids` leaves the rows unchanged; the response lists exactly L; for any permutation of the request ids the stored Users, their order (creation time ascending, ties by `user_id`), and the response order are the same
     - Property test: **Property 86: Replace semantics of `assignee_ids`**
     - Property test: **Property 87: The assignee diff and the stored order do not depend on the request order** (stored-order part)
@@ -2941,13 +2941,13 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Properties 86 and 87, Testing Strategy V16 additions (Replace semantics)_
     - Depends on: 74.1
 
-  - [ ] 74.7 Write `test_assignee_notifications.py` (examples and payload)
+  - [x] 74.7 Write `test_assignee_notifications.py` (examples and payload)
     - Assignment only for newly added Users and never for the actor; none for kept Users; none on removal by list, member removal, or role change; none when the same set is sent in another order; comment Notification for each assignee, the admin, and each earlier commenter with the role `admin`, `manager`, or `member`, never for the author, never for a guest (also one who commented earlier), exactly one per User with several relations, none for a commenter whose only Comment is soft deleted; GET `/api/notifications` items carry `card_id` and `board_id`, also after the Card is soft deleted
     - _Requirements: 51.2, 13.1, 13.2, 13.3, 13.12, 13.13, 13.14_
     - _Design: Testing Strategy V16 additions (Notifications, Notification payload)_
     - Depends on: 74.1, 73.2, 73.3, 73.4
 
-  - [ ] 74.8 Write `test_comment_recipients.py`
+  - [x] 74.8 Write `test_comment_recipients.py`
     - Hypothesis over `comment_recipients` with generated author, assignees, admin, earlier commenters, and role maps, and over Comments created through the endpoint: the result is exactly `(assignees | commenters | {admin}) - {author}` filtered to the roles `admin`, `manager`, and `member`; no duplicates; never the author, a guest, or a User with no active membership; exactly one `comment` Notification for each User of the result and none for any other; the message contains the Card title and the author name
     - Property test: **Property 88: Comment Notification recipients**
     - **Validates: Requirements 13.2, 13.12, 12.1**
@@ -2955,7 +2955,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 88, Testing Strategy V16 additions (Notifications)_
     - Depends on: 74.1, 73.3
 
-  - [ ] 74.9 Write `test_assignment_recipients.py`
+  - [x] 74.9 Write `test_assignment_recipients.py`
     - Hypothesis over a previous set C (empty for a create), a valid new list L, and the current user, through the endpoints: the `assignment` Notifications are exactly one for each User of `set(L) - C - {current user}`; none for a User in both, none for a removed User, none for the current user, none when L equals C as a set; a Card update that changes only other fields, or a PATCH without `assignee_ids`, creates none; removal by list, member removal, and role change to `guest` create none
     - Property test: **Property 89: Assignment Notification recipients**
     - **Validates: Requirements 13.1, 13.3**
@@ -2963,7 +2963,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 89, Testing Strategy V16 additions (Notifications)_
     - Depends on: 74.1, 73.2
 
-  - [ ] 74.10 Write `test_assignee_removal_cascade.py`
+  - [x] 74.10 Write `test_assignee_removal_cascade.py`
     - Member removal and a role change to `guest` soft delete exactly the non-deleted `card_assignees` rows of that User on the Cards of that Board with the `deleted_at` of the change, leave other Users on the same Cards and the same User on other Boards unchanged, and create no Notification; the User can be assigned again after a role change back; soft delete of a Card, a Column, and a Board soft deletes the rows with the shared `deleted_at`, an earlier-deleted row keeps its own `deleted_at`, and an injected failure rolls back every row
     - Property test: **Property 90: Removal, role change, and cascades touch only the right rows**
     - **Validates: Requirements 8.11, 43.10, 2.9, 2.10, 2.11, 2.13**
@@ -2971,7 +2971,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 90, Testing Strategy V16 additions (Removal and cascades)_
     - Depends on: 74.1, 73.6, 73.7
 
-  - [ ] 74.11 Write `test_assignee_views.py` (My Tasks, analytics, overdue)
+  - [x] 74.11 Write `test_assignee_views.py` (My Tasks, analytics, overdue)
     - A Card with two assignees is returned once to each in `GET /api/cards?assignee=me` with its full `assignees` list; the analytics member activity counts it once for each member (the sum can exceed the number of Cards); the overdue list returns it to each assignee with the role `admin`, `manager`, or `member`, and an unassigned Card (no non-deleted row) only to the `admin` and `manager`; Hypothesis over generated Boards, memberships, and Cards with 0 to 10 assignees and soft deleted rows of every kind compares all three results with a naive in-Python model
     - Property test: **Property 91: My Tasks, analytics, and overdue equal a naive model with several assignees**
     - **Validates: Requirements 11.10, 14.4, 25.6, 40.2**
@@ -2979,7 +2979,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 91, Testing Strategy V16 additions (My Tasks, analytics, overdue)_
     - Depends on: 74.1, 73.8, 73.9, 73.10
 
-  - [ ] 74.12 Write `test_board_query_budget_v16.py`
+  - [x] 74.12 Write `test_board_query_budget_v16.py`
     - Count statements with `before_cursor_execute` for GET `/api/boards/<id>` with 10 and 500 Cards that have several assignees each, soft deleted `card_assignees` rows, checklist items, and links: the two counts are equal and at most 6; the `assignees` are correct, ordered, and exclude soft deleted rows; the Card JSON has no `assignee` and no `assignee_id`
     - Property test: **Property 71: Board detail query count** (extended: at most 6, `assignees` part of the checked payload)
     - **Validates: Requirements 29.2, 44.4, 49.9, 51.3, 33.22**
@@ -2987,13 +2987,13 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 71 (V16 amendment), Testing Strategy V16 additions (Board detail query budget)_
     - Depends on: 74.1, 73.5
 
-  - [ ] 74.13 Write `test_v16_schema.py` and extend the performance checks
+  - [x] 74.13 Write `test_v16_schema.py` and extend the performance checks
     - Smoke test: `information_schema` lists the 10 tables; `cards` has no column `assignee_id` and no index `ix_cards_assignee_id`; `card_assignees` has `fk_card_assignees_cards`, `fk_card_assignees_users`, the two plain indexes, and the partial unique index with its `WHERE`; an example test that the partial unique index rejects a second non-deleted row for the same (Card, User) and accepts a new row after the first is soft deleted. Migration data copy: the documented manual verification of task 72.2 is the check; an automatic test that seeds a V15-shaped database is added only if it is not too heavy (Open issue 86). Extend the existing 100-request `perf` checks (board detail, search, `assignee=me`, overdue) to Cards with 3 assignees each
     - _Requirements: 1.9, 2.18, 2.19, 29.3, 31.8, 51.1_
     - _Design: Testing Strategy V16 additions (Schema and migration, Performance), Open issue 86_
     - Depends on: 74.1, 73.5, 72.2
 
-- [ ] 75. V16 backend checkpoint
+- [x] 75. V16 backend checkpoint
   - Run `pytest -v` from `app/` with the migrated test database of task 72.1; every test passes, including the updated tests and Properties 71, 84 to 91; run `scripts/check_file_size.py` over `app/`; confirm that no file in `app/` names `assignee_id`, `Card.assignee`, or `assert_assignee_is_writer` outside `migrations/` and comments
   - Ensure all tests pass, ask the user if questions arise
   - Depends on: 73.11, 74.2, 74.3, 74.4, 74.5, 74.6, 74.7, 74.8, 74.9, 74.10, 74.11, 74.12, 74.13

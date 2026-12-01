@@ -69,7 +69,7 @@ def test_v11_helpers_exist_and_v5_helpers_are_gone():
         "get_card_link_for_writer",
         "get_comment_for_reader",
         "get_comment_for_writer",
-        "assert_assignee_is_writer",
+        "assert_assignees_are_writers",
         "decide_role_change",
         "decide_member_removal",
     ):
@@ -80,5 +80,6 @@ def test_v11_helpers_exist_and_v5_helpers_are_gone():
         "get_card_for_member",
         "get_comment_for_member",
         "assert_assignee_is_member",
+        "assert_assignee_is_writer",  # V16: replaced by the list-based helper
     ):
         assert not hasattr(permissions, name), name

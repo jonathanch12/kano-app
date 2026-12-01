@@ -1,8 +1,8 @@
 """Overdue Cards, computed on read (design A19). Nothing is stored and no Notification is written."""
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, exists, func, or_, select
 
 from app.blueprints.boards.schema import Board, BoardMembership
-from app.blueprints.cards.schema import Card
+from app.blueprints.cards.schema import Card, CardAssignee
 from app.blueprints.columns.schema import Column
 from app.blueprints.notifications.schema import OverdueResultSchema
 from app.extensions import db
@@ -46,12 +46,21 @@ def _base_query(user_id, today_utc):
             Card.due_date.is_not(None),
             Card.due_date < today_utc,
             Card.status != "DONE",
+            # V16: every assignee with a writer role gets the Card; an unassigned Card (no
+            # non-deleted card_assignees row) goes only to admin and manager.
             or_(
                 and_(
-                    Card.assignee_id == user_id,
+                    exists().where(
+                        CardAssignee.card_id == Card.card_id,
+                        CardAssignee.user_id == user_id,
+                        active(CardAssignee),
+                    ),
                     BoardMembership.role.in_(("admin", "manager", "member")),
                 ),
-                and_(Card.assignee_id.is_(None), BoardMembership.role.in_(("admin", "manager"))),
+                and_(
+                    ~exists().where(CardAssignee.card_id == Card.card_id, active(CardAssignee)),
+                    BoardMembership.role.in_(("admin", "manager")),
+                ),
             ),
         )
     )

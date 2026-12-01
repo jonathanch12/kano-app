@@ -114,15 +114,18 @@ def test_ordering_is_due_date_then_created_at_and_the_list_is_capped_at_100(
     client, setup, auth_header, app, make_card
 ):
     board, column = setup
-    from app.blueprints.cards.schema import Card
+    from app.blueprints.cards.schema import Card, CardAssignee
     from app.extensions import db
 
     with app.app_context():
         for index in range(105):
-            db.session.add(Card(
+            card = Card(
                 board_id=board.board_id, column_id=column.column_id, title=f"t{index}", order=float(index + 1),
-                assignee_id=board.owner.user_id, due_date=days_ago(1 + index % 3),
-            ))
+                due_date=days_ago(1 + index % 3),
+            )
+            db.session.add(card)
+            db.session.flush()
+            db.session.add(CardAssignee(card_id=card.card_id, user_id=board.owner.user_id))
         db.session.commit()
     data = overdue(client, auth_header, board.owner)
     assert len(data["items"]) == 100 and data["total"] == 105
@@ -176,7 +179,7 @@ def test_the_overdue_route_does_not_clash_with_mark_read(client, setup, auth_hea
 @pytest.mark.perf
 def test_overdue_p95_with_20_boards_and_2000_cards(client, app, make_user, auth_header):
     from app.blueprints.boards.schema import Board, BoardMembership
-    from app.blueprints.cards.schema import Card
+    from app.blueprints.cards.schema import Card, CardAssignee
     from app.blueprints.columns.schema import Column
     from app.extensions import db
 
@@ -191,10 +194,14 @@ def test_overdue_p95_with_20_boards_and_2000_cards(client, app, make_user, auth_
             db.session.add(column)
             db.session.flush()
             for number in range(100):
-                db.session.add(Card(
+                card = Card(
                     board_id=board.board_id, column_id=column.column_id, title="t", order=float(number + 1),
-                    due_date=days_ago(number % 7), assignee_id=user.user_id if number % 2 else None,
-                ))
+                    due_date=days_ago(number % 7),
+                )
+                db.session.add(card)
+                if number % 2:
+                    db.session.flush()
+                    db.session.add(CardAssignee(card_id=card.card_id, user_id=user.user_id))
         db.session.commit()
     headers, samples = auth_header(user), []
     for _ in range(100):

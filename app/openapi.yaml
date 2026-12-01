@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Kano API
-  version: "3.0.0"
+  version: "4.0.0"
   description: |
     REST API of Kano, a Trello-like task management app. Reference for frontend development.
 
@@ -22,9 +22,11 @@ info:
 
     **Card status.** Every card has a `status` (`NOT_STARTED`, `IN_PROGRESS`, `URGENT`, or `DONE`, exact and case-sensitive) and a `completed_at` timestamp that the server sets when the status becomes `DONE` and clears when it leaves `DONE` (moves among the other three values leave it unchanged). Moving a card to another column never changes either field. Only `DONE` counts as completed: analytics counts completed cards from `status` and `completed_at`, not from the name of a column, and the overdue list skips only `DONE` cards.
 
+    **Card assignees (V16, breaking change).** A card has 0 to 10 assignees. Every card JSON carries `assignees: [{ user_id, name }]` (oldest assignment first, ties by `user_id`) and never `assignee` or `assignee_id`. Create and update take `assignee_ids` (at most 10 distinct UUID strings, each an admin, manager, or member of the card's board); on update the list replaces the whole set (`[]` clears it, an absent field changes nothing, the order of the ids is irrelevant). A request with `assignee_id` gives 400. Assignment notifications go only to users added by the request (never the caller); a comment notifies the card's assignees, earlier commenters, and the board admin with an active role of admin, manager, or member, once each and never the author.
+
     **Checklist and links.** A card has up to 50 checklist items and up to 10 workspace links. The card JSON of board detail and of the create, update, and position responses carries `checklist_done`, `checklist_total`, and `link_count`; the full lists come from `GET /api/cards/{card_id}`. Search and My Tasks results carry no counts.
 
-    **Deletes** are soft deletes with cascades: a Board deletes its memberships (all four roles), columns, cards, comments, checklist items, and links, and its invitation tokens stop working; a Column deletes its cards and their comments, checklist items, and links; a Card deletes its comments, checklist items, and links.
+    **Deletes** are soft deletes with cascades: a Board deletes its memberships (all four roles), columns, cards, comments, checklist items, links, and card assignments, and its invitation tokens stop working; a Column deletes its cards and their comments, checklist items, links, and assignments; a Card deletes its comments, checklist items, links, and assignments.
 servers:
   - url: http://localhost:5000
     description: Local development (`flask run`)
@@ -244,7 +246,7 @@ paths:
     get:
       tags: [Boards]
       summary: Board detail with columns and cards
-      description: "Any role may read it (a guest gets `my_role: guest` and the same data). Every non-deleted card is returned, each with `status` and `completed_at`. Columns are ordered by `order`, cards by `order` within their column. Runs a fixed number of queries (5, including the user lookup) regardless of card count; each card carries `checklist_done`, `checklist_total`, and `link_count`."
+      description: "Any role may read it (a guest gets `my_role: guest` and the same data). Every non-deleted card is returned, each with `status` and `completed_at`. Columns are ordered by `order`, cards by `order` within their column. Runs a fixed number of queries (6, including the user lookup; the sixth loads every card's assignees) regardless of card count; each card carries `checklist_done`, `checklist_total`, and `link_count`."
       responses:
         "200":
           description: Board with nested columns and cards
@@ -271,7 +273,7 @@ paths:
                           description: First draft
                           due_date: "2026-12-01"
                           labels: [docs]
-                          assignee: { user_id: 3f2b1c1e-7d54-4c1a-9a43-0b5e2f6f1d11, name: Ada Lovelace }
+                          assignees: [{ user_id: 3f2b1c1e-7d54-4c1a-9a43-0b5e2f6f1d11, name: Ada Lovelace }]
                           order: 1.0
                           status: NOT_STARTED
                           completed_at: null
@@ -384,7 +386,7 @@ paths:
       summary: Change a member's role (admin or manager, rank rule)
       description: |
         Sets the target's role to `guest`, `member`, or `manager`. `admin` and any other value give 400, and so does a missing or non-string `role`. The body is validated **first**, so an invalid body gives 400 even for a caller who would otherwise get 403 (this endpoint's one exception to the usual check order).
-        Then: 404 (board), 403 (caller is not admin or manager), 404 (the target has no active membership), the rank rule (403 unless the caller outranks both the target's current role and the new role; 400 for the admin who targets themselves, 403 for a manager who targets the admin), then the write. A role equal to the current one returns 200 and changes nothing. Changing a member to `guest` clears that user's assignee on this board's cards in the same transaction; changing to `manager` keeps assignments. No notification is created.
+        Then: 404 (board), 403 (caller is not admin or manager), 404 (the target has no active membership), the rank rule (403 unless the caller outranks both the target's current role and the new role; 400 for the admin who targets themselves, 403 for a manager who targets the admin), then the write. A role equal to the current one returns 200 and changes nothing. Changing a member to `guest` soft deletes that user's assignments on this board's cards in the same transaction (the other assignees of those cards stay, and no notification is created); changing to `manager` keeps assignments. No notification is created.
       requestBody:
         required: true
         content:
@@ -414,7 +416,7 @@ paths:
     delete:
       tags: [Members]
       summary: Remove a member or guest (admin or manager, rank rule)
-      description: Allowed only on a member of strictly lower rank than the caller (an admin may remove a manager; a manager may remove a member or guest, never another manager or the admin, and 403 for the attempt). The board creator cannot be removed, so the admin targeting themselves gets 400. Clears the removed user's assignments on this board's cards in the same transaction. Check order 401, 404 (board, then target), 403, 400, then the write.
+      description: Allowed only on a member of strictly lower rank than the caller (an admin may remove a manager; a manager may remove a member or guest, never another manager or the admin, and 403 for the attempt). The board creator cannot be removed, so the admin targeting themselves gets 400. Soft deletes the removed user's assignments on this board's cards in the same transaction (the other assignees stay, and no notification is created). Check order 401, 404 (board, then target), 403, 400, then the write.
       responses:
         "200":
           description: Removed
@@ -549,7 +551,7 @@ paths:
     post:
       tags: [Cards]
       summary: Create a card in a column (admin, manager, or member; a guest gets 403)
-      description: Placed after the last active card of the column, always with `status` `NOT_STARTED` and `completed_at` null. A `status` (or `completed_at`) in the body is rejected with 400. The assignee must be an admin, manager, or member of the board; if it is another user, that user gets an `assignment` notification.
+      description: Placed after the last active card of the column, always with `status` `NOT_STARTED` and `completed_at` null. A `status` (or `completed_at`) in the body is rejected with 400. `assignee_ids` (optional, at most 10 distinct user ids) sets the assignees; each must be an admin, manager, or member of the board, and every assignee other than the caller gets an `assignment` notification. **Breaking change (V16):** `assignee_id` is no longer accepted and gives 400.
       requestBody:
         required: true
         content:
@@ -560,7 +562,7 @@ paths:
               description: First draft
               due_date: "2026-12-01"
               labels: [docs]
-              assignee_id: 3f2b1c1e-7d54-4c1a-9a43-0b5e2f6f1d11
+              assignee_ids: [3f2b1c1e-7d54-4c1a-9a43-0b5e2f6f1d11]
       responses:
         "201":
           description: Card created
@@ -576,14 +578,14 @@ paths:
                   description: First draft
                   due_date: "2026-12-01"
                   labels: [docs]
-                  assignee: { user_id: 3f2b1c1e-7d54-4c1a-9a43-0b5e2f6f1d11, name: Ada Lovelace }
+                  assignees: [{ user_id: 3f2b1c1e-7d54-4c1a-9a43-0b5e2f6f1d11, name: Ada Lovelace }]
                   order: 1.0
                   status: NOT_STARTED
                   completed_at: null
                   created_at: "2026-11-16T10:25:00.000000Z"
                   updated_at: "2026-11-16T10:25:00.000000Z"
         "400":
-          description: Validation error, `status` in the body, or the assignee is not an admin, manager, or member of the board (a guest, a removed member, and a non-participant are all rejected)
+          description: Validation error, `status` in the body, `assignee_id` in the body (removed in V16), `assignee_ids` that is not a list or is null, has more than 10 items, has a duplicate, or has a malformed UUID, or an assignee who is not an admin, manager, or member of the board (a guest, a removed member, a non-participant, and an unknown id are all rejected; nothing changes)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorEnvelope" }
@@ -596,7 +598,7 @@ paths:
       tags: [Cards]
       summary: Search cards, or list my tasks
       description: |
-        Valid combinations only: `assignee=me`, or `q` with an optional `board_id`. Anything else (no parameters, empty `q`, `q` over 100 chars, bad `board_id`, `assignee` together with `q`, unknown parameters) gives 400.
+        Valid combinations only: `assignee=me`, or `q` with an optional `board_id`. Anything else (no parameters, empty `q`, `q` over 100 chars, bad `board_id`, `assignee` together with `q`, unknown parameters) gives 400. `assignee=me` returns each card once, with its full `assignees` list, to every one of its assignees.
         Search matches title or description case-insensitively across the boards where the caller has any role (guests included); `%`, `_`, and `\` are literal. `board_id` restricts the search; a board where the caller has no membership gives 403. Every result carries `status` and `completed_at`. Soft-deleted cards, columns, and boards are excluded. Results are ordered by board name, column order, card order.
       parameters:
         - name: assignee
@@ -629,7 +631,7 @@ paths:
                     description: First draft
                     due_date: "2026-12-01"
                     labels: [docs]
-                    assignee: { user_id: 3f2b1c1e-7d54-4c1a-9a43-0b5e2f6f1d11, name: Ada Lovelace }
+                    assignees: [{ user_id: 3f2b1c1e-7d54-4c1a-9a43-0b5e2f6f1d11, name: Ada Lovelace }]
                     order: 1.0
                     status: NOT_STARTED
                     completed_at: null
@@ -664,7 +666,7 @@ paths:
                   description: First draft
                   due_date: "2026-12-01"
                   labels: [docs]
-                  assignee: null
+                  assignees: []
                   order: 1.0
                   status: URGENT
                   completed_at: null
@@ -684,13 +686,13 @@ paths:
     patch:
       tags: [Cards]
       summary: Update a card (admin, manager, or member; a guest gets 403)
-      description: Partial update; only supplied fields change. `status` must be exactly `NOT_STARTED`, `IN_PROGRESS`, `URGENT`, or `DONE` (null, an empty string, and other letter cases are 400). Changing the status to `DONE` sets `completed_at` to now, leaving `DONE` clears it, and repeating the current status (or omitting it) leaves it unchanged; `completed_at` itself cannot be sent. `description`, `due_date`, and `assignee_id` may be `null` to clear them; `title` and `labels` may not be null. An empty body is a no-op. Changing the assignee to another user creates an `assignment` notification.
+      description: Partial update; only supplied fields change. `status` must be exactly `NOT_STARTED`, `IN_PROGRESS`, `URGENT`, or `DONE` (null, an empty string, and other letter cases are 400). Changing the status to `DONE` sets `completed_at` to now, leaving `DONE` clears it, and repeating the current status (or omitting it) leaves it unchanged; `completed_at` itself cannot be sent. `description` and `due_date` may be `null` to clear them; `title`, `labels`, and `assignee_ids` may not be null. `assignee_ids` replaces the whole assignee set (`[]` clears it, an absent field leaves it unchanged, the order of the ids is irrelevant); only newly added users other than the caller get an `assignment` notification. `assignee_id` gives 400 (breaking change of V16). An empty body is a no-op.
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/CardUpdateRequest" }
-            example: { title: Write the final spec, assignee_id: null }
+            example: { title: Write the final spec, assignee_ids: [] }
       responses:
         "200":
           description: Updated card
@@ -698,7 +700,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CardEnvelope" }
         "400":
-          description: Validation error, `status` in the body, or the assignee is not an admin, manager, or member of the board (a guest, a removed member, and a non-participant are all rejected)
+          description: Validation error, `status` in the body, `assignee_id` in the body (removed in V16), `assignee_ids` that is not a list or is null, has more than 10 items, has a duplicate, or has a malformed UUID, or an assignee who is not an admin, manager, or member of the board (a guest, a removed member, a non-participant, and an unknown id are all rejected; nothing changes)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorEnvelope" }
@@ -755,7 +757,7 @@ paths:
     post:
       tags: [Comments]
       summary: Add a comment (admin, manager, or member; a guest gets 403)
-      description: Notifies the card's assignee and the board admin (type `comment`), never the author, at most once per person.
+      description: Notifies every participant of the card with the role admin, manager, or member (type `comment`), meaning its assignees, the users who commented on it before, and the board admin. Never the author, at most once per person, and never a guest or a user who left the board.
       requestBody:
         required: true
         content:
@@ -1126,7 +1128,7 @@ paths:
       tags: [Notifications]
       summary: My overdue cards (computed on read)
       description: |
-        Cards whose `due_date` is before today (UTC; a card due today is not overdue), whose `status` is not `DONE` (`URGENT` is open), in non-deleted cards, columns, and boards. A card assigned to the caller is listed when the caller is `admin`, `manager`, or `member` of its board; an unassigned card is listed for the `admin` and the `manager`s only; a card assigned to someone else is never listed, and a guest gets an empty list. Ordered by due date, creation time, then id; at most 100 items while `total` counts every match.
+        Cards whose `due_date` is before today (UTC; a card due today is not overdue), whose `status` is not `DONE` (`URGENT` is open), in non-deleted cards, columns, and boards. A card is listed for **every** assignee who is `admin`, `manager`, or `member` of its board (a card with several assignees appears in each one's list); an unassigned card (no active assignee) is listed for the `admin` and the `manager`s only; a card assigned only to other users is never listed, and a guest gets an empty list. Ordered by due date, creation time, then id; at most 100 items while `total` counts every match.
         Nothing is stored: no notification row is created, and `GET /api/notifications` and its `unread_count` are unchanged.
       responses:
         "200":
@@ -1167,7 +1169,7 @@ paths:
     get:
       tags: [Analytics]
       summary: Board analytics (admin only)
-      description: Cards per non-deleted column (0 for empty ones, in column order); cards completed this week (non-deleted cards with `status` `DONE` and `completed_at` from Monday 00:00 UTC up to and including now, whatever column they are in; 0 when there are none); assigned cards and written comments for every active admin, manager, and member (guests are not listed). Cards with status `URGENT` are not counted as completed. Admin only, so a manager, a member, or a guest gets 403.
+      description: Cards per non-deleted column (0 for empty ones, in column order); cards completed this week (non-deleted cards with `status` `DONE` and `completed_at` from Monday 00:00 UTC up to and including now, whatever column they are in; 0 when there are none); assigned cards and written comments for every active admin, manager, and member (guests are not listed). A card with several assignees counts once for each of them, so the sum of `assigned_cards` can exceed the number of cards. Cards with status `URGENT` are not counted as completed. Admin only, so a manager, a member, or a guest gets 403.
       responses:
         "200":
           description: Analytics
@@ -1324,7 +1326,12 @@ components:
           type: array
           maxItems: 10
           items: { type: string, minLength: 1, maxLength: 30 }
-        assignee_id: { type: string, format: uuid, nullable: true, description: Must have the role admin, manager, or member on the card's board }
+        assignee_ids:
+          type: array
+          maxItems: 10
+          uniqueItems: true
+          items: { type: string, format: uuid }
+          description: Optional, at most 10 distinct user ids, each with the role admin, manager, or member on the card's board. `assignee_id` is rejected with 400 (breaking change of V16).
     CardUpdateRequest:
       type: object
       additionalProperties: false
@@ -1338,7 +1345,12 @@ components:
           type: array
           maxItems: 10
           items: { type: string, minLength: 1, maxLength: 30 }
-        assignee_id: { type: string, format: uuid, nullable: true }
+        assignee_ids:
+          type: array
+          maxItems: 10
+          uniqueItems: true
+          items: { type: string, format: uuid }
+          description: Replaces the whole assignee set; `[]` clears it, an absent field leaves it unchanged. Not nullable. `assignee_id` is rejected with 400.
     ChecklistCreateRequest:
       type: object
       additionalProperties: false
@@ -1438,10 +1450,11 @@ components:
         description: { type: string, nullable: true }
         due_date: { type: string, format: date, nullable: true }
         labels: { type: array, items: { type: string } }
-        assignee:
-          allOf:
-            - $ref: "#/components/schemas/UserRef"
-          nullable: true
+        assignees:
+          type: array
+          maxItems: 10
+          items: { $ref: "#/components/schemas/UserRef" }
+          description: 0 to 10 assignees, oldest first (V16 replaces `assignee` and `assignee_id`)
         order: { type: number, format: double }
         status: { $ref: "#/components/schemas/CardStatus" }
         completed_at: { type: string, format: date-time, nullable: true, description: "Set when the status becomes DONE, null otherwise" }
@@ -1529,6 +1542,7 @@ components:
         updated_at: { type: string, format: date-time }
     Notification:
       type: object
+      required: [notification_id, type, message, card_id, board_id, is_read, created_at]
       properties:
         notification_id: { type: string, format: uuid }
         type: { type: string, enum: [assignment, comment] }

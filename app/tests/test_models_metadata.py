@@ -22,6 +22,7 @@ TABLES = {
     "notifications": "notification_id",
     "checklist_items": "checklist_item_id",
     "card_links": "card_link_id",
+    "card_assignees": "card_assignee_id",
 }
 SOFT_DELETE_COLUMNS = ("created_at", "updated_at", "deleted_at", "is_deleted")
 
@@ -44,8 +45,8 @@ def _index(table, name):
     return matches[0]
 
 
-def test_exactly_nine_tables(tables):
-    assert len(TABLES) == 9
+def test_exactly_ten_tables(tables):
+    assert len(TABLES) == 10
     assert set(tables) == set(TABLES)
 
 
@@ -79,7 +80,8 @@ def test_foreign_keys_follow_naming_pattern(tables):
         "fk_columns_boards",
         "fk_cards_boards",
         "fk_cards_columns",
-        "fk_cards_users",
+        "fk_card_assignees_cards",
+        "fk_card_assignees_users",
         "fk_comments_cards",
         "fk_comments_users",
         "fk_notifications_users",
@@ -130,11 +132,14 @@ def test_required_filter_and_order_indexes_exist(tables):
         "cards": {
             "ix_cards_column_id_order": ["column_id", "order"],
             "ix_cards_board_id": ["board_id"],
-            "ix_cards_assignee_id": ["assignee_id"],
             "ix_cards_due_date": ["due_date"],
         },
         "checklist_items": {"ix_checklist_items_card_id_order": ["card_id", "order"]},
         "card_links": {"ix_card_links_card_id": ["card_id"]},
+        "card_assignees": {
+            "ix_card_assignees_card_id": ["card_id"],
+            "ix_card_assignees_user_id": ["user_id"],
+        },
         "comments": {"ix_comments_card_id_created_at": ["card_id", "created_at"]},
         "notifications": {
             "ix_notifications_recipient_created": ["recipient_id", "created_at"],

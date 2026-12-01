@@ -224,7 +224,7 @@ class SimpleWorld:
 
 
 def test_guest_removed_member_and_outsider_cannot_be_assignees(
-    client, make_board, make_member, make_column, make_user, make_card, auth_header, fetch, notes
+    client, make_board, make_member, make_column, make_user, make_card, auth_header, fetch, notes, assignee_of
 ):
     w = _world(make_board, make_member, make_column, make_user)
     removed = make_member(w.board).member
@@ -233,10 +233,10 @@ def test_guest_removed_member_and_outsider_cannot_be_assignees(
     )
     card = make_card(w.column)
     for candidate in (w.guest, removed, w.outsider):
-        body = {"title": "T", "assignee_id": str(candidate.user_id)}
+        body = {"title": "T", "assignee_ids": [str(candidate.user_id)]}
         assert_envelope(client.post(f"/api/columns/{w.column.column_id}/cards", json=body, headers=auth_header(w.admin)), 400)
-        assert_envelope(patch(client, auth_header(w.admin), card.card_id, {"assignee_id": str(candidate.user_id)}), 400)
-    assert row(fetch, card.card_id).assignee_id is None
+        assert_envelope(patch(client, auth_header(w.admin), card.card_id, {"assignee_ids": [str(candidate.user_id)]}), 400)
+    assert assignee_of(card.card_id) is None
     for user in (w.guest, removed, w.outsider):
         assert notes(user) == []
 
@@ -246,8 +246,8 @@ def test_admin_and_member_can_be_assignees_and_guest_gets_no_notification(
 ):
     w = _world(make_board, make_member, make_column, make_user)
     card = make_card(w.column)
-    assert_envelope(patch(client, auth_header(w.admin), card.card_id, {"assignee_id": str(w.member.user_id)}), 200)
-    assert_envelope(patch(client, auth_header(w.member), card.card_id, {"assignee_id": str(w.admin.user_id)}), 200)
+    assert_envelope(patch(client, auth_header(w.admin), card.card_id, {"assignee_ids": [str(w.member.user_id)]}), 200)
+    assert_envelope(patch(client, auth_header(w.member), card.card_id, {"assignee_ids": [str(w.admin.user_id)]}), 200)
     body = {"content": "hello"}
     assert_envelope(client.post(f"/api/cards/{card.card_id}/comments", json=body, headers=auth_header(w.member)), 201)
     assert notes(w.guest) == []
@@ -257,13 +257,13 @@ def test_admin_and_member_can_be_assignees_and_guest_gets_no_notification(
 # --- guests cannot write cards ---------------------------------------------------------------------------
 
 
-def test_guest_cannot_change_status_or_assignee(client, setup, make_member, make_card, auth_header, fetch):
+def test_guest_cannot_change_status_or_assignee(client, setup, make_member, make_card, auth_header, fetch, assignee_of):
     board, _admin, member, column = setup
     guest = make_member(board, role="guest").member
     card = make_card(column)
-    for body in ({"status": "DONE"}, {"assignee_id": str(member.user_id)}, {"title": "x"}):
+    for body in ({"status": "DONE"}, {"assignee_ids": [str(member.user_id)]}, {"title": "x"}):
         assert_envelope(patch(client, auth_header(guest), card.card_id, body), 403)
     stored = row(fetch, card.card_id)
-    assert (stored.status, stored.completed_at, stored.assignee_id, stored.title) == (
+    assert (stored.status, stored.completed_at, assignee_of(card.card_id), stored.title) == (
         "NOT_STARTED", None, None, card.title,
     )

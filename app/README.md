@@ -4,7 +4,7 @@ Flask REST API for **Kano**, a Trello-like task management app. This folder (`ap
 
 ## What Kano is
 
-Kano lets teams plan work on **boards**. A board has **columns** (for example To Do, Doing, Done), and each column holds **cards** that members can assign, comment on, and drag between columns. Every card has a **status** (Not started, In progress, Urgent, Done), an optional **checklist** (up to 50 items) and up to 10 **workspace links**. Users get **notifications** when a card is assigned to them or commented on, can search cards, see their own tasks across boards, see which of their cards are **overdue**, and board admins get simple **analytics**. Admins and managers invite people with **invitation links**, one for members and one for view-only guests.
+Kano lets teams plan work on **boards**. A board has **columns** (for example To Do, Doing, Done), and each column holds **cards** that members can assign (to up to 10 people each), comment on, and drag between columns. Every card has a **status** (Not started, In progress, Urgent, Done), an optional **checklist** (up to 50 items) and up to 10 **workspace links**. Users get **notifications** when they are newly added as a card assignee or when a card they take part in is commented on, can search cards, see their own tasks across boards, see which of their cards are **overdue**, and board admins get simple **analytics**. Admins and managers invite people with **invitation links**, one for members and one for view-only guests.
 
 **Roles are per board.** There are four, ranked `guest` < `member` < `manager` < `admin`:
 
@@ -15,7 +15,7 @@ Kano lets teams plan work on **boards**. A board has **columns** (for example To
 | `member` | added by email, or accepts the member invitation link | manage cards, checklist items, links, status, and their own comments; a member cannot manage columns |
 | `guest` | accepts the guest invitation link | read-only: board detail, members list, comments, card search. Every write answers 403 |
 
-**Rank rule for member management.** A caller may change or remove only someone of a strictly lower rank, and may grant only a rank below its own, so only the admin can grant `manager`, and a manager cannot touch another manager or the admin. The Board creator is never changed or removed (the admin who targets themselves gets 400, a manager who targets the admin gets 403). Changing a member to `guest` clears that user's card assignments on the board.
+**Rank rule for member management.** A caller may change or remove only someone of a strictly lower rank, and may grant only a rank below its own, so only the admin can grant `manager`, and a manager cannot touch another manager or the admin. The Board creator is never changed or removed (the admin who targets themselves gets 400, a manager who targets the admin gets 403). Changing a member to `guest`, or removing a member, soft deletes that user's card assignments on the board (the other assignees of those cards stay).
 
 A guest cannot be a card assignee and never receives notifications. The email of an account is fixed after registration; users change only their name and password.
 
@@ -26,7 +26,7 @@ Kano is a learning and portfolio project built with an AI-driven workflow (speci
 - **Predictable:** every response uses one envelope (`{"data": ...}` or `{"error": "..."}`) and fixed status codes, so the frontend has a single contract (see `openapi.yaml`).
 - **Safe:** salted password hashes, short-lived access tokens plus refresh tokens, server-side membership and role checks on every endpoint, parameterized queries only, secrets only from the environment.
 - **Recoverable:** nothing is hard deleted. Deletes are soft deletes that cascade in one transaction.
-- **Fast:** board detail runs a fixed number of queries (5) regardless of card count, and common reads answer within 500 ms.
+- **Fast:** board detail runs a fixed number of queries (6, including the one that loads every card's assignees) regardless of card count, and common reads answer within 500 ms.
 - **Maintainable:** one package per feature, thin routes, logic in services, every file at most 300 lines. The rules are in `../guidelines/backend.md` and `../guidelines/database.md`.
 
 ## Tech stack
@@ -56,11 +56,11 @@ app/
   openapi.yaml         API reference for frontend development
 ```
 
-Each feature package follows the same split: `routes.py` parses input and returns `ok(...)`, `service.py` holds the logic and queries, and `schema.py` holds the SQLAlchemy model and Marshmallow schemas. The boards package also owns the invitation links (`service/invite_service.py`, `service/accept.py`, `routes/invite_routes.py`); the card status rule is the pure function `apply_status_change` in `cards/service/status.py`. The `cards` package also owns the checklist (`service/checklist_service.py`, `routes/checklist_routes.py`), the workspace links (`service/link_service.py`, `routes/link_routes.py`, the pure URL rule `schema/url_rules.py`), and the per-card counts (`service/counts.py`). The per-board member and card counts of the board list live in `boards/service/board_counts.py`. Overdue cards are computed on read by `notifications/service/overdue_service.py`.
+Each feature package follows the same split: `routes.py` parses input and returns `ok(...)`, `service.py` holds the logic and queries, and `schema.py` holds the SQLAlchemy model and Marshmallow schemas. The boards package also owns the invitation links (`service/invite_service.py`, `service/accept.py`, `routes/invite_routes.py`); the card status rule is the pure function `apply_status_change` in `cards/service/status.py`. The `cards` package also owns the assignees (`service/assignees.py` for the queries and writes, the pure rules in `service/assignee_rules.py`, the model in `schema/assignee_model.py`), the checklist (`service/checklist_service.py`, `routes/checklist_routes.py`), the workspace links (`service/link_service.py`, `routes/link_routes.py`, the pure URL rule `schema/url_rules.py`), and the per-card counts (`service/counts.py`). The per-board member and card counts of the board list live in `boards/service/board_counts.py`. Overdue cards are computed on read by `notifications/service/overdue_service.py`.
 
 ## Database schema
 
-PostgreSQL, 9 tables. Conventions that apply to all of them:
+PostgreSQL, 10 tables. Conventions that apply to all of them:
 
 - Primary key `<singular_table>_id`, a UUID generated by the application.
 - Every table also has `created_at`, `updated_at`, `deleted_at` (all `timestamptz`, UTC) and `is_deleted` (boolean, default false).
@@ -72,9 +72,9 @@ PostgreSQL, 9 tables. Conventions that apply to all of them:
 users 1 ──< board_memberships >── 1 boards 1 ──< columns 1 ──< cards 1 ──< comments
   │                                   │                          │  │
   │  boards.created_by                └──< cards (board_id)      │  ├──< notifications (card_id)
-  │  cards.assignee_id ───────────────────────────────────────────┘  ├──< checklist_items (card_id)
-  │  comments.author_id, notifications.recipient_id                  └──< card_links (card_id)
-  │  card_links.created_by
+  │  card_assignees.user_id ──────────────────────────────────────┘  ├──< checklist_items (card_id)
+  │  comments.author_id, notifications.recipient_id                  ├──< card_links (card_id)
+  │  card_links.created_by                                           └──< card_assignees (card_id)
 ```
 
 | Table | Columns (besides the common ones) | Constraints and indexes |
@@ -83,7 +83,8 @@ users 1 ──< board_memberships >── 1 boards 1 ──< columns 1 ──< c
 | `boards` | `board_id`, `name` varchar(100), `created_by` → `users`, `member_invite_token` varchar(128) null, `guest_invite_token` varchar(128) null | `fk_boards_users`; index on `created_by`; unique constraints `uq_boards_member_invite_token` and `uq_boards_guest_invite_token` (many NULLs allowed, so boards from before the invitation feature stay valid) |
 | `board_memberships` | `board_membership_id`, `board_id` → `boards`, `user_id` → `users`, `role` (`admin`, `manager`, `member`, or `guest`) | `fk_board_memberships_boards`, `fk_board_memberships_users`; role check `ck_board_memberships_role`; unique partial index `uq_board_memberships_board_user_active` on (`board_id`, `user_id`); indexes on `board_id` and `user_id` |
 | `columns` | `column_id`, `board_id` → `boards`, `name` varchar(100), `order` float | `fk_columns_boards`; `order > 0`; index (`board_id`, `order`) |
-| `cards` | `card_id`, `board_id` → `boards` (denormalized from the column, never changes), `column_id` → `columns`, `title` varchar(200), `description` text (max 5000), `due_date` date, `labels` varchar(30)[] (default empty), `assignee_id` → `users` (nullable), `order` float, `status` varchar(20) (default `NOT_STARTED`), `completed_at` timestamptz (nullable) | `fk_cards_boards`, `fk_cards_columns`, `fk_cards_users`; `order > 0`; description length check; `ck_cards_status` (`NOT_STARTED`, `IN_PROGRESS`, `URGENT`, or `DONE`); indexes (`column_id`, `order`), `board_id`, `assignee_id`, `due_date` (overdue query) |
+| `cards` | `card_id`, `board_id` → `boards` (denormalized from the column, never changes), `column_id` → `columns`, `title` varchar(200), `description` text (max 5000), `due_date` date, `labels` varchar(30)[] (default empty), `order` float, `status` varchar(20) (default `NOT_STARTED`), `completed_at` timestamptz (nullable) | `fk_cards_boards`, `fk_cards_columns`; `order > 0`; description length check; `ck_cards_status` (`NOT_STARTED`, `IN_PROGRESS`, `URGENT`, or `DONE`); indexes (`column_id`, `order`), `board_id`, `due_date` (overdue query) |
+| `card_assignees` | `card_assignee_id`, `card_id` → `cards`, `user_id` → `users` | `fk_card_assignees_cards`, `fk_card_assignees_users`; unique partial index `uq_card_assignees_card_user_active` on (`card_id`, `user_id`), so a user is assigned once per card but can be assigned again after a removal; indexes on `card_id` and `user_id` |
 | `comments` | `comment_id`, `card_id` → `cards`, `author_id` → `users`, `content` text (1 to 2000) | `fk_comments_cards`, `fk_comments_users`; length check; index (`card_id`, `created_at`) |
 | `checklist_items` | `checklist_item_id`, `card_id` → `cards`, `text` varchar(200), `is_done` boolean (default false), `order` float | `fk_checklist_items_cards`; `ck_checklist_items_text_len`, `ck_checklist_items_order_positive`; index (`card_id`, `order`) |
 | `card_links` | `card_link_id`, `card_id` → `cards`, `created_by` → `users`, `url` varchar(2048), `label` varchar(100) | `fk_card_links_cards`, `fk_card_links_users`; `ck_card_links_url_len`, `ck_card_links_label_len`; index on `card_id`; the `http`/`https` rule is enforced by the API, not by the database |
@@ -93,10 +94,10 @@ users 1 ──< board_memberships >── 1 boards 1 ──< columns 1 ──< c
 
 | Deleted | Also soft deleted |
 |---|---|
-| Board | its memberships (all roles), columns, cards, comments, checklist items, and links (notifications are kept); its invitation tokens stop working |
-| Column | its cards and their comments, checklist items, and links |
-| Card | its comments, checklist items, and links |
-| Membership | nothing; the member's card assignments on that board are cleared |
+| Board | its memberships (all roles), columns, cards, comments, checklist items, links, and card assignments (notifications are kept); its invitation tokens stop working |
+| Column | its cards and their comments, checklist items, links, and assignments |
+| Card | its comments, checklist items, links, and assignments |
+| Membership | nothing else; that member's card assignments on that board are soft deleted in the same transaction (also on a role change to `guest`) |
 
 ## API endpoints
 
@@ -135,11 +136,11 @@ All paths are under `/api`. The full request and response reference, with exampl
 | PATCH | `/api/boards/<id>/columns/reorder` | manager | Set a column's order |
 | PATCH | `/api/columns/<id>` | manager | Rename column |
 | DELETE | `/api/columns/<id>` | manager | Soft delete column, cards, comments, checklist items, links |
-| POST | `/api/columns/<id>/cards` | writer | Create card, always `NOT_STARTED` (201) |
+| POST | `/api/columns/<id>/cards` | writer | Create card, always `NOT_STARTED`; optional `assignee_ids` (201) |
 | GET | `/api/cards?assignee=me` | user | My Tasks |
 | GET | `/api/cards?q=<text>[&board_id=<id>]` | user | Search cards in boards where the caller has any role |
 | GET | `/api/cards/<id>` | participant | Card detail: the card, its `checklist`, its `links`, and the counts |
-| PATCH | `/api/cards/<id>` | writer | Partial card update, including `status` |
+| PATCH | `/api/cards/<id>` | writer | Partial card update, including `status` and `assignee_ids` (replaces the whole assignee set) |
 | DELETE | `/api/cards/<id>` | writer | Soft delete card, comments, checklist items, links |
 | PATCH | `/api/cards/<id>/position` | writer | Move card (`column_id`, `order`); status is untouched |
 | POST | `/api/cards/<id>/checklist` | writer | Add a checklist item, at most 50 per card (201) |
@@ -161,6 +162,16 @@ All paths are under `/api`. The full request and response reference, with exampl
 
 The board list shows how big each board is. `GET /api/boards`, `POST /api/boards`, and `PATCH /api/boards/<id>` return two extra integers on every board: `member_count` (non-deleted memberships of any role, so guests and managers count) and `card_count` (non-deleted cards, whatever their column, assignee, or status). They are never stored: they are counted on every read by `boards/service/board_counts.py` with two grouped queries for any number of boards, so `GET /api/boards` runs at most 4 queries (2 for a user without boards) however many boards, members, or cards exist. A new board answers 1 and 0 without a query. `GET /api/boards/<id>` does not carry the two fields. V12 adds no table, column, constraint, or index, so there is no new migration.
 
+### Card assignees (V16, breaking API change)
+
+A card has 0 to 10 assignees, stored in the table `card_assignees` (one row per card and user, soft deleted like everything else). The old single `assignee` / `assignee_id` is gone.
+
+- **Responses:** every card (board detail, create, update, position, detail, search, My Tasks) carries `assignees: [{ "user_id", "name" }]`, oldest assignment first, ties by `user_id`, and never `assignee` or `assignee_id`. They are loaded with one query for any number of cards (`cards/service/assignees.py`), which is why board detail now runs 6 queries.
+- **Requests:** create and update accept `assignee_ids`, a list of at most 10 distinct UUID strings (the same id with and without hyphens counts as a duplicate). On update the list **replaces** the whole set: removed users are soft deleted, new users are added, kept users are untouched, `[]` clears, and leaving the field out changes nothing. The order of the ids does not matter. A body with `assignee_id` is rejected with 400.
+- **Who can be assigned:** only users with an active `admin`, `manager`, or `member` role on the card's board, checked with one query (`assert_assignees_are_writers`). A guest, a removed member, a non-participant, or an unknown id gives 400 and nothing in the request is written.
+- **Notifications:** an `assignment` notification goes only to users **added** by the request, never to the caller, and nothing is sent for kept or removed users, for the same set in another order, or for member removal and a role change. A `comment` notification goes once to each user who is an assignee, an earlier commenter, or the board admin, with an active role of `admin`, `manager`, or `member`, never to the author (`comment_recipients` in `notifications/service/notification_service.py`). Items of `GET /api/notifications` carry `card_id` and `board_id`, also after the card is deleted.
+- **Views:** My Tasks (`?assignee=me`) returns each card once, with its full list, to every assignee; analytics counts a card once for each assignee (the total can exceed the number of cards); the overdue list shows a card to every assignee with a writer role.
+
 ### Card status
 
 A card's `status` is exactly `NOT_STARTED` (default), `IN_PROGRESS`, `URGENT`, or `DONE`. It cannot be sent when creating a card (400) and changes only through `PATCH /api/cards/<id>`. The server maintains `completed_at`: it is set to now when the status changes to `DONE`, cleared when it leaves `DONE`, and untouched when the status is unchanged or omitted (a move among `NOT_STARTED`, `IN_PROGRESS`, and `URGENT` never touches it). Only `DONE` counts as completed, in analytics and in the overdue list. Moving a card to another column, even one named `Done`, changes neither field. Analytics counts a card as completed this week when its `status` is `DONE` and `completed_at` is between Monday 00:00 UTC and now, whatever column it is in.
@@ -174,7 +185,7 @@ Both belong to a card and are managed by writers (admin, manager, member); every
 
 ### Overdue cards
 
-`GET /api/notifications/overdue` returns `{ "items": [...], "total": N }`: cards whose due date is before today (UTC), whose status is not `DONE` (`URGENT` counts as open), in non-deleted cards, columns, and boards. A card assigned to the caller is listed when the caller is admin, manager, or member of that board; an unassigned card is listed for the admin and the managers only. A guest gets an empty list. Items are ordered by due date, then creation time, at most 100, while `total` counts every match; each item has `card_id`, `title`, `due_date`, `status`, `column_name`, `board_id`, `board_name`, and `days_overdue`. It writes no notification row and does not change `GET /api/notifications` or its `unread_count`.
+`GET /api/notifications/overdue` returns `{ "items": [...], "total": N }`: cards whose due date is before today (UTC), whose status is not `DONE` (`URGENT` counts as open), in non-deleted cards, columns, and boards. A card is listed for every one of its assignees who is admin, manager, or member of that board; an unassigned card (no active assignee) is listed for the admin and the managers only. A guest gets an empty list. Items are ordered by due date, then creation time, at most 100, while `total` counts every match; each item has `card_id`, `title`, `due_date`, `status`, `column_name`, `board_id`, `board_name`, and `days_overdue`. It writes no notification row and does not change `GET /api/notifications` or its `unread_count`.
 
 ### Invitation links
 
@@ -226,13 +237,13 @@ The app refuses to start and names every missing or invalid variable (without pr
 
 ### 4. Apply the database migrations
 
-Migrations are created and applied by you; the code never generates them. `migrations/versions/` holds the initial schema, the "v6 schema update" (card `status` and `completed_at`, the two invitation token columns, the `guest` role, and the check constraints `ck_cards_status` and `ck_board_memberships_role`), and the "v11 schema update" (the `URGENT` status, the `manager` role, the `checklist_items` and `card_links` tables, and the index `ix_cards_due_date`). Alembic does not detect check constraints, so the replacements of `ck_cards_status` and `ck_board_memberships_role` were added to those scripts by hand. A downgrade of the v11 step fails while a card has the status `URGENT` or a membership has the role `manager`; change those rows first. With the virtual environment active, from `app/`:
+Migrations are created and applied by you; the code never generates them. `migrations/versions/` holds the initial schema, the "v6 schema update" (card `status` and `completed_at`, the two invitation token columns, the `guest` role, and the check constraints `ck_cards_status` and `ck_board_memberships_role`), and the "v11 schema update" (the `URGENT` status, the `manager` role, the `checklist_items` and `card_links` tables, and the index `ix_cards_due_date`), and the "v16 schema update" (the `card_assignees` table, and the removal of `cards.assignee_id`, its foreign key `fk_cards_users`, and its index `ix_cards_assignee_id`). Alembic does not detect check constraints, so the replacements of `ck_cards_status` and `ck_board_memberships_role` were added to those scripts by hand. **The v16 migration copies the data by hand:** autogenerate does not copy rows, so the script inserts one `card_assignees` row for every card with an `assignee_id` before it drops the column (without that step every existing assignment would be lost silently). Check it: run `SELECT count(*) FROM cards WHERE assignee_id IS NOT NULL` before the upgrade and `SELECT count(*) FROM card_assignees` after it; the two numbers must be equal. Its downgrade is lossy: each card keeps only its earliest assignee. A downgrade of the v11 step fails while a card has the status `URGENT` or a membership has the role `manager`; change those rows first. With the virtual environment active, from `app/`:
 
 ```powershell
 flask db upgrade
 ```
 
-Then apply the same schema to the test database by running `flask db upgrade` once with `DATABASE_URL` pointed at `kano_test` (for example in a temporary shell: `$env:DATABASE_URL = "<the kano_test URL>"; flask db upgrade`). Check that the 9 tables exist in both databases and that both are at the latest revision (`flask db current`); the test suite fails with `UndefinedColumn` errors otherwise. If you change a model, create a new migration yourself with `flask db migrate -m "message"`, review it, and upgrade both databases.
+Then apply the same schema to the test database by running `flask db upgrade` once with `DATABASE_URL` pointed at `kano_test` (for example in a temporary shell: `$env:DATABASE_URL = "<the kano_test URL>"; flask db upgrade`). Check that the 10 tables exist in both databases and that both are at the latest revision (`flask db current`); the test suite fails with `UndefinedColumn` errors otherwise. If you change a model, create a new migration yourself with `flask db migrate -m "message"`, review it, and upgrade both databases.
 
 ### 5. Run the API
 
@@ -262,7 +273,7 @@ pytest -m perf            # performance and query-count checks only
 pytest -m unit            # pure tests that need no database
 ```
 
-The suite refuses to run unless `TEST_DATABASE_URL` is set, differs from `DATABASE_URL`, and names a database ending in `_test` with the schema applied (all 9 tables). Each test creates its own data and every table is emptied after each test, so never point `TEST_DATABASE_URL` at data you want to keep. `tests/test_file_size.py` fails if any `.py` file is over 300 lines (`python ../scripts/check_file_size.py app` runs the same check).
+The suite refuses to run unless `TEST_DATABASE_URL` is set, differs from `DATABASE_URL`, and names a database ending in `_test` with the schema applied (all 10 tables). Each test creates its own data and every table is emptied after each test, so never point `TEST_DATABASE_URL` at data you want to keep. `tests/test_file_size.py` fails if any `.py` file is over 300 lines (`python ../scripts/check_file_size.py app` runs the same check).
 
 ## Deployment note
 

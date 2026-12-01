@@ -23,11 +23,11 @@ def test_board_detail_orders_columns_and_cards(
     assert [c["card_id"] for c in data["columns"][0]["cards"]] == [str(c1.card_id), str(c2.card_id)]
     assert data["columns"][1]["column_id"] == str(late.column_id) and data["columns"][1]["cards"] == []
     cards = data["columns"][0]["cards"]
-    assert cards[0]["assignee"] is None
-    assert cards[1]["assignee"] == {"user_id": str(member.user_id), "name": member.name}
+    assert cards[0]["assignees"] == []
+    assert cards[1]["assignees"] == [{"user_id": str(member.user_id), "name": member.name}]
     assert set(cards[0]) == {
         "card_id", "board_id", "column_id", "title", "description", "due_date",
-        "labels", "assignee", "order", "status", "completed_at", "created_at", "updated_at",
+        "labels", "assignees", "order", "status", "completed_at", "created_at", "updated_at",
         "checklist_done", "checklist_total", "link_count",
     }
 
@@ -82,4 +82,4 @@ def test_board_detail_runs_a_fixed_number_of_queries(
         make_card(column, assignee=board.owner)
     with query_counter() as many:
         assert_envelope(client.get(f"/api/boards/{board.board_id}", headers=headers), 200)
-    assert few.count == many.count == 5
+    assert few.count == many.count == 6  # V16: the sixth query loads the assignees

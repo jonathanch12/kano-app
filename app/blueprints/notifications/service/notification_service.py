@@ -42,14 +42,26 @@ def comment_message(author_name, card_title):
     return head + '"' + shorten(card_title, room) + '"'
 
 
-def comment_recipients(author_id, assignee_id, admin_id):
-    """De-duplicated recipients of a comment: assignee and admin, never the author or None."""
-    recipients = []
-    for candidate in (assignee_id, admin_id):
-        if candidate is None or candidate == author_id or candidate in recipients:
-            continue
-        recipients.append(candidate)
-    return recipients
+NOTIFIABLE_ROLES = ("admin", "manager", "member")
+
+
+def assignment_recipients(added, current_user_id):
+    """Newly added assignees except the actor, sorted by `str` (design A24, Requirement 13.1)."""
+    return sorted(set(added) - {current_user_id}, key=str)
+
+
+def comment_recipients(author_id, assignee_ids, admin_id, commenter_ids, active_roles):
+    """Recipients of a comment: assignees, earlier commenters, and the admin, once per User.
+
+    The author is never a recipient; only Users whose active role (`active_roles` maps a user id
+    to the role of the non-deleted membership, or has no entry) is in NOTIFIABLE_ROLES stay, so
+    guests and Users who left the Board are dropped (Requirements 13.2, 13.12).
+    """
+    participants = set(assignee_ids) | set(commenter_ids)
+    if admin_id is not None:
+        participants.add(admin_id)
+    participants.discard(author_id)
+    return sorted((u for u in participants if active_roles.get(u) in NOTIFIABLE_ROLES), key=str)
 
 
 def create_notification(recipient_id, type, card, message):

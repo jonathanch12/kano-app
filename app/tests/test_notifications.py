@@ -24,26 +24,33 @@ _ids = st.sampled_from([uuid.UUID(int=n) for n in range(1, 5)])
 
 @pytest.mark.unit
 def test_comment_recipients_examples():
+    """V16 signature: (author, assignee_ids, admin, commenter_ids, active_roles)."""
     from app.blueprints.notifications.service import comment_recipients
 
-    author, assignee, admin = (uuid.uuid4() for _ in range(3))
-    assert comment_recipients(author, assignee, admin) == [assignee, admin]
-    assert comment_recipients(author, assignee, assignee) == [assignee]
-    assert comment_recipients(assignee, assignee, admin) == [admin]
-    assert comment_recipients(admin, assignee, admin) == [assignee]
-    assert comment_recipients(author, None, admin) == [admin]
-    assert comment_recipients(author, None, None) == []
-    assert comment_recipients(author, author, author) == []
+    author, assignee, admin, earlier = (uuid.uuid4() for _ in range(4))
+    roles = {author: "member", assignee: "member", admin: "admin", earlier: "manager"}
+    expected = sorted([assignee, admin], key=str)
+    assert comment_recipients(author, [assignee], admin, [], roles) == expected
+    assert comment_recipients(author, [assignee], assignee, [], roles) == [assignee]
+    assert comment_recipients(assignee, [assignee], admin, [], roles) == [admin]
+    assert comment_recipients(admin, [assignee], admin, [], roles) == [assignee]
+    assert comment_recipients(author, [], admin, [], roles) == [admin]
+    assert comment_recipients(author, [], None, [], roles) == []
+    assert comment_recipients(author, [author], author, [author], roles) == []
+    assert comment_recipients(author, [], admin, [earlier], roles) == sorted([admin, earlier], key=str)
+    assert comment_recipients(author, [assignee], admin, [], {**roles, assignee: "guest"}) == [admin]
 
 
-# Feature: kano, Property 21: Notification recipients (pure part)
+# Feature: kano, Property 21: Notification recipients (pure part; V16 rule in test_comment_recipients.py)
 @pytest.mark.unit
 @settings(max_examples=200, deadline=None)
 @given(author=_ids, assignee=st.none() | _ids, admin=st.none() | _ids)
 def test_property_comment_recipients(author, assignee, admin):
     from app.blueprints.notifications.service import comment_recipients
 
-    result = comment_recipients(author, assignee, admin)
+    assignees = [] if assignee is None else [assignee]
+    roles = {uuid.UUID(int=n): "member" for n in range(1, 5)}
+    result = comment_recipients(author, assignees, admin, [], roles)
     assert len(result) == len(set(result))
     assert author not in result and None not in result
     assert set(result) == ({assignee, admin} - {author, None})

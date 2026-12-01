@@ -4,12 +4,34 @@ from marshmallow import RAISE, Schema, ValidationError, fields, pre_load, valida
 from app.blueprints.cards.schema.card_model import CARD_STATUSES
 from app.blueprints.cards.schema.checklist_schemas import ChecklistItemSchema
 from app.blueprints.cards.schema.link_schemas import CardLinkSchema
-from app.blueprints.users.schema import UserRefSchema, clean_text_fields
+from app.blueprints.users.schema import clean_text_fields
 from app.errors import OrderField, UtcDateTime, UuidField
 
 
+def _validate_assignee_ids(value):
+    """Run the pure rules of `cards/service/assignee_rules.py` (design A23, layer 1).
+
+    The import is local: importing the `cards.service` package at module level would import
+    `card_service`, which imports this schema package (circular import).
+    """
+    from app.blueprints.cards.service.assignee_rules import validate_assignee_ids
+
+    validate_assignee_ids(value)
+
+
+class CardAssigneeSchema(Schema):
+    """One assignee of a Card: `user_id` and `name` (design A23)."""
+
+    user_id = UuidField()
+    name = fields.String()
+
+
 class CardBaseSchema(Schema):
-    """Card fields shared by every output. `assignee` must be loaded (joinedload) before dumping."""
+    """Card fields shared by every output.
+
+    The service sets `assignee_list` (from `assignees_for_cards`) on each Card before dumping,
+    so the dump never touches the `Card.assignees` relationship (design A23).
+    """
 
     card_id = UuidField()
     board_id = UuidField()
@@ -18,7 +40,7 @@ class CardBaseSchema(Schema):
     description = fields.String(allow_none=True)
     due_date = fields.Date(allow_none=True)
     labels = fields.List(fields.String())
-    assignee = fields.Nested(UserRefSchema, allow_none=True)
+    assignees = fields.List(fields.Nested(CardAssigneeSchema), attribute="assignee_list")
     order = fields.Float()
     status = fields.String()
     completed_at = UtcDateTime()
@@ -64,7 +86,17 @@ class CardCreateSchema(Schema):
     description = fields.String(allow_none=True, validate=validate.Length(max=5000))
     due_date = fields.Date(allow_none=True)
     labels = fields.List(LABEL_ITEM, validate=validate.Length(max=10))
-    assignee_id = UuidField(allow_none=True)
+    assignee_ids = fields.List(
+        fields.UUID(), allow_none=False, validate=_validate_assignee_ids
+    )
+
+    @validates_schema(pass_original=True, skip_on_field_errors=False)
+    def _reject_assignee_id(self, data, original_data, **kwargs):
+        """`assignee_id` is gone in V16 (breaking); rejected even with a valid `assignee_ids`."""
+        if isinstance(original_data, dict) and "assignee_id" in original_data:
+            raise ValidationError(
+                "assignee_id is no longer supported, send assignee_ids", "assignee_id"
+            )
 
     @pre_load
     def _clean(self, data, **kwargs):

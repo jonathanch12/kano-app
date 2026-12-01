@@ -20,10 +20,11 @@ EXPECTED_TABLES = {
     "notifications",
     "checklist_items",
     "card_links",
+    "card_assignees",
 }
 TRUNCATE_SQL = (
     "TRUNCATE users, boards, board_memberships, columns, cards, comments, notifications, "
-    "checklist_items, card_links RESTART IDENTITY CASCADE"
+    "checklist_items, card_links, card_assignees RESTART IDENTITY CASCADE"
 )
 # --- database guard -------------------------------------------------------------------------
 
@@ -50,7 +51,7 @@ def test_database_url():
             raise RuntimeError("schema missing")
     except Exception:
         pytest.exit(
-            f"Test database {name} unavailable or the V11 schema is not applied (expected the 9 "
+            f"Test database {name} unavailable or the V16 schema is not applied (expected the 10 "
             "tables). Run `flask db upgrade` against it and review the hand-edited check "
             "constraints ck_cards_status and ck_board_memberships_role of task 45.1.",
             returncode=2,
@@ -87,7 +88,7 @@ def reset_database(app):
 
 @pytest.fixture(autouse=True)
 def _truncate_after_test(request):
-    """Empty the 9 tables after every database test so tests are order independent."""
+    """Empty the 10 tables after every database test so tests are order independent."""
     if request.node.get_closest_marker("unit"):
         yield
         return

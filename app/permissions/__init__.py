@@ -3,7 +3,7 @@
 Every public name is re-exported, so `from app.permissions import require_board_manager` works.
 """
 from app.permissions.helpers import (
-    assert_assignee_is_writer,
+    assert_assignees_are_writers,
     get_board_or_404,
     get_card_for_reader,
     get_card_for_writer,
@@ -45,7 +45,7 @@ __all__ = [
     "MEMBER",
     "OK",
     "ROLE_RANK",
-    "assert_assignee_is_writer",
+    "assert_assignees_are_writers",
     "decide_member_removal",
     "decide_role_change",
     "get_board_or_404",

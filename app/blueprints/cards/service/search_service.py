@@ -1,9 +1,9 @@
 """Card search (`q`) and My Tasks (`assignee=me`) for GET /api/cards."""
 from sqlalchemy import and_, or_, select
-from sqlalchemy.orm import joinedload
 
 from app.blueprints.boards.schema import Board, BoardMembership
-from app.blueprints.cards.schema import Card, CardSearchResultSchema
+from app.blueprints.cards.schema import Card, CardAssignee, CardSearchResultSchema
+from app.blueprints.cards.service.assignees import assignees_for_cards
 from app.blueprints.columns.schema import Column
 from app.extensions import db
 from app.permissions import require_board_reader
@@ -20,7 +20,6 @@ def escape_like(text):
 def _run(user, *conditions):
     rows = db.session.execute(
         select(Card, Board.name, Column.name)
-        .options(joinedload(Card.assignee))
         .join(Column, Column.column_id == Card.column_id)
         .join(Board, Board.board_id == Card.board_id)
         .join(
@@ -34,9 +33,11 @@ def _run(user, *conditions):
         .where(active(Card), active(Column), active(Board), *conditions)
         .order_by(Board.name, Board.board_id, Column.order, Card.order, Card.created_at)
     ).all()
+    assignees = assignees_for_cards([card.card_id for card, _board, _column in rows])
     results = []
     for card, board_name, column_name in rows:
         card.board_name, card.column_name = board_name, column_name
+        card.assignee_list = assignees[card.card_id]
         results.append(result_schema.dump(card))
     return results
 
@@ -44,7 +45,10 @@ def _run(user, *conditions):
 def search_cards(user, query):
     """Dispatch a validated `CardQuerySchema` result."""
     if query.get("assignee") == "me":
-        return _run(user, Card.assignee_id == user.user_id)
+        mine = select(CardAssignee.card_id).where(
+            CardAssignee.user_id == user.user_id, active(CardAssignee)
+        )
+        return _run(user, Card.card_id.in_(mine))  # IN, never a join: one row per Card
     board_id = query.get("board_id")
     conditions = []
     if board_id is not None:

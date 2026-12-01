@@ -28,9 +28,6 @@ class Card(SoftDeleteMixin, db.Model):
     labels = db.Column(
         postgresql.ARRAY(db.String(30)), nullable=False, default=list, server_default="{}"
     )
-    assignee_id = db.Column(
-        db.Uuid, db.ForeignKey("users.user_id", name="fk_cards_users"), nullable=True
-    )
     order = db.Column(db.Float, nullable=False)
     # V6: Card_Status and the time the Card entered DONE (see cards/service/status.py).
     status = db.Column(
@@ -38,7 +35,14 @@ class Card(SoftDeleteMixin, db.Model):
     )
     completed_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
-    assignee = db.relationship("User", foreign_keys="Card.assignee_id", lazy="raise")
+    # V16: never traversed; the service loads assignees with one query (cards/service/assignees.py).
+    assignees = db.relationship(
+        "CardAssignee",
+        primaryjoin="and_(Card.card_id == CardAssignee.card_id, CardAssignee.is_deleted == false())",
+        foreign_keys="CardAssignee.card_id",
+        lazy="raise",
+        viewonly=True,
+    )
 
     __table_args__ = (
         db.CheckConstraint("char_length(description) <= 5000", name="ck_cards_description_len"),
@@ -48,6 +52,5 @@ class Card(SoftDeleteMixin, db.Model):
         ),
         db.Index("ix_cards_column_id_order", "column_id", "order"),
         db.Index("ix_cards_board_id", "board_id"),
-        db.Index("ix_cards_assignee_id", "assignee_id"),
         db.Index("ix_cards_due_date", "due_date"),
     )

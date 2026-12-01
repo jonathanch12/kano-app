@@ -201,15 +201,27 @@ def get_comment_for_writer(comment_id, user_id):
     return comment, card, _require_level(membership, "writer")
 
 
-def assert_assignee_is_writer(board_id, assignee_id):
-    """Raise 400 unless `assignee_id` has an active admin, manager, or member membership."""
-    found = db.session.execute(
-        select(BoardMembership.board_membership_id).where(
-            BoardMembership.board_id == board_id,
-            BoardMembership.user_id == assignee_id,
-            BoardMembership.role.in_((ADMIN, MANAGER, MEMBER)),
-            active(BoardMembership),
+def assert_assignees_are_writers(board_id, user_ids):
+    """Raise 400 unless every id has an active admin, manager, or member membership (V16, D29).
+
+    An empty list needs no query; any other list is checked with one query. A guest, a removed
+    member, a non-participant, and an unknown id all fail.
+    """
+    ids = set(user_ids)
+    if not ids:
+        return
+    found = set(
+        db.session.scalars(
+            select(BoardMembership.user_id).where(
+                BoardMembership.board_id == board_id,
+                BoardMembership.user_id.in_(ids),
+                BoardMembership.role.in_((ADMIN, MANAGER, MEMBER)),
+                active(BoardMembership),
+            )
         )
-    ).first()
-    if found is None:
-        raise BadRequest("Assignee must be an admin, manager, or member of the board")
+    )
+    if found != ids:
+        raise BadRequest(
+            "assignee_ids: every assignee must be a member of this board "
+            "with the role admin, manager, or member"
+        )

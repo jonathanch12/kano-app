@@ -12,7 +12,7 @@ pytestmark = pytest.mark.e2e
 URL = "/api/cards"
 RESULT_FIELDS = {
     "card_id", "board_id", "column_id", "title", "description", "due_date", "labels",
-    "assignee", "order", "status", "completed_at", "created_at", "updated_at", "board_name", "column_name",
+    "assignees", "order", "status", "completed_at", "created_at", "updated_at", "board_name", "column_name",
 }
 
 
@@ -47,7 +47,7 @@ def test_search_matches_title_or_description_case_insensitively_in_own_boards(cl
     assert set(data[0]) == RESULT_FIELDS
     first = next(card for card in data if card["card_id"] == str(world["a1"].card_id))
     assert (first["board_name"], first["column_name"]) == ("Alpha", "Doing")
-    assert first["assignee"]["user_id"] == str(world["me"].user_id)
+    assert [a["user_id"] for a in first["assignees"]] == [str(world["me"].user_id)]
 
 
 def test_search_restricted_to_one_board(client, world, auth_header):

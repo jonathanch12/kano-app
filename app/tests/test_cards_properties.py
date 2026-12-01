@@ -16,7 +16,7 @@ DB_SETTINGS = settings(
 )
 CARD_FIELDS = {
     "card_id", "board_id", "column_id", "title", "description", "due_date", "labels",
-    "assignee", "order", "status", "completed_at", "created_at", "updated_at",
+    "assignees", "order", "status", "completed_at", "created_at", "updated_at",
 }
 _safe_text = st.characters(blacklist_categories=("Cs",), blacklist_characters="\x00")
 
@@ -99,7 +99,7 @@ def test_property_assignee_must_be_a_member(
     board = make_board()
     column = make_column(board)
     assignee = make_member(board).member if is_member else make_user()
-    body = {"assignee_id": str(assignee.user_id)}
+    body = {"assignee_ids": [str(assignee.user_id)]}
     if on_update:
         card = make_card(column)
         response = client.patch(card_url(card), json=body, headers=auth_header(board.owner))

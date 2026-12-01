@@ -1,10 +1,13 @@
 """cards schema package: keeps `from app.blueprints.cards.schema import X` working (G-BE-18).
 
-Importing the three model modules here registers all cards models (Card, ChecklistItem,
-CardLink) before `Migrate.init_app`, so `flask db migrate` detects all 9 tables (G-DB-12).
+Importing the model modules here registers all cards models (Card, CardAssignee,
+ChecklistItem, CardLink) before `Migrate.init_app`, so `flask db migrate` detects all
+10 tables (G-DB-12).
 """
+from app.blueprints.cards.schema.assignee_model import CardAssignee
 from app.blueprints.cards.schema.card_model import CARD_STATUSES, Card
 from app.blueprints.cards.schema.card_schemas import (
+    CardAssigneeSchema,
     CardBaseSchema,
     CardCreateSchema,
     CardDetailSchema,
@@ -31,6 +34,8 @@ from app.blueprints.cards.schema.url_rules import default_label, validate_link_u
 __all__ = [
     "CARD_STATUSES",
     "Card",
+    "CardAssignee",
+    "CardAssigneeSchema",
     "CardBaseSchema",
     "CardCreateSchema",
     "CardDetailSchema",

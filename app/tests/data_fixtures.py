@@ -160,11 +160,27 @@ def make_column(persist, count_rows, app):
 
 
 @pytest.fixture
-def make_card(persist, app):
+def make_assignee(persist):
+    """Add one `card_assignees` row (V16); `deleted=True` makes it a soft deleted row."""
+    from app.blueprints.cards.schema import CardAssignee
+
+    def factory(card, user, deleted=False, created_at=None):
+        extra = {"created_at": created_at} if created_at else {}
+        if deleted:
+            extra.update(is_deleted=True, deleted_at=datetime.now(timezone.utc))
+        return persist(CardAssignee(card_id=card.card_id, user_id=user.user_id, **extra))
+
+    return factory
+
+
+@pytest.fixture
+def make_card(persist, app, make_assignee):
+    """Create a Card. `assignees` (a list of Users) or the single `assignee` User become
+    `card_assignees` rows (V16: there is no `cards.assignee_id`)."""
     from app.blueprints.cards.schema import Card
     from app.extensions import db
 
-    def factory(column, title=None, assignee=None, order=None, **fields):
+    def factory(column, title=None, assignee=None, order=None, assignees=(), **fields):
         if order is None:
             with app.app_context():
                 current = db.session.execute(
@@ -173,16 +189,19 @@ def make_card(persist, app):
                     )
                 ).scalar_one()
             order = 1.0 if current is None else current + 1.0
-        return persist(
+        card = persist(
             Card(
                 board_id=column.board_id,
                 column_id=column.column_id,
                 title=title or f"Card {uuid.uuid4().hex[:6]}",
-                assignee_id=assignee.user_id if assignee else None,
                 order=order,
                 **fields,
             )
         )
+        wanted = ([assignee] if assignee else []) + list(assignees)
+        for user in wanted:
+            make_assignee(card, user)
+        return card
 
     return factory
 
@@ -245,3 +264,11 @@ def fast_hash(monkeypatch):
     from data_fixtures import _fast_hash
 
     monkeypatch.setattr(users_service, "hash_password", _fast_hash)
+
+
+@pytest.fixture
+def assignee_of(app):
+    """`assignee_of(card_id)`: the only active assignee's user id of a Card, or None (V16)."""
+    from assignee_helpers import assignee_of as lookup
+
+    return lambda card_id: lookup(app, card_id)

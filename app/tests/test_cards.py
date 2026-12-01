@@ -16,7 +16,7 @@ DB_SETTINGS = settings(
 )
 CARD_FIELDS = {
     "card_id", "board_id", "column_id", "title", "description", "due_date", "labels",
-    "assignee", "order", "status", "completed_at", "created_at", "updated_at",
+    "assignees", "order", "status", "completed_at", "created_at", "updated_at",
     "checklist_done", "checklist_total", "link_count",
 }
 _safe_text = st.characters(blacklist_categories=("Cs",), blacklist_characters="\x00")
@@ -45,13 +45,13 @@ def test_create_card_full_shape_and_first_order(client, setup, auth_header):
     board, admin, member, column, _other = setup
     body = {
         "title": " Write docs ", "description": "Details", "due_date": "2030-05-17",
-        "labels": ["bug", "ui"], "assignee_id": str(member.user_id),
+        "labels": ["bug", "ui"], "assignee_ids": [str(member.user_id)],
     }
     data = assert_envelope(client.post(cards_url(column), json=body, headers=auth_header(admin)), 201)
     assert set(data) == CARD_FIELDS
     assert (data["title"], data["order"], data["due_date"]) == ("Write docs", 1.0, "2030-05-17")
     assert data["labels"] == ["bug", "ui"] and data["description"] == "Details"
-    assert data["assignee"] == {"user_id": str(member.user_id), "name": member.name}
+    assert data["assignees"] == [{"user_id": str(member.user_id), "name": member.name}]
     assert data["board_id"] == str(board.board_id) and data["column_id"] == str(column.column_id)
 
 
@@ -59,7 +59,7 @@ def test_create_card_defaults_and_increasing_order(client, setup, auth_header, m
     _board, admin, member, column, other = setup
     headers = auth_header(member)
     first = assert_envelope(client.post(cards_url(column), json={"title": "A"}, headers=headers), 201)
-    assert (first["description"], first["due_date"], first["labels"], first["assignee"]) == (None, None, [], None)
+    assert (first["description"], first["due_date"], first["labels"], first["assignees"]) == (None, None, [], [])
     make_card(column, order=10.0)
     second = assert_envelope(client.post(cards_url(column), json={"title": "B"}, headers=headers), 201)
     assert first["order"] == 1.0 and second["order"] == 11.0
@@ -83,7 +83,8 @@ INVALID_BODIES = [
     {"title": "t", "due_date": "2030-01-01T10:00:00"}, {"title": "t", "due_date": 20300101},
     {"title": "t", "labels": ["l"] * 11}, {"title": "t", "labels": [""]}, {"title": "t", "labels": ["x" * 31]},
     {"title": "t", "labels": "bug"}, {"title": "t", "labels": [1]}, {"title": "t", "labels": None},
-    {"title": "t", "assignee_id": "nope"}, {"title": "t", "assignee_id": 5},
+    {"title": "t", "assignee_id": "nope"}, {"title": "t", "assignee_id": 5},  # V16: removed field
+    {"title": "t", "assignee_ids": "nope"}, {"title": "t", "assignee_ids": [5]}, {"title": "t", "assignee_ids": None},
     {"title": "t", "order": 3.0}, {"title": "t", "column_id": str(uuid.uuid4())},
 ]
 
@@ -116,7 +117,7 @@ def test_create_card_assignee_must_be_a_member(client, setup, make_user, make_de
 
     _board, admin, _member, column, _other = setup
     for assignee in (make_user(), make_deleted_user(), type("U", (), {"user_id": uuid.uuid4()})()):
-        body = {"title": "t", "assignee_id": str(assignee.user_id)}
+        body = {"title": "t", "assignee_ids": [str(assignee.user_id)]}
         assert_envelope(client.post(cards_url(column), json=body, headers=auth_header(admin)), 400)
     assert count_rows(Card) == 0
 
@@ -141,7 +142,7 @@ def test_create_card_in_deleted_column_is_404(client, setup, auth_header):
 # --- update -----------------------------------------------------------------------------------------
 
 
-def test_update_changes_only_supplied_fields(client, setup, make_card, auth_header, fetch):
+def test_update_changes_only_supplied_fields(client, setup, make_card, auth_header, fetch, assignee_of):
     from app.blueprints.cards.schema import Card
 
     _board, admin, member, column, _other = setup
@@ -151,17 +152,17 @@ def test_update_changes_only_supplied_fields(client, setup, make_card, auth_head
     data = assert_envelope(client.patch(card_url(card), json={"title": "Renamed"}, headers=auth_header(member)), 200)
     assert data["title"] == "Renamed"
     assert (data["description"], data["labels"], data["order"]) == ("Keep me", ["a"], 4.0)
-    assert data["assignee"]["user_id"] == str(member.user_id)
+    assert [a["user_id"] for a in data["assignees"]] == [str(member.user_id)]
     row = fetch(Card, card.card_id)
-    assert row.title == "Renamed" and row.assignee_id == member.user_id and row.column_id == column.column_id
+    assert row.title == "Renamed" and assignee_of(card.card_id) == member.user_id and row.column_id == column.column_id
 
 
 def test_update_can_clear_optional_fields_and_unassign(client, setup, make_card, auth_header):
     _board, admin, member, column, _other = setup
     card = make_card(column, assignee=member, description="x", labels=["a"])
-    body = {"description": None, "due_date": None, "assignee_id": None, "labels": []}
+    body = {"description": None, "due_date": None, "assignee_ids": [], "labels": []}
     data = assert_envelope(client.patch(card_url(card), json=body, headers=auth_header(admin)), 200)
-    assert (data["description"], data["due_date"], data["assignee"], data["labels"]) == (None, None, None, [])
+    assert (data["description"], data["due_date"], data["assignees"], data["labels"]) == (None, None, [], [])
 
 
 def test_update_empty_body_changes_nothing(client, setup, make_card, auth_header):
@@ -186,15 +187,15 @@ def test_update_invalid_body_is_400_and_unchanged(client, setup, make_card, auth
     assert (row.title, row.description) == ("Stable", "d")
 
 
-def test_update_assignee_must_be_a_member(client, setup, make_card, make_user, auth_header, fetch):
+def test_update_assignee_must_be_a_member(client, setup, make_card, make_user, auth_header, fetch, assignee_of):
     from app.blueprints.cards.schema import Card
 
     _board, admin, member, column, _other = setup
     card = make_card(column, assignee=member)
-    body = {"title": "New", "assignee_id": str(make_user().user_id)}
+    body = {"title": "New", "assignee_ids": [str(make_user().user_id)]}
     assert_envelope(client.patch(card_url(card), json=body, headers=auth_header(admin)), 400)
     row = fetch(Card, card.card_id)
-    assert row.assignee_id == member.user_id and row.title != "New"
+    assert assignee_of(card.card_id) == member.user_id and row.title != "New"
 
 
 def test_update_non_member_403_and_missing_404(client, setup, make_card, make_user, auth_header, fetch):

@@ -254,7 +254,7 @@ def test_property_ids_are_lowercase_uuids_and_timestamps_end_in_z(
     )
     w.note = make_notification(w.member, w.card)
     headers = auth_header(w.admin)
-    created = assert_envelope(client.post(f"/api/columns/{w.column.column_id}/cards", json={"title": title, "assignee_id": str(w.member.user_id)}, headers=headers), 201)
+    created = assert_envelope(client.post(f"/api/columns/{w.column.column_id}/cards", json={"title": title, "assignee_ids": [str(w.member.user_id)]}, headers=headers), 201)
     assert_envelope(client.post(f"/api/cards/{created['card_id']}/comments", json={"content": content}, headers=headers), 201)
     done = assert_envelope(client.patch(f"/api/cards/{created['card_id']}", json={"status": "DONE"}, headers=headers), 200)
     assert TIME_RE.match(done["completed_at"])

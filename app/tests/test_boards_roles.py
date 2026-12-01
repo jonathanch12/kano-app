@@ -123,15 +123,15 @@ def test_admin_removes_a_guest_and_the_guest_is_locked_out(client, world, auth_h
     assert assert_envelope(client.get("/api/boards", headers=auth_header(guest)), 200) == []
 
 
-def test_removing_a_member_clears_assignments_on_that_board_only(client, world, make_board, make_column, make_card, auth_header, fetch):
+def test_removing_a_member_clears_assignments_on_that_board_only(client, world, make_board, make_column, make_card, auth_header, fetch, assignee_of):
     from app.blueprints.cards.schema import Card
 
     board, admin, member, _guest, _column, card = world
     other_board = make_board(member)  # the member also owns another Board
     other_card = make_card(make_column(other_board), assignee=member)
     assert_envelope(client.delete(members_url(board, f"/{member.user_id}"), headers=auth_header(admin)), 200)
-    assert fetch(Card, card.card_id).assignee_id is None
-    assert fetch(Card, other_card.card_id).assignee_id == member.user_id
+    assert assignee_of(card.card_id) is None
+    assert assignee_of(other_card.card_id) == member.user_id
 
 
 # --- membership uniqueness ignores soft-deleted rows for all three roles ----------------------------------
@@ -244,7 +244,7 @@ def test_membership_uniqueness_ignores_soft_deleted_rows(
 @DB_SETTINGS
 @given(st.lists(st.sampled_from([0, 1, 2]), min_size=1, max_size=8))
 def test_removal_clears_exactly_the_removed_members_assignments(
-    client, reset_database, make_board, make_member, make_column, make_card, auth_header, fetch, assignees
+    client, reset_database, make_board, make_member, make_column, make_card, auth_header, fetch, assignee_of, assignees
 ):
     from app.blueprints.cards.schema import Card
 
@@ -256,4 +256,4 @@ def test_removal_clears_exactly_the_removed_members_assignments(
     assert_envelope(client.delete(members_url(board, f"/{users[2].user_id}"), headers=auth_header(board.owner)), 200)
     for card, index in cards:
         expected = None if index == 2 else users[index].user_id
-        assert fetch(Card, card.card_id).assignee_id == expected
+        assert assignee_of(card.card_id) == expected

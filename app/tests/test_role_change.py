@@ -140,7 +140,7 @@ def test_member_guest_and_non_participant_get_403_and_nothing_changes(client, te
 
 
 def test_a_change_to_guest_clears_the_assignee_of_that_users_cards_only(
-    client, team, auth_header, make_column, make_card, fetch
+    client, team, auth_header, make_column, make_card, fetch, assignee_of
 ):
     from app.blueprints.cards.schema import Card
 
@@ -148,16 +148,16 @@ def test_a_change_to_guest_clears_the_assignee_of_that_users_cards_only(
     theirs = make_card(column, assignee=team["member"])
     others = make_card(column, assignee=team["member2"])
     assert_envelope(change(client, auth_header, team, "admin", "member", "guest"), 200)
-    assert fetch(Card, theirs.card_id).assignee_id is None
-    assert fetch(Card, others.card_id).assignee_id == team["member2"].user_id
+    assert assignee_of(theirs.card_id) is None
+    assert assignee_of(others.card_id) == team["member2"].user_id
 
 
-def test_a_change_to_manager_keeps_assignments(client, team, auth_header, make_column, make_card, fetch):
+def test_a_change_to_manager_keeps_assignments(client, team, auth_header, make_column, make_card, fetch, assignee_of):
     from app.blueprints.cards.schema import Card
 
     card = make_card(make_column(team["board"]), assignee=team["member"])
     assert_envelope(change(client, auth_header, team, "admin", "member", "manager"), 200)
-    assert fetch(Card, card.card_id).assignee_id == team["member"].user_id
+    assert assignee_of(card.card_id) == team["member"].user_id
 
 
 def test_a_same_role_change_is_200_and_changes_nothing(client, team, auth_header, membership_row):
@@ -207,13 +207,13 @@ def test_the_admin_cannot_remove_themselves(client, team, auth_header):
 
 
 def test_removal_clears_the_assignee_and_keeps_one_membership_after_a_rejoin(
-    client, team, auth_header, make_column, make_card, fetch, fetch_role
+    client, team, auth_header, make_column, make_card, fetch, fetch_role, assignee_of
 ):
     from app.blueprints.cards.schema import Card
 
     card = make_card(make_column(team["board"]), assignee=team["member"])
     assert_envelope(client.delete(member_url(team["board"], team["member"]), headers=auth_header(team["manager"])), 200)
-    assert fetch(Card, card.card_id).assignee_id is None
+    assert assignee_of(card.card_id) is None
     body = {"email": team["member"].email}
     assert_envelope(client.post(f"/api/boards/{team['board'].board_id}/members", json=body, headers=auth_header(team["manager"])), 201)
     assert fetch_role(team["board"], team["member"]) == "member"
