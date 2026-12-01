@@ -1,6 +1,8 @@
 # Design Document
 
-**Version:** V15 (V15 moves the pinned backend dependencies to the repository root `requirements.txt` so Vercel detects Flask at the root instead of in `app/`, see D10 (V15 refinement) and Requirement 1 criterion 11; V14 text follows) V14 (V14 makes a root `index.py` the Vercel entrypoint, with a root `requirements.txt` that includes `app/requirements.txt`, so the package `app` stays importable on Vercel; a first `pyproject.toml` attempt did not work and was removed; see D10 (V14 refinement); V13 text follows) V13 (V13 changes only the backend Vercel deployment: the root `vercel.json` is removed and Vercel's Flask auto-detection of `app/wsgi.py` is used, see D10 (V13 refinement); no other design change; V12 text follows) V12 (revised against requirements V12: board rename and delete on the board page in new Part H (R45), a My Tasks deep link that opens the CardDetailModal (R46), `member_count` and `card_count` on every item of GET `/api/boards` (R47, the only backend change), and the V12 test and size rules (R48); V11 added the URGENT card status and label colors, the overdue notification, the card checklist, workspace links, and the Manager role in Part G, with 9 tables, and removed Column management from the role `member`; V10 was documentation-only: Requirement 36.10 screenshots; V9 was frontend-only: the shared Footer; V8 changed the Header logo, the Welcome_Page, and the board toolbar; initial design was V3)
+**Version:** V16 (revised against requirements V16: up to 10 Card assignees in the new `card_assignees` table with a breaking API and database change, new assignment and comment notification rules, notification click navigation to the Card_Deep_Link, and the board detail query budget 5 to 6; see decisions D28 to D33, A23 to A25, B28 to B30, Properties 84 to 94, and the V16 change summary; V15 text follows) V15 (V15 moves the pinned backend dependencies to the repository root `requirements.txt` so Vercel detects Flask at the root instead of in `app/`, see D10 (V15 refinement) and Requirement 1 criterion 11; V14 text follows) V14 (V14 makes a root `index.py` the Vercel entrypoint, with a root `requirements.txt` that includes `app/requirements.txt`, so the package `app` stays importable on Vercel; a first `pyproject.toml` attempt did not work and was removed; see D10 (V14 refinement); V13 text follows) V13 (V13 changes only the backend Vercel deployment: the root `vercel.json` is removed and Vercel's Flask auto-detection of `app/wsgi.py` is used, see D10 (V13 refinement); no other design change; V12 text follows) V12 (revised against requirements V12: board rename and delete on the board page in new Part H (R45), a My Tasks deep link that opens the CardDetailModal (R46), `member_count` and `card_count` on every item of GET `/api/boards` (R47, the only backend change), and the V12 test and size rules (R48); V11 added the URGENT card status and label colors, the overdue notification, the card checklist, workspace links, and the Manager role in Part G, with 9 tables, and removed Column management from the role `member`; V10 was documentation-only: Requirement 36.10 screenshots; V9 was frontend-only: the shared Footer; V8 changed the Header logo, the Welcome_Page, and the board toolbar; initial design was V3)
+
+> **V16 change summary.** V16 replaces the single Card assignee by 0 to 10 assignees. Backend: the new model `CardAssignee` (table `card_assignees`, 10 tables in total) and the relationship `Card.assignees` replace `cards.assignee_id` and its index, with a hand-edited migration that copies the data before the drop (A23, Data Models "V16 data models and migration"); the API contract changes from `assignee` and `assignee_id` to `assignees` and `assignee_ids` (breaking, `assignee_id` gives 400); the helper `assert_assignee_is_writer` is replaced by the list-based `assert_assignees_are_writers` in `permissions.py`; the card service computes a diff of added and removed assignees; assignment Notifications go only to newly added Users; the comment Notification goes to every Card_Participant with the role `admin`, `manager`, or `member` except the author, once per User (pure function `comment_recipients` rewritten, A24); GET `/api/notifications` states `card_id` and `board_id`; the board detail plan has 6 queries instead of 5 (D21, Properties 25 and 71 amended). Frontend: `assignees` and `assignee_ids` types, form diff as a set, an `AssigneeMultiSelect`, an `AssigneeAvatarStack` on the Card face (3 avatars and "+N"), removal of a User from every Card in the board state, and a click on a Notification that navigates to `/boards/<board_id>?card=<card_id>` also on the same board (B28 to B30). No V15 text was deleted. Where V16 supersedes earlier text, the old text stays inside "(V16. V1 to V15 text: ...)" markers or in a "V16 change" note that names the replacement. Index of V16 sections: decisions D28 to D33 (Overview), A23 to A25 (backend, after A22-R), B28 to B30 (frontend, after B27), Data Models "V16 data models and migration", Correctness Properties 84 to 94 and the V16 amendment table, Error Handling (V16 rows), Testing Strategy (V16 additions), Traceability (V16 table), Open issues 78 to 88. `requirements.md` is at V16 and is not edited by this revision; `tasks.md` stays at V15 and is updated in the next step. The files `guidelines/database.md` (G-DB-10) and the README may still state "5 queries" and are not part of this design (Open issue 87).
 
 > **V12 change summary.** V12 adds, in Part H of the requirements: board rename and delete controls in the board toolbar for the Board_Admin (R45), a My Tasks title link that opens the CardDetailModal through a `card` query parameter (R46), `member_count` and `card_count` on every Board_Summary of GET, POST, and PATCH `/api/boards` (R47), and the V12 test and file-size rules (R48). The backend change is limited to `board_service.list_boards`, `create_board`, and `update_board` plus a new grouped count helper; `GET /api/boards/<id>` is unchanged (R47 criterion 7). The frontend adds a rename form, a delete flow, and the Card_Deep_Link handling in new files, because `BoardView.tsx` is 291 lines, and updates `BoardList`, `BoardToolbar`, `MyTasksList`, the Dashboard and board pages, and `lib/types.ts`. No table, column, index, or Migration_Step is added. No V11 text was deleted. Where V12 supersedes earlier text (the per-task My Tasks link target of B6-V6/B21, the `BoardSummary` shape of B10/B20, the Dashboard "no new list request" assumption), the old text stays and a "V12 change" note names the replacement. Index of V12 sections: decisions D24 to D27 (Overview), A22 (backend, placed after A21), B22 to B27 (frontend, placed after B21), Correctness Properties 76 to 83 and the V12 amendment table, Error Handling (V12 rows), Testing Strategy (V12 additions), Part D V12 notes, Traceability (V12 tables), Open issues 67 to 77. `tasks.md` is not edited by this revision. **V12 refinement after the code check (same version, no bump):** the first V12 text of D24, D25, D27, A22, B22, B23, and Open issues 67 and 68 was checked against the real code and the installed Next.js docs and corrected in place where it was wrong (the schema split in A22, the `BoardView.tsx` line budget in B22, the Dashboard freshness in D27 and B26, the module name in A22). Each corrected place carries a "V12 refinement" note, and the CHANGELOG V12 entry lists them.
 
@@ -60,7 +62,7 @@ Key design decisions:
 |---|----------|-----------|
 | D19 | **V11.** Four roles ranked once in `permissions.py`: `ROLE_RANK = {guest: 0, member: 1, manager: 2, admin: 3}`. Levels are `reader`, `writer`, `manager`, `admin`. `role_allows` keeps its formula. Two new pure functions, `decide_role_change` and `decide_member_removal`, hold every rank rule. | R43.1 to R43.9. One table means one place to test (Properties 72 and 73). |
 | D20 | **V11.** Checklist items and workspace links are two models inside the `cards` package (R41.11, R42.10). `cards/schema`, `cards/service`, and `cards/routes` become packages, one module per resource, so no file passes 300 lines. | R1.2 allows 8 packages. R30.6 limits files to 300 lines. |
-| D21 | **V11.** Per-card counts for the board payload come from one grouped query that left-joins two grouped subqueries (checklist, links) onto the board's cards. The board request stays at 5 queries. | R44.4, Property 25 (now 71). |
+| D21 | **V11.** Per-card counts for the board payload come from one grouped query that left-joins two grouped subqueries (checklist, links) onto the board's cards. The board request stays at 5 queries. (V16. V1 to V15 text: "The board request stays at 5 queries." **V16 change:** the board request has 6 queries, because the single assignees query of D28 is added as query 6; the count query of this row stays query 5 and is identical for 10 and 500 Cards.) | R44.4, Property 25 (now 71, V16: at most 6). |
 | D22 | **V11.** Overdue items are computed on read in `notifications/service/overdue_service.py` and are never stored. The "today" value is passed in as a parameter, so the query and the pure `days_overdue` are testable with a fixed date. | R40.1 to R40.6. A deliberate exception to R13.4. |
 | D23 | **V11.** Status and label class strings are complete static strings in `lib/status.ts` and `lib/labelColor.ts`. Tailwind must scan `lib/`, so `globals.css` gains `@source "../lib";` (a superset of the folders R15.2 lists). | R39.5, R39.9. Without it the classes are never generated (see D18 and Open issue 45). |
 
@@ -74,6 +76,17 @@ Key design decisions:
 | D27 | **V12.** The Dashboard stays a Server Component (`force-dynamic`, unchanged from B2). Freshness after rename, delete, and back navigation (R45.12) is achieved the same way the existing Dashboard already achieves freshness after create (B2: `router.refresh()` on retry only) and after any other Server Component navigation: `BoardToolbar`'s rename and delete handlers call `router.push("/")` (delete) or stay on the page (rename, no navigation), and the Dashboard's own `export const dynamic = "force-dynamic"` (already present, B2) forces a fresh server fetch of `GET /api/boards` on every request to `/`, including a browser back-button navigation, because `force-dynamic` opts the route out of the static and dynamic Client Cache periods described in `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/staleTimes.md` (both `static` and `dynamic` `staleTimes` apply only to statically generated or fully prefetched segments; a `force-dynamic` page is always re-rendered on the server for a new navigation, and back/forward navigation to a dynamic page that was not prefetched issues a new request). No `router.refresh()` call is required on the Dashboard itself; the existing create-board flow already updates the in-memory list via `onCreated`, and a later navigation away and back re-fetches server-side. | R45.12. Reuses the existing `force-dynamic` export instead of adding `revalidatePath`, `revalidateTag`, or a new `router.refresh()` call, which would duplicate behavior `force-dynamic` already provides for a page-level navigation. |
 | D27 (V12 refinement) | **V12 refinement; supersedes the freshness reasoning of the D27 row above.** The installed docs contradict that row: `01-app/04-glossary.md` ("Client Cache") says pages "are reused during browser back/forward navigation", and `staleTimes.md` says the setting "doesn't change back/forward caching behavior". So a back navigation to `/` after a rename shows the old RSC payload. In addition, `BoardList` copies `initialBoards` into `useState` once, so even a fresh payload would not replace the list. Design (B26): a successful rename or delete records a Board_Patch in `sessionStorage` (`kano_board_patches`: renamed Boards as `{board_id, name, updated_at}` from the PATCH response, deleted Board ids). `BoardList` applies the stored patches to the list it renders with the pure function `applyBoardPatches(boards, patches)` in `lib/boardPatches.ts`: deleted ids are removed, and a rename replaces the name only when the listed Board's `updated_at` is older than the patch's (both are server timestamps, so a later rename by someone else wins). The function is idempotent, so a fresh list from the server is unchanged and a cached list from a back navigation is corrected, with no extra request and no clock comparison between browser and server. Delete navigates with `router.push("/")`: `staleTimes.dynamic` defaults to 0 for a page that is neither static nor fully prefetched, so a push renders `/` on the server. Rejected alternatives: a "stale" flag plus `router.refresh()` (the flag is consumed by the first Dashboard mount after a push, so the older cached entry reached by the back button still shows the old list); `revalidatePath` (needs a Server Action, and the app calls Flask from the browser); `bfcacheId` as a key (`use-router.md` calls it a last resort, and it keeps the state on back navigation, which is the stale case). | R45.12, R20.10. One pure function covers all three paths of R45.12 (link, push, back button) and is property-testable (Property 82). |
 
+**V16 decisions.**
+
+| # | Decision | Rationale |
+|---|----------|-----------|
+| D28 | **V16.** A Card has 0 to 10 assignees stored in the join table `card_assignees` (model `CardAssignee` in `cards/schema/assignee_model.py`, soft delete mixin, partial unique index on (`card_id`, `user_id`) where `is_deleted` is false). `cards.assignee_id` and `ix_cards_assignee_id` are dropped by the same migration after the data is copied. `Card.assignees` is a `lazy="raise"` relationship that is never traversed; every response gets its assignees through one explicit query keyed by card ids (`cards/service/assignees.py`, `assignees_for_cards(card_ids)`), joined to `users` for the name, ordered by `card_assignees.created_at`, then `user_id`. The board detail request gets this as its sixth query. | R2.18, R2.19, R49.1, R49.9, R49.10. A separate grouped query keeps the count constant for 10 and 500 Cards (Property 71), and keeps the ORM entity query of Cards free of joins, as for the checklist counts (D21). |
+| D29 | **V16.** Assignee ids are checked by one list-based helper in `permissions.py`, `assert_assignees_are_writers(board_id, user_ids)`, which replaces `assert_assignee_is_writer`. It runs one query over `board_memberships` for all ids and raises 400 when any id has no active membership with role `admin`, `manager`, or `member`. The list rules that need no database (type, UUID format, at most 10, no duplicates, `assignee_id` forbidden) live in the Marshmallow schema and in the pure function `validate_assignee_ids`. | R49.4 to R49.8, R11.5, R11.22. One query for any list length keeps the query budget independent of the list size. |
+| D30 | **V16.** The card service computes `diff_assignees(current_ids, new_ids) -> (added, removed, kept)` as a pure function on sets; it writes only the difference (soft delete the removed rows, insert the added rows, leave the kept rows untouched) and uses `added` for the assignment Notifications. Because the function works on sets, the order of `assignee_ids` in a request never changes the result. | R49.3, R13.1, R13.3. A pure function is property-testable (Property 87). |
+| D31 | **V16.** Comment recipients are computed by the pure function `comment_recipients(author_id, assignee_ids, admin_id, commenter_ids, active_roles)`: the union of the assignees, the admin, and the earlier commenters, minus the author, keeping only users whose active role is `admin`, `manager`, or `member`, as a de-duplicated list. The caller loads `commenter_ids` (authors of non-deleted Comments on the Card, before the new Comment is inserted) and `active_roles` (one membership query over the union) in the same transaction as the Comment. | R13.2, R13.12. Splitting the data loading from the rule makes the rule testable without a database (Property 88). |
+| D32 | **V16.** A Notification click on the frontend is one pure function `notificationTarget(n) -> string` (`/boards/<board_id>?card=<card_id>`, both ids encoded) used by `NotificationList`. The deep-link hook `useCardDeepLink` is changed from "once per page load" to "once per change of the `card` parameter": it reads the parameter from `useSearchParams()` and opens the CardDetailModal each time the value changes to a Card of the board state. | R24.10 to R24.12, R46.3. The V12 hook ignored every parameter change after the first render, so a click on a Notification of the displayed Board would have navigated without opening the modal. |
+| D33 | **V16.** The assignee list on the client is a list of `{ user_id, name }` in the Card, a list of strings in the form (`assignee_ids`), and compared as sets by the pure function `sameIdSet(a, b)`. `diffCardFields` includes `assignee_ids` only when the sets differ. The multi-select and the avatar stack are two components in two files. A member removal or a role change to `guest` calls `removeAssigneeFromCards(columns, userId)` (pure) on the board state. | R23.23 to R23.25, R21.31, R21.32, R50. Pure functions keep the rules testable (Properties 92 to 94). |
+
 Pure logic (ordering, validation boundaries, recipient computation, pagination, week boundaries, optimistic-move reducers, route-guard decisions, badge formatting) is isolated in side-effect-free functions so it can be tested with property-based tests. See Correctness Properties.
 
 ### Manual migration dependency
@@ -83,6 +96,8 @@ Pure logic (ordering, validation boundaries, recipient computation, pagination, 
 Parts of this design that depend on that step: every endpoint that reads or writes the database (all except `GET /api/health`), all service and end-to-end pytest tests, the performance checks (Requirement 29), the production verification (Requirement 34), and the Playwright suite. Pure-function unit tests, schema tests, and all frontend unit tests do not depend on it.
 
 > **V6 change, manual migration (Requirement 3.8 to 3.10).** V6 adds columns to existing tables, so the user runs a second manual Migration_Step, `flask db migrate` and `flask db upgrade` from `app/`, against the development database and the test database. Production is not deployed yet, so its first `flask db upgrade` applies the complete history including V6. Alembic autogenerate does not detect changes to check constraints on existing tables, so the user must review the generated script and add the check constraints by hand (details under Data Models, "V6 schema changes and migration"). This design commits no migration script. Everything that reads `status`, `completed_at`, the invite tokens, or the role `guest` in the database is blocked until that step is done. Pure functions (`apply_status_change`, `resolve_accept`, `start_of_week_utc`, `role_allows`, `decideRoute`, `safeNext`) and all frontend unit tests are not blocked.
+
+> **V16 change, manual migration (Requirement 3.12).** V16 adds the table `card_assignees` and drops `cards.assignee_id`, so the user runs one more manual Migration_Step: `flask db migrate`, a hand edit of the generated script, and `flask db upgrade`, from `app/`, against the development database and the test database. Alembic autogenerate creates the table and its indexes and drops the column and the index, but it does not copy data, so the hand edit must put the data copy between the table creation and the drop (steps (a) to (d), see Data Models "V16 data models and migration"). Every endpoint that reads or writes a Card (all Card, board detail, search, My Tasks, comment, overdue, analytics, and member endpoints), all pytest tests that use `card_assignees`, and the V16 Playwright scenarios are blocked until that step has run. Pure functions (`diff_assignees`, `validate_assignee_ids`, `comment_recipients`, `sameIdSet`, `diffCardFields`, `removeAssigneeFromCards`, `notificationTarget`, `visibleAssignees`) and all frontend unit tests are not blocked. A deployed database with data needs the same migration (Open issue 85).
 
 ## Architecture
 
@@ -117,7 +132,7 @@ app/
 |   |-- users/           routes.py, service.py, schema.py   (User)
 |   |-- boards/          routes.py, service.py, schema.py   (Board, BoardMembership; V6: also invitation links and accept, see A14)
 |   |-- columns/         routes.py, service.py, schema.py   (Column)
-|   |-- cards/           routes.py, service.py, schema.py   (Card)
+|   |-- cards/           routes.py, service.py, schema.py   (Card)   (V16: also CardAssignee; V11 also ChecklistItem, CardLink)
 |   |-- comments/        routes.py, service.py, schema.py   (Comment)
 |   |-- notifications/   routes.py, service.py, schema.py   (Notification)
 |   `-- analytics/       routes.py, service.py, schema.py   (no model)
@@ -137,7 +152,7 @@ Because `app/` itself is the Python package `app` (it contains `__init__.py`), a
 | users | User | `users` |
 | boards | Board, BoardMembership (V6: Board also holds the two Invite_Token columns; the invitation endpoints belong to this package) | `boards`, `board_memberships` |
 | columns | Column | `columns` |
-| cards | Card | `cards` |
+| cards | Card (V16 change: also CardAssignee; V11 added ChecklistItem and CardLink, see D20) | `cards` (V16: also `card_assignees`) |
 | comments | Comment | `comments` |
 | notifications | Notification | `notifications` |
 | auth | none | none |
@@ -338,7 +353,7 @@ def role_allows(role: str | None, level: str) -> bool:    # None (no active memb
 | `get_column_for_writer(column_id, user_id)` | `get_column_for_member` | column rename, delete, create card; guest gets 403 |
 | `get_card_for_reader(card_id, user_id)` and `get_card_for_writer(card_id, user_id)` | `get_card_for_member` | reader for GET comments; writer for PATCH, DELETE, position, create comment |
 | `get_comment_for_reader(comment_id, user_id)` and `get_comment_for_writer(comment_id, user_id)` | `get_comment_for_member` | the comment PATCH and DELETE use the writer variant and then the owner check, so a guest who is the author of an old Comment (possible after being removed and re-joining as guest) still gets 403 (Requirement 12.11) |
-| `assert_assignee_is_writer(board_id, assignee_id)` | `assert_assignee_is_member` | 400 unless the assignee has an active membership with role `admin` or `member`; a guest, a removed member, and a non-participant all give 400 (Requirements 11.5, 11.22) |
+| `assert_assignee_is_writer(board_id, assignee_id)` (V16: replaced by `assert_assignees_are_writers(board_id, user_ids)`, A23. V1 to V15 text: the row as written here) | `assert_assignee_is_member` | 400 unless the assignee has an active membership with role `admin` or `member`; a guest, a removed member, and a non-participant all give 400 (Requirements 11.5, 11.22) |
 
 Every helper still does one joined query and returns the membership, so the number of queries per request does not change (Property 25). Check order stays 404, then 403 for no membership, then 403 for role. A guest on a write endpoint gets 403 with the generic message, never resource data.
 
@@ -372,10 +387,10 @@ Cascade rules, all inside one `db.session` transaction with a single `deleted_at
 
 | Deleted | Also soft deleted |
 |---|---|
-| Board | Board_Memberships, Columns, Cards, Comments of that Board (Notifications are kept) |
-| Column | Cards of the Column, Comments of those Cards |
-| Card | Comments of the Card |
-| Board_Membership | no row cascade; assignee cleared on the member's Cards of that Board in the same transaction (Requirement 9.11) |
+| Board | Board_Memberships, Columns, Cards, Comments of that Board (Notifications are kept) (V16: also the `card_assignees` rows of those Cards, see the V16 table in A23) |
+| Column | Cards of the Column, Comments of those Cards (V16: also their `card_assignees` rows) |
+| Card | Comments of the Card (V16: also its `card_assignees` rows) |
+| Board_Membership | no row cascade; assignee cleared on the member's Cards of that Board in the same transaction (Requirement 9.11) (V16. V1 to V15 text: "assignee cleared on the member's Cards of that Board". **V16 change:** only that User's `card_assignees` rows on the Cards of that Board are soft deleted, the other assignees stay, no Notification) |
 
 Each cascade runs bulk `UPDATE ... SET is_deleted = true, deleted_at = :ts WHERE <parent ids> AND is_deleted = false`. The commit happens once at the end of the service function. Any exception triggers `db.session.rollback()` in the handler, leaving every row unchanged (Requirement 2.13, 8.10). Comment ids of a Column cascade use a subquery on `cards.column_id`.
 
@@ -398,9 +413,11 @@ Create uses `SELECT max(order)` over active rows of the parent (Board for column
 | Card created with assignee, or PATCH changes assignee | `cards/service` | new assignee, unless it is the current user (type `assignment`) |
 | Comment added | `comments/service` | `comment_recipients(author, card.assignee_id, board admin)`, type `comment` |
 
+> **V16 change (R13.1 to R13.3, R13.12 to R13.14; the text and table above are the V1 to V15 text and stay as history).** The V16 rules are in A24: the signature is `comment_recipients(author_id, assignee_ids, admin_id, commenter_ids, active_roles) -> list[UUID]`; the `assignment` table row becomes "every User in `added` of `diff_assignees`, except the current user; none for `kept` and `removed`"; the `comment` row becomes "every Card_Participant with the active role `admin`, `manager`, or `member`, except the author, once per User". The message texts, the 255 character limit, and the transaction rule below are unchanged.
+
 The message is `Assigned to you: "<title>"` or `<author name> commented on "<title>"`. The title is shortened with `...` so the message never exceeds 255 characters. The notification row is inserted in the same transaction as the triggering write. Listing: `page` and `per_page` are validated by `NotificationQuerySchema` (integers from 1 to 2147483647, `per_page` at most 100, defaults 1 and 20). The query is `ORDER BY created_at DESC, notification_id DESC LIMIT per_page OFFSET (page-1)*per_page`. `total` and `unread_count` come from two `count()` queries on active rows of the recipient. A page past the last returns an empty list with the unchanged `total` and `unread_count`. Marking read is idempotent.
 
-**V6 change (Requirement 13.12).** Guests are never notification recipients: a guest cannot be an assignee (`assert_assignee_is_writer`) and is never the Board_Admin, so `comment_recipients` needs no change. Accepting an invitation, changing a status, and moving a card create no notification. A status change that is part of a PATCH which also changes the assignee still creates the `assignment` notification by the existing rule.
+**V6 change (Requirement 13.12).** Guests are never notification recipients: a guest cannot be an assignee (`assert_assignee_is_writer`) and is never the Board_Admin, so `comment_recipients` needs no change. (V16. V1 to V15 text: this sentence. **V16 change:** an earlier commenter can later become a `guest`, so `comment_recipients` now filters by the active role and the sentence "needs no change" no longer holds, see A24.) Accepting an invitation, changing a status, and moving a card create no notification. A status change that is part of a PATCH which also changes the assignee still creates the `assignment` notification by the existing rule.
 
 ### A8. Analytics queries (`analytics/service.py`, Requirement 14)
 
@@ -423,6 +440,11 @@ select(func.count(Card.card_id))
 
 # member activity (V6 change: guests excluded): only memberships with role in ("admin", "member")
 # assigned cards and written comments per active member (two aggregates left-joined to memberships)
+# (V16 change, R14.4: "assigned cards" = count of non-deleted card_assignees rows of the member on non-deleted Cards
+#  of the Board: select(CardAssignee.user_id, func.count()).join(Card, Card.card_id == CardAssignee.card_id)
+#  .where(Card.board_id == board_id, Card.is_deleted.is_(False), CardAssignee.is_deleted.is_(False))
+#  .group_by(CardAssignee.user_id). A Card with two assignees counts once for each, so the sum can exceed the Card count.
+#  V1 to V15 text: the aggregate counted Card.assignee_id.)
 select(BoardMembership.user_id, ...).where(BoardMembership.board_id == board_id,
          BoardMembership.is_deleted.is_(False), BoardMembership.role.in_(("admin", "member")))
 ```
@@ -435,9 +457,13 @@ select(BoardMembership.user_id, ...).where(BoardMembership.board_id == board_id,
 
 `GET /api/boards/<id>` runs exactly four queries regardless of Card count: (1) JWT user lookup, (2) Board joined with the caller's membership, (3) active Columns ordered by `order`, (4) active Cards of the Board ordered by `order`, `created_at`, with the assignee loaded through `joinedload`. Columns and Cards are grouped in Python. The response includes `my_role`. Members and admins see all Cards (Requirement 11.16 adds no extra filter).
 
+> **V16 change (R29.2, R44.4, R49.9).** The plan has 6 queries: (1) JWT user lookup, (2) Board with membership, (3) Columns, (4) Cards **without** `joinedload` (the `assignee` relationship no longer exists), (5) the combined count query of A18, (6) the single assignees query of A23 (`assignees_for_cards(card_ids)`, keyed by the Card ids of query 4; it always runs, also for a Board with no Card, so that the count does not depend on the number of Cards). The total is 6 for every Board and therefore at most 6 and identical for 0, 10, and 500 Cards (Property 71). The V1 to V15 text stays above as history.
+
 ### A10. Card search and My Tasks (`GET /api/cards`, Requirement 11.10 to 11.14)
 
 `CardQuerySchema` accepts `assignee` (only `me`), `q` (1 to 100 characters), `board_id` (UUID). Valid combinations: `assignee=me`, or `q` with optional `board_id`. Anything else is 400. `q` is escaped for LIKE (`\`, `%`, `_`) and used as `Card.title.ilike(pattern, escape="\\") | Card.description.ilike(pattern, escape="\\")`, so SQL and LIKE metacharacters are literal (Requirement 28.4). Rows join `Column`, `Board`, and the caller's active `BoardMembership`, and return `board_id`, `board_name`, `column_name`. With `board_id`, the membership is checked first (403 for a non-member). **V6 change:** the membership join accepts every role, so a Board_Guest can search the Cards of Boards where the guest holds a membership (Requirement 11.11, 11.13). Every returned Card (search and My Tasks) includes `status` and `completed_at` (Requirement 11.20). `CardQuerySchema` is unchanged. `assignee=me` is unaffected by roles: a guest cannot be an assignee, and removal of a membership already clears the assignee.
+
+> **V16 change (R11.10, R49.1, R49.10).** `assignee=me` selects the Cards of which the caller has a non-deleted `card_assignees` row: `Card.card_id IN (select card_id from card_assignees where user_id = :me and is_deleted = false)`. The `IN` form (or `EXISTS`) is used instead of a join, so a Card with two assignees is never duplicated and appears once, and the three joins (`Column`, `Board`, caller membership) are unchanged. After the page of Cards is loaded, `assignees_for_cards(card_ids)` adds the full `assignees` list of every returned Card with one more query (also for search). The parameter keeps the name `assignee=me`, and `CardQuerySchema` stays unchanged. V1 to V15 text: "`assignee=me` ... removal of a membership already clears the assignee" (above).
 
 ### A11. Endpoint table
 
@@ -482,6 +508,8 @@ Legend: Auth `-` = none, `JWT` = any authenticated user holding a valid access t
 
 **V6 change, rows 6 to 29 that gain behavior without a new row.** Row 6 (POST `/api/boards`) also creates both Invite_Tokens in the same transaction (A14). Rows 14 to 17, 18 to 21, 23, 25, 26 return 403 to a guest (matrix in A4-V6). Row 18 rejects a `status` field with 400 and always creates `NOT_STARTED` (A13). Row 19 accepts `status`. Row 11 (add member by email) is unchanged and creates the role `member` (Requirement 37.22).
 
+**V16 change, rows 18, 19, 22 and the card shape (breaking).** Rows 18 and 19 take `assignee_ids: [uuid]` (optional, at most 10 distinct valid UUID strings) and reject `assignee_id` with 400 (V1 to V15: optional `assignee_id`). Every Card in rows 8, 18, 19, 21, 22, and 34 carries `assignees` and never `assignee` or `assignee_id`. The Error statuses of rows 18 and 19 are unchanged (400, 403, 404); the 400 cases are listed in A23. Row 22 `assignee=me` returns each matching Card once with its full list (A10 V16 note). Row 23 (POST comment) notifies the recipients of A24. Row 27 returns `card_id` and `board_id` (shape table).
+
 Error status mapping follows Requirement 4.6 exactly. Routes with a `<uuid:...>` converter return 404 for a malformed id because the URL rule does not match.
 
 JSON shapes (fields only):
@@ -493,11 +521,11 @@ JSON shapes (fields only):
 | board detail | board + `columns: [{column_id, name, order, cards: [card]}]` |
 | member | `user_id`, `name`, `email`, `role` |
 | column | `column_id`, `board_id`, `name`, `order` |
-| card | `card_id`, `board_id`, `column_id`, `title`, `description`, `due_date`, `labels`, `assignee: {user_id, name} or null`, `status` (V6), `completed_at` (V6, UTC string or null), `order`, `created_at`, `updated_at` |
+| card | `card_id`, `board_id`, `column_id`, `title`, `description`, `due_date`, `labels`, `assignees: [{user_id, name}]` (V16, ordered by assignment time then `user_id`, `[]` when none; V1 to V15 text: "`assignee: {user_id, name} or null`"), `completed_at` (V6, UTC string or null), `order`, `created_at`, `updated_at` |
 | invite links (V6) | `{ member: {role: "member", token}, guest: {role: "guest", token} }`; regenerate returns `{role, token}`; invite info returns `{board_id, board_name, role, current_role}`; accept returns `{board_id, role}` |
 | card search result | card + `board_name`, `column_name` |
 | comment | `comment_id`, `card_id`, `content`, `author: {user_id, name}`, `created_at`, `updated_at` |
-| notification | `notification_id`, `type`, `message`, `card_id`, `board_id`, `is_read`, `created_at` |
+| notification | `notification_id`, `type`, `message`, `card_id`, `board_id`, `is_read`, `created_at` (V16, R13.13: `card_id` and `board_id` are a stated contract, also when the Card is soft deleted; `board_id` comes from the denormalized column `notifications.board_id` of D11, so no join with `cards` is needed and no V16 schema change is needed) |
 | analytics | `cards_per_column: [{column_id, name, count}]`, `completed_this_week`, `member_activity: [{user_id, name, assigned_cards, comments}]` |
 
 ### A12. Security summary (Requirement 28)
@@ -1019,7 +1047,7 @@ stateDiagram-v2
 
 ### B7. Card detail modal and comments
 
-`CardDetailModal` (Client) renders inside `BaseModal`, shows title, description, due date, labels, assignee (a select of board members from `MemberPanel` data or GET members), and composes `CommentList` plus `CommentForm`. It sends PATCH with only changed fields, keeps entered values on error, validates the title (1 to 200) before sending, and uses `ConfirmDialog` for card deletion. `CommentList` loads `GET /api/cards/<id>/comments` on open, shows loading, empty, and error states, and renders `CommentItem`. Edit and delete controls appear only when `comment.author.user_id === user.user_id`, including for the Board_Admin (Requirement 23.14). Comment changes update list state only after a successful response.
+`CardDetailModal` (Client) renders inside `BaseModal`, shows title, description, due date, labels, assignees (V16; V1 to V15 text: "assignee (a select of board members from `MemberPanel` data or GET members)"; V16 change: the `AssigneeMultiSelect` of B28 with the same member source), and composes `CommentList` plus `CommentForm`. It sends PATCH with only changed fields, keeps entered values on error, validates the title (1 to 200) before sending, and uses `ConfirmDialog` for card deletion. `CommentList` loads `GET /api/cards/<id>/comments` on open, shows loading, empty, and error states, and renders `CommentItem`. Edit and delete controls appear only when `comment.author.user_id === user.user_id`, including for the Board_Admin (Requirement 23.14). Comment changes update list state only after a successful response.
 
 #### B7-V6. Status control, guest read-only view, and status badges (Requirements 21.22, 23.17 to 23.22, 25.2, 25.7)
 
@@ -1037,7 +1065,7 @@ export function isCardStatus(x: unknown): x is CardStatus;
 
 `improvements.md` wrote the options in capitals; requirements V6 (21.22, 23.17, 25.2) fix the displayed labels as "Not started", "In progress", and "Done", and the stored values are the exact uppercase strings. The design follows the requirements.
 
-**`CardDetailModal`.** The shell keeps the save logic and composes `CardDetailForm` (title, description, due date, labels, assignee, `StatusSelect`) and `CommentList`. `StatusSelect` is a native select with exactly the three options, preselected with the card's current status. `diffCardFields(original, form)` now includes `status`, so changing only the status sends PATCH `/api/cards/<id>` with only `{ status }` (Requirement 23.18). On 200 the modal calls `onCardUpdated(card)` with the returned card, so the board's `CardItem` badge (`status`, `completed_at`) updates without a reload, and shows a success toast. On error the modal stays open, keeps the entered values, keeps the previously saved status on the board, and calls `handleError` (Requirement 23.19). The assignee options are `members.filter(m => m.role !== "guest")` from GET `/api/boards/<id>/members` (Requirement 23.20). For a newly created card (`isNew`) the modal shows the entered title and a single Save button that sends the same PATCH; Save with an empty diff closes the modal without a request.
+**`CardDetailModal`.** The shell keeps the save logic and composes `CardDetailForm` (title, description, due date, labels, assignee, `StatusSelect`) and `CommentList`. `StatusSelect` is a native select with exactly the three options, preselected with the card's current status. `diffCardFields(original, form)` now includes `status`, so changing only the status sends PATCH `/api/cards/<id>` with only `{ status }` (Requirement 23.18). On 200 the modal calls `onCardUpdated(card)` with the returned card, so the board's `CardItem` badge (`status`, `completed_at`) updates without a reload, and shows a success toast. On error the modal stays open, keeps the entered values, keeps the previously saved status on the board, and calls `handleError` (Requirement 23.19). The assignee options are `members.filter(m => m.role !== "guest")` from GET `/api/boards/<id>/members` (Requirement 23.20). (V16. V1 to V15 text: "`CardDetailForm` (title, description, due date, labels, assignee, `StatusSelect`)" and the single-select options. **V16 change:** the form field is `assignee_ids` and the control is the multi-select of B28; the member filter is unchanged and is applied by `assigneeOptions(members)`.) For a newly created card (`isNew`) the modal shows the entered title and a single Save button that sends the same PATCH; Save with an empty diff closes the modal without a request.
 
 **Guest view.** When `canEdit` is false, `CardDetailForm` renders every field `disabled`, `StatusSelect` disabled, and hides the Save button, the Delete button, the comment form, and the edit and delete controls of every Comment (`CommentList` gets `readOnly`). The Comments are still loaded with GET `/api/cards/<id>/comments` (Requirement 12.10). Ownership controls from V5 (author only, Board_Admin excluded) apply to admin and member authors only.
 
@@ -1046,6 +1074,8 @@ export function isCardStatus(x: unknown): x is CardStatus;
 ### B8. Notifications UI
 
 `useNotifications()` returns `{ items, unreadCount, markRead }`. While authenticated it requests `GET /api/notifications?page=1&per_page=20` immediately and every 30 s using `setInterval`, clears the interval on unmount or logout, keeps the previous state silently on a poll error, and `markRead(id)` sends `PATCH /api/notifications/<id>/read`, then marks the item read and sets `unreadCount = max(0, unreadCount - 1)`; on error the item stays unread and `handleError` fires. `NotificationBell` shows `formatBadge(unreadCount)` (`"99+"` above 99, nothing at 0) and toggles `NotificationList` (newest first, unread styled differently, empty state).
+
+> **V16 change (R24.7, R24.10 to R24.12).** Before V16 selecting a stored Notification only marked it as read and navigated nowhere (the text above); now it also navigates. The click handler of B30 marks the Notification as read when it is unread, closes the list, and calls `router.push(notificationTarget(n))` whatever the result of the read request (R24.7: a failed PATCH keeps the Notification unread, shows the `useErrorHandler` toast, and the navigation still happens). Overdue items keep their own target `/boards/<board_id>` (R40.11).
 
 ### B9. Responsive strategy (Requirement 27)
 
@@ -1078,7 +1108,7 @@ export interface AuthContextValue extends AuthState {
   login(r: LoginResult): void; logout(): void; updateUser(u: User): void; setAccessToken(t: string): void }
 export interface Card { card_id: string; board_id: string; column_id: string; title: string;
   description: string | null; due_date: string | null; labels: string[];
-  assignee: { user_id: string; name: string } | null; status: CardStatus; completed_at: string | null;
+  assignee: { user_id: string; name: string } | null; status: CardStatus; completed_at: string | null;   // V16: replaced by `assignees: AssigneeRef[]`, see B28
   order: number; created_at: string; updated_at: string }
 export interface Column { column_id: string; board_id: string; name: string; order: number; cards: Card[] }
 export interface BoardSummary { board_id: string; name: string; my_role: Role; created_at: string }
@@ -1397,7 +1427,7 @@ The `target_is_owner` check sits before the rank rule on purpose (Open issue 47)
 | **`get_column_for_manager(column_id, user_id)`** | manager | column rename, delete, board column reorder uses `require_board_manager` |
 | `get_card_for_reader` / `get_card_for_writer(card_id, user_id, lock=False)` | reader / writer | `lock=True` runs `SELECT ... FOR UPDATE` on the Card row (cap checks, A17) |
 | **`get_checklist_item_for_writer(item_id, user_id)`**, **`get_card_link_for_writer(link_id, user_id)`** | writer | PATCH and DELETE of items and links; the join goes item to card to board to membership |
-| `assert_assignee_is_writer(board_id, assignee_id)` | writer | unchanged: `admin`, `manager`, and `member` pass because their rank is at least 1; a `guest` gives 400 |
+| `assert_assignee_is_writer(board_id, assignee_id)` (V16. V1 to V15 text: this row, unchanged in V11; **V16 change:** replaced by `assert_assignees_are_writers(board_id, user_ids: list[UUID]) -> None`, A23) | writer | unchanged: `admin`, `manager`, and `member` pass because their rank is at least 1; a `guest` gives 400. V16: the same rule applied to a list with one query; the first failing check raises 400 and nothing is written |
 
 `permissions.py` now also imports `ChecklistItem` and `CardLink` from `cards/schema` (models only, no service import, rule 2 of the module graph).
 
@@ -1471,9 +1501,9 @@ The accepted set is exactly: trimmed, 1 to 2048 characters, no whitespace or con
 
 | Deleted | Also soft deleted (V11 additions in bold) |
 |---|---|
-| Board | Memberships, Columns, Cards, Comments, **Checklist_Items, Card_Links** of the Board |
-| Column | Cards of the Column, their Comments, **Checklist_Items, and Card_Links** |
-| Card | Comments of the Card, **Checklist_Items, and Card_Links** |
+| Board | Memberships, Columns, Cards, Comments, **Checklist_Items, Card_Links** of the Board (V16. V1 to V15 text: this row. **V16 change:** also the Card_Assignee rows of those Cards) |
+| Column | Cards of the Column, their Comments, **Checklist_Items, and Card_Links** (V16. V1 to V15 text: this row. **V16 change:** also the Card_Assignee rows) |
+| Card | Comments of the Card, **Checklist_Items, and Card_Links** (V16. V1 to V15 text: this row. **V16 change:** also the Card_Assignee rows) |
 
 Each bulk `UPDATE` uses the same parent-id subquery pattern as the Comment cascade and `is_deleted = false` in its WHERE. A failure rolls back the whole transaction (R2.13). Later GET requests for the Card return 404, because the Card itself is soft deleted.
 
@@ -1492,7 +1522,7 @@ select(Card.card_id, func.coalesce(ck.c.done, 0), func.coalesce(ck.c.total, 0), 
   .where(Card.board_id == board_id, Card.is_deleted.is_(False))
 ```
 
-Each subquery is grouped by `card_id`, so the left joins add no rows. `GET /api/boards/<id>` runs: (1) user lookup, (2) Board with membership, (3) Columns, (4) Cards, (5) counts. The counts are merged into each Card in Python by `card_id`. The total is 5 for any number of Cards (Property 71). Folding the counts into query 4 would give 4 and leave headroom; it is not chosen because it mixes ORM entity loading with aggregate subqueries (Open issue 57).
+Each subquery is grouped by `card_id`, so the left joins add no rows. `GET /api/boards/<id>` runs: (1) user lookup, (2) Board with membership, (3) Columns, (4) Cards, (5) counts. The counts are merged into each Card in Python by `card_id`. The total is 5 for any number of Cards (Property 71). (V16. V1 to V15 text: "The total is 5 for any number of Cards (Property 71)." **V16 change:** query 4 loses its `joinedload` of the assignee and a sixth query loads the assignees (A9 V16 note, A23), so the total is 6 for any number of Cards.) Folding the counts into query 4 would give 4 and leave headroom; it is not chosen because it mixes ORM entity loading with aggregate subqueries (Open issue 57).
 
 `counts_for_card(card_id)` runs the same query restricted to one Card and is used by the update and position responses; the create response uses `0, 0, 0` without a query. Search and My Tasks Cards carry no counts (Open issue 58).
 
@@ -1520,11 +1550,17 @@ base = (select(Card.card_id, Card.title, Card.due_date, Card.status, Column.name
          Card.due_date.is_not(None), Card.due_date < today_utc, Card.status != "DONE",
          or_(and_(Card.assignee_id == user_id, BoardMembership.role.in_(("admin", "manager", "member"))),
              and_(Card.assignee_id.is_(None),   BoardMembership.role.in_(("admin", "manager"))))))
+# V16 change (R40.2; the two lines above are the V1 to V15 text): the two conditions become EXISTS tests on card_assignees:
+#   assigned = exists(select(1).where(CardAssignee.card_id == Card.card_id, CardAssignee.user_id == user_id,
+#                                     CardAssignee.is_deleted.is_(False)))
+#   none     = ~exists(select(1).where(CardAssignee.card_id == Card.card_id, CardAssignee.is_deleted.is_(False)))
+#   or_(and_(assigned, role in ("admin", "manager", "member")), and_(none, role in ("admin", "manager")))
+# EXISTS cannot duplicate a Card, so a Card with two assignees is one row for each assignee's own request.
 items = base.order_by(Card.due_date.asc(), Card.created_at.asc(), Card.card_id.asc()).limit(100)
 total = select(func.count()).select_from(base.subquery())
 ```
 
-- A Card due today is not overdue (`<`). `URGENT` is not done (`!= "DONE"`). A guest-only user gets an empty list and `total = 0` through the role filter (R40.3). An unassigned Card goes to the admin and every manager of the Board, never to a member or guest. An assigned Card goes only to its assignee.
+- A Card due today is not overdue (`<`). `URGENT` is not done (`!= "DONE"`). A guest-only user gets an empty list and `total = 0` through the role filter (R40.3). An unassigned Card goes to the admin and every manager of the Board, never to a member or guest. An assigned Card goes only to its assignee. (V16. V1 to V15 text: "An assigned Card goes only to its assignee." **V16 change:** an assigned Card goes to each of its Card_Assignees, so a Card with two assignees is returned to both; the unassigned rule is unchanged because "unassigned" now means no non-deleted `card_assignees` row. A manager who is not an assignee does not receive an assigned Card, as before.)
 - The response is `{ "data": { "items": [...], "total": N } }` with `card_id`, `title`, `due_date`, `status`, `column_name`, `board_id`, `board_name`, `days_overdue`. At most 100 items, `total` counts all matches (R40.5).
 - No Notification row is written, `GET /api/notifications` and its `unread_count` are untouched, and there is no scheduled job (R40.6). Requests without a valid access token get 401 (R40.9).
 - **Index.** `ix_cards_due_date` on `cards.due_date` (R40.7, R44.3). It is a plain index; the join to memberships bounds the rows, and a partial index on open cards is an optional later tuning (Open issue 64). Performance: 100 consecutive requests over 20 Boards and 2,000 Cards, p95 under 500 ms, same method as Requirement 29 (R40.8).
@@ -1533,9 +1569,9 @@ total = select(func.count()).select_from(base.subquery())
 
 **Module placement (all in the `boards` package).** `boards/service/role_service.py` (new) holds `change_role`; `member_service.py` gets the updated removal rules; `boards/routes/member_routes.py` gets `PATCH /api/boards/<uuid:id>/members/<uuid:user_id>`; `MemberRoleSchema` (`role` required, string) goes into `boards/schema/member_schemas.py`.
 
-**`PATCH /api/boards/<id>/members/<user_id>` (R43.5 to R43.11).** Order: the route validates the body (400 for a missing `role` or a non-string; `admin` and any other value are rejected by `decide_role_change` as `bad_request`, so every invalid value gives 400), then the service runs `require_board_manager` (404 for a missing Board, 403 for no membership or a `member` or `guest`), loads the target membership `FOR UPDATE` (404 when none), calls `decide_role_change(caller_role, target_role, new_role, target_is_owner)` where `target_is_owner = board.created_by == target.user_id`, maps `forbidden` to 403 and `bad_request` to 400, then updates the role, and when the new role is `guest`, sets `assignee_id = NULL` on every non-deleted Card of the Board assigned to that user in the same transaction (R43.10). No Notification is created (R43.11). Response 200: `user_id`, name, email, role. Because body validation runs first, an invalid body gives 400 even for a caller who would get 403 (Open issue 59).
+**`PATCH /api/boards/<id>/members/<user_id>` (R43.5 to R43.11).** Order: the route validates the body (400 for a missing `role` or a non-string; `admin` and any other value are rejected by `decide_role_change` as `bad_request`, so every invalid value gives 400), then the service runs `require_board_manager` (404 for a missing Board, 403 for no membership or a `member` or `guest`), loads the target membership `FOR UPDATE` (404 when none), calls `decide_role_change(caller_role, target_role, new_role, target_is_owner)` where `target_is_owner = board.created_by == target.user_id`, maps `forbidden` to 403 and `bad_request` to 400, then updates the role, and when the new role is `guest`, sets `assignee_id = NULL` on every non-deleted Card of the Board assigned to that user in the same transaction (R43.10). (V16. V1 to V15 text: the clause "sets `assignee_id = NULL` ...". **V16 change:** it soft deletes the `card_assignees` rows of that user on the Cards of the Board with the helper `remove_user_assignments(board_id, user_id, deleted_at)` of A23 in the same transaction, leaves the other assignees unchanged, and creates no Notification.) No Notification is created (R43.11). Response 200: `user_id`, name, email, role. Because body validation runs first, an invalid body gives 400 even for a caller who would get 403 (Open issue 59).
 
-**DELETE member (R9.6, R9.7).** `require_board_manager`, target lookup (404), `decide_member_removal`, then the V5 soft delete plus the assignee clearing of R9.11.
+**DELETE member (R9.6, R9.7).** `require_board_manager`, target lookup (404), `decide_member_removal`, then the V5 soft delete plus the assignee clearing of R9.11 (V16. V1 to V15 text: "the assignee clearing of R9.11". **V16 change:** the clearing is `remove_user_assignments(board_id, user_id, deleted_at)` with the same `deleted_at` as the membership, R8.11).
 
 **Add member (R9.1).** `require_board_manager`; the new membership always has the role `member`, so a manager cannot add a higher role.
 
@@ -1680,6 +1716,188 @@ class BoardSummarySchema(BoardSchema):
 
 **Routes.** `board_routes.py` is unchanged; it already passes the service result to `ok(...)`.
 
+## V16 Design: Backend (A23 to A25)
+
+> This part is new in V16 and sits after A22-R so the V11 and V12 numbering stays stable. It supersedes every earlier statement about `cards.assignee_id`, `Card.assignee`, `assignee`, `assignee_id`, `assert_assignee_is_writer`, the notification recipient rule of A7, and the five-query plan of A9 and A18. Those statements stay where they are and carry a "V16" marker.
+
+### A23. Card assignees: model, API contract, validation, service, and cascades (Requirements 2.18, 2.19, 2.9 to 2.11, 8.11, 11.2, 11.5, 11.10, 11.22, 11.23, 43.10, 49)
+
+**File plan (each file at most 300 lines; D20 split).**
+
+| File | Content |
+|---|---|
+| `cards/schema/assignee_model.py` | `CardAssignee` model (below) |
+| `cards/schema/card_schemas.py` (changed) | `assignee_ids` field on `CardCreateSchema` and `CardUpdateSchema`; `assignees` field on `CardSchema`, `CardSearchSchema`, and the board detail Card schema; the `assignee_id` rejection |
+| `cards/service/assignee_rules.py` (new, pure, no database import) | `validate_assignee_ids(value) -> list[UUID]`, `diff_assignees(current, new)`, `MAX_ASSIGNEES = 10` |
+| `cards/service/assignees.py` (new) | `assignees_for_cards(card_ids)`, `apply_assignee_change(card, new_ids, now)`, `remove_user_assignments(board_id, user_id, deleted_at)`, `soft_delete_assignees(card_ids_subquery, deleted_at)` |
+| `permissions.py` (changed) | `assert_assignees_are_writers(board_id, user_ids)` replaces `assert_assignee_is_writer` |
+
+**Model.**
+
+```python
+class CardAssignee(SoftDeleteMixin, db.Model):                       # cards/schema/assignee_model.py
+    __tablename__ = "card_assignees"
+    card_assignee_id = db.Column(db.Uuid, primary_key=True, default=uuid.uuid4)
+    card_id = db.Column(db.Uuid, db.ForeignKey("cards.card_id", name="fk_card_assignees_cards"), nullable=False)
+    user_id = db.Column(db.Uuid, db.ForeignKey("users.user_id", name="fk_card_assignees_users"), nullable=False)
+    __table_args__ = (
+        db.Index("uq_card_assignees_card_user_active", "card_id", "user_id", unique=True,
+                 postgresql_where=db.text("is_deleted = false")),     # a soft deleted row does not block assigning again (R2.18)
+        db.Index("ix_card_assignees_card_id", "card_id"),
+        db.Index("ix_card_assignees_user_id", "user_id"),
+    )
+```
+
+`Card` loses `assignee_id` and `ix_cards_assignee_id` and the relationship `assignee`. It gains `assignees = db.relationship("CardAssignee", primaryjoin="and_(Card.card_id == CardAssignee.card_id, CardAssignee.is_deleted == false())", lazy="raise", viewonly=True)` (R2.19). No service traverses it, so `lazy="raise"` only guards against an accidental lazy load. The serialized field is `assignees` with `attribute="assignee_list"`, a plain Python attribute that the service sets on the Card object before `dump` (the same pattern as `apply_counts` of A18), so the dump never touches the relationship.
+
+**Request contract (breaking).**
+
+| Request | Behavior |
+|---|---|
+| POST `/api/columns/<id>/cards` with `assignee_ids` | The Card gets exactly these assignees; the field is optional (absent means none) |
+| PATCH `/api/cards/<id>` with `assignee_ids` | The assignee set becomes exactly the list: removed rows are soft deleted, new rows are inserted, kept rows are untouched, `[]` clears (R49.3) |
+| PATCH without `assignee_ids` | Assignees unchanged |
+| Any request with `assignee_id` | 400, message names `assignee_id`, nothing changes (R49.8) |
+| Response | `assignees: [{user_id, name}]`, never `assignee` or `assignee_id` (R49.1) |
+
+**Validation layers (order of checks).**
+
+1. **Schema (route, before any database access; the request lifecycle of "Request lifecycle" is unchanged).** `assignee_ids = fields.List(fields.UUID(), allow_none=False, validate=validate_assignee_ids_rules)`. Not a list or `null` gives 400 `assignee_ids: ...` (R49.6); an item that is not a valid UUID string gives 400 (R49.6); more than 10 items gives 400 (R49.4); two items that parse to the same UUID give 400 (R49.5; the comparison is on the parsed values, so the same id written with and without hyphens is a duplicate). A `@validates_schema(pass_original=True)` hook raises `ValidationError("assignee_id is no longer supported, send assignee_ids", "assignee_id")` when the raw body has the key `assignee_id`. The pure function `validate_assignee_ids(value)` carries the same rules for the unit and property tests; the schema calls it.
+2. **Permissions (service).** The Card or Column helper (404, then 403 for no membership or `guest`, A4-V6 and A15), unchanged.
+3. **Membership of the ids (service, one query).**
+
+```python
+WRITER_ROLES = frozenset(r for r in ROLE_RANK if role_allows(r, "writer"))     # admin, manager, member
+
+def assert_assignees_are_writers(board_id, user_ids) -> None:                   # app/permissions.py, replaces assert_assignee_is_writer
+    ids = set(user_ids)
+    if not ids:
+        return                                                                   # [] needs no query
+    rows = db.session.scalars(select(BoardMembership.user_id).where(
+        BoardMembership.board_id == board_id, BoardMembership.user_id.in_(ids),
+        BoardMembership.is_deleted.is_(False), BoardMembership.role.in_(WRITER_ROLES)))
+    if set(rows) != ids:                                                         # guest, removed member, non-participant, unknown id
+        raise BadRequest("assignee_ids: every assignee must be a member of this board with the role admin, manager, or member")
+```
+
+One query serves any list length (D29). It runs before any write of the same request, so a 400 changes no other field of the request (R49.7); because nothing was written, no rollback is needed, and the global handler still rolls back on any later exception.
+
+**Service flow.**
+
+`create_card`: route validation, `get_column_for_writer`, `assert_assignees_are_writers(board.board_id, ids)`, insert the Card (flush), `apply_assignee_change(card, ids, now)` (all ids are `added` because the Card is new), `create_notification` for `assignment_recipients(added, current_user_id)` (A24), set `card.assignee_list` from `assignees_for_cards([card.card_id])`, commit once.
+
+`update_card`: route validation, `get_card_for_writer(card_id, user_id, lock=True)` when `assignee_ids` is present (the `FOR UPDATE` row lock of A17 serializes two concurrent changes of the same Card, so the partial unique index is not hit by a race), `assert_assignees_are_writers`, apply the other fields (status rule of A13 unchanged), `apply_assignee_change`, notifications, commit once.
+
+```python
+# cards/service/assignee_rules.py  (pure)
+MAX_ASSIGNEES = 10
+def diff_assignees(current, new):                 # sets in, frozensets out; order of the inputs is irrelevant
+    c, n = frozenset(current), frozenset(new)
+    return n - c, c - n, c & n                    # added, removed, kept
+
+# cards/service/assignees.py
+def apply_assignee_change(card, new_ids, now):
+    current = set(db.session.scalars(select(CardAssignee.user_id).where(
+        CardAssignee.card_id == card.card_id, CardAssignee.is_deleted.is_(False))))
+    added, removed, kept = diff_assignees(current, new_ids)
+    if removed:
+        db.session.execute(update(CardAssignee).where(
+            CardAssignee.card_id == card.card_id, CardAssignee.user_id.in_(removed),
+            CardAssignee.is_deleted.is_(False)).values(is_deleted=True, deleted_at=now))
+    for uid in sorted(added, key=str):            # one created_at per request: ties are broken by user_id (R49.1)
+        db.session.add(CardAssignee(card_id=card.card_id, user_id=uid, created_at=now, updated_at=now))
+    return added, removed, kept
+```
+
+Because the inserted rows of one request share `created_at` and the read order breaks ties by `user_id`, the stored order depends only on the set, never on the order of the ids in the request (Property 87).
+
+**Read side.**
+
+```python
+def assignees_for_cards(card_ids) -> dict[UUID, list[dict]]:       # one query for any number of Cards
+    rows = db.session.execute(
+        select(CardAssignee.card_id, User.user_id, User.name)
+        .join(User, User.user_id == CardAssignee.user_id)
+        .where(CardAssignee.card_id.in_(card_ids), CardAssignee.is_deleted.is_(False), User.is_deleted.is_(False))
+        .order_by(CardAssignee.created_at, CardAssignee.user_id)).all()
+    out = {cid: [] for cid in card_ids}
+    for cid, uid, name in rows:
+        out[cid].append({"user_id": str(uid), "name": name})
+    return out
+```
+
+Every Card response calls it once: board detail (query 6, A9), search and My Tasks (once for the returned page), create, update, and position (once for the single Card). Nothing lazy-loads (R49.10).
+
+**Member removal, role change to `guest`, and cascades (R8.11, R43.10, R2.9 to R2.11).**
+
+```python
+def remove_user_assignments(board_id, user_id, deleted_at) -> int:
+    return db.session.execute(update(CardAssignee).where(
+        CardAssignee.user_id == user_id, CardAssignee.is_deleted.is_(False),
+        CardAssignee.card_id.in_(select(Card.card_id).where(Card.board_id == board_id)))
+        .values(is_deleted=True, deleted_at=deleted_at)).rowcount
+```
+
+`member_service.remove_member` and `role_service.change_role` (to `guest`) call it inside their transaction with the same `deleted_at` as the membership change. Other assignees of the same Cards stay unchanged. No Notification is created (R13.3). The Board, Column, and Card cascades add one bulk `UPDATE card_assignees ... WHERE card_id IN (<Card ids of the Board | Column | the Card>) AND is_deleted = false` with the shared `deleted_at`, using the parent-id subquery pattern of A5 and A17 (the Card-id subquery has no filter on `cards.is_deleted`, so the order of the statements does not matter; the filter on the assignee row keeps earlier deletions untouched). A failure rolls back the whole transaction (R2.13).
+
+**Table of the V16 write paths.**
+
+| Operation | `card_assignees` effect | Notification |
+|---|---|---|
+| Create Card with `assignee_ids` | one row per id | `assignment` for each id except the current user |
+| PATCH with changed set | soft delete removed, insert added | `assignment` for `added` except the current user; none for `kept` and `removed` |
+| PATCH with the same set (any order) | none | none |
+| PATCH with `[]` | soft delete all | none |
+| Member removal, role change to `guest` | soft delete that User's rows on the Board | none |
+| Delete Card, Column, Board | soft delete the rows of the affected Cards (shared `deleted_at`) | none |
+
+### A24. Notification rules for assignees and comments (Requirements 13.1 to 13.3, 13.12 to 13.14, 24.10)
+
+**Pure functions (`notifications/service/notification_service.py`, no database import).**
+
+```python
+NOTIFIABLE_ROLES = ("admin", "manager", "member")
+
+def assignment_recipients(added, current_user_id) -> list[UUID]:
+    return sorted(set(added) - {current_user_id}, key=str)                    # newly added only, never the actor (R13.1)
+
+def comment_recipients(author_id, assignee_ids, admin_id, commenter_ids, active_roles) -> list[UUID]:
+    participants = set(assignee_ids) | set(commenter_ids) | ({admin_id} if admin_id is not None else set())
+    participants.discard(author_id)                                           # never the author (R13.2)
+    return sorted((u for u in participants if active_roles.get(u) in NOTIFIABLE_ROLES), key=str)   # guests and non-members dropped (R13.12)
+```
+
+`active_roles` maps a user id to the role of the user's non-deleted Board_Membership on the Card's Board at that moment, or has no entry. The set union gives at most one Notification per User for a Comment even when a User is assignee, admin, and earlier commenter at once (R13.2). `sorted(..., key=str)` only makes the insert order deterministic.
+
+**`comments/service.create_comment` (inside the existing transaction).**
+
+1. `get_card_for_writer` (unchanged; a guest gets 403).
+2. Before the new Comment is added: `commenter_ids = select(distinct(Comment.author_id)).where(Comment.card_id == card_id, Comment.is_deleted.is_(False))` (a User whose only Comments are soft deleted is not an earlier commenter, R51.2); `assignee_ids = select(CardAssignee.user_id)` for the Card (non-deleted rows); `admin_id = board.created_by` (as in V1 to V15).
+3. `active_roles`: `select(BoardMembership.user_id, BoardMembership.role)` for `board_id`, the union of the three id sets, and `is_deleted = false`, so a commenter who left the Board or became a `guest` is dropped by the role filter.
+4. Insert the Comment, then `create_notification(uid, "comment", card, message)` for each recipient. The message is `<author name> commented on "<title>"`, at most 255 characters (A7, unchanged).
+
+That is three read queries and the writes, with no per-recipient query; the endpoint has no query budget. A Comment by a User who is not in any set (for example an admin comment on an unassigned Card with no earlier commenter) notifies nobody, because the admin is the author.
+
+**Assignment on create and update** uses `assignment_recipients(added, current_user.user_id)` from A23. The message is `Assigned to you: "<title>"` (unchanged). Removal creates nothing, and neither does the acceptance of an invitation (R13.12).
+
+**GET `/api/notifications`.** The response items carry `card_id` and `board_id` for every Notification, also when the Card is later soft deleted (R13.13). `board_id` is the denormalized column of D11, so no join with `cards` is needed and the existing query is unchanged. The type check constraint stays `assignment` or `comment` (R13.14), so V16 adds no Notification migration step.
+
+### A25. Query budget, other endpoints, and the contract change (Requirements 11.10, 14.4, 25.6, 29.2, 29.3, 40.2, 44.4, 49.9, 49.11)
+
+| Endpoint | Assignee queries (V16) | Total budget |
+|---|---|---|
+| GET `/api/boards/<id>` | 1 (`assignees_for_cards`, query 6) | at most 6, constant for any number of Cards (Property 71) |
+| GET `/api/cards?assignee=me` and `?q=` | 1 for the returned page | no stated budget; Property 19 compares results to a naive model |
+| POST and PATCH Card, PATCH position | 1 (`assignees_for_cards([card_id])`), plus 1 membership query when `assignee_ids` is present, plus 1 current-set query on PATCH | no stated budget |
+| GET `/api/notifications/overdue` | 0 (EXISTS inside the one query, A19) | 1 plus the existing total query |
+| GET analytics | 0 extra (the member activity aggregate uses `card_assignees`, A8) | unchanged |
+
+**Indexes (R29.3).** `ix_card_assignees_card_id` serves the assignees query, the EXISTS tests, and the cascades; `ix_card_assignees_user_id` serves My Tasks and the member-activity aggregate; `uq_card_assignees_card_user_active` also serves the diff lookup. No other index is added; the dropped `ix_cards_assignee_id` is no longer needed.
+
+**OpenAPI (R49.11, `app/openapi.yaml`).** The `Card` schema loses `assignee` and gains `assignees` (array of `{user_id, name}`, ordered by assignment time). The `CardCreate` and `CardUpdate` schemas lose `assignee_id` and gain `assignee_ids` (`type: array`, `items: { type: string, format: uuid }`, `maxItems: 10`, `uniqueItems: true`). The descriptions state that `assignee_id` returns 400 and that the change is breaking. The 400 response of the Card endpoints names the new cases. The `Notification` schema lists `card_id` and `board_id` as required. Clients (`web/lib/types.ts`, tests, Postman collections) change in the same release.
+
+**Open points the design does not decide:** the migration downgrade (the data beyond the first assignee cannot be restored into one column, Open issue 85) and the production data copy (Open issue 85).
+
 ## V11 Design: Frontend (B16 to B21)
 
 ### B16. Roles, `can(role, action)`, and the member panel (Requirements 21.12, 21.13, 37.17, 43.13 to 43.15)
@@ -1709,13 +1927,13 @@ export const ROLE_VARIANT: Record<Role, "yellow" | "blue" | "green" | "gray"> =
 | Element | Needs | admin | manager | member | guest |
 |---|---|---|---|---|---|
 | Add column, rename, delete, reorder | `manage_columns` | shown | shown | hidden | hidden |
-| Add card, drag, status, assignee, checklist, links, comments form | `edit_cards` | shown | shown | shown | hidden or read-only |
+| Add card, drag, status, assignees (V16; V1 to V15 text: "assignee"), checklist, links, comments form | `edit_cards` | shown | shown | shown | hidden or read-only |
 | Member panel (list, add by email, remove, role dropdown) | `manage_members` | shown | shown | hidden | hidden |
 | Invite links panel | `view_invite_links` | shown | shown | hidden | hidden |
 | Analytics link | `view_analytics` | shown | hidden | hidden | hidden |
 | Rename and delete Board controls (if present) | `edit_board` | shown | hidden | hidden | hidden |
 
-`useDragAndDrop({ enabled: can(role, "edit_cards") })`. The role dropdown in `MemberList` lists `assignableRoles(myRole)` and is rendered only when `canActOnMember(myRole, row.role)`; the remove control follows the same condition. Changing a role sends PATCH `/api/boards/<id>/members/<user_id>`, updates the row only after 200 (revert on error with `useErrorHandler`), and, when the new role is `guest`, the board state clears the user's assignments locally. `BaseBadge` shows each role with its distinct variant (R43.15). The member panel adds `RoleSelect.tsx` (one component).
+`useDragAndDrop({ enabled: can(role, "edit_cards") })`. The role dropdown in `MemberList` lists `assignableRoles(myRole)` and is rendered only when `canActOnMember(myRole, row.role)`; the remove control follows the same condition. Changing a role sends PATCH `/api/boards/<id>/members/<user_id>`, updates the row only after 200 (revert on error with `useErrorHandler`), and, when the new role is `guest`, the board state clears the user's assignments locally. (V16. V1 to V15 text: "the board state clears the user's assignments locally". **V16 change:** the same call, `removeAssigneeFromCards`, runs after a successful member removal as well, and removes only that User from the `assignees` list of each Card; B28 and B29 define it.) `BaseBadge` shows each role with its distinct variant (R43.15). The member panel adds `RoleSelect.tsx` (one component).
 
 ### B17. Status and label color maps (Requirements 39.5 to 39.11, 23.17, 21.22, 25.2)
 
@@ -1758,6 +1976,7 @@ The result depends only on the normalized text, so it is the same on every Board
 - **Link chip:** icon plus `link_count`, rendered iff `link_count > 0` (R42.15).
 - **Checklist progress:** rendered iff `checklist_total > 0`: text `${done}/${total}` and a bar: track `h-1 rounded-full bg-sunken`, fill `h-1 rounded-full bg-primary-500` with `style={{ width: `${pct}%` }}` where `pct = Math.round(done / total * 100)` (a computed width cannot be a static class; the colors are static strings). `lib/progress.ts` holds `progressPercent(done, total)` (0 for total 0).
 - A guest sees the same face, read-only.
+- **V16 change (R21.31):** the Card face also shows `AssigneeAvatarStack` (B28) after the meta row, with at most 3 avatars and a "+N" chip. The V1 to V15 design of the Card face (this section and B6) names no assignee element, so the stack is a new element and replaces nothing; if the existing `CardItem.tsx` shows the single assignee, the implementation task removes it (Open issue 80).
 
 **`CardDetailModal` composition (V11).** The shell and `CardDetailForm` stay as in B7-V6. New children, one component per file: `ChecklistSection.tsx` (with `ChecklistItemRow.tsx`, `AddChecklistForm.tsx`) and `LinksSection.tsx` (with `LinkRow.tsx`, `LinkForm.tsx`). On open the modal sends `GET /api/cards/<id>` (A18), which supplies the items and links; the status select shows the four options.
 
@@ -1933,6 +2152,8 @@ export function stripCardParam(href: string): string                            
 
 `resolveCardParam` takes the first element of an array and then treats `""` as absent, so `?card=&card=c1` gives `null` (the first value is empty). `stripCardParam` uses `new URL(href)` and `URLSearchParams.delete("card")`, and returns `pathname + (search ? "?" + search : "") + hash`.
 
+> **V16 change (read first, R24.12, R46.3).** The hook below opens the CardDetailModal only once per page load (`handled` ref). With V16 a Notification of the displayed Board changes the `card` parameter on a page that is already mounted, and the modal must open. B30 replaces this hook: it is keyed on the value of the `card` parameter instead of "first render", and the "never reopens" rule of Property 80 is kept for `columns` changes. The V12 code below stays as history.
+
 **`hooks/useCardDeepLink.ts` (new, about 40 lines; replaces the B23 code block).**
 
 ```ts
@@ -1966,6 +2187,107 @@ The guard ref makes a full dependency array safe: later changes of `columns` (dr
 
 **Files (V12, B1 tree note).** New: `components/boards/RenameBoardModal.tsx`, `components/boards/DeleteBoardControl.tsx`, `hooks/useCardDeepLink.ts`, `hooks/useBoardPatches.ts`, `lib/deepLink.ts`, `lib/boardPatches.ts`. Changed: `components/boards/BoardToolbar.tsx`, `BoardView.tsx`, `BoardList.tsx`, `components/cards/MyTasksList.tsx`, `app/(boards)/boards/[id]/page.tsx`, `lib/types.ts`, `lib/format.ts` (`formatCount`). Unchanged: `app/(boards)/page.tsx`, `proxy.ts`, `lib/decideRoute.ts`, `lib/roles.ts`, `ConfirmDialog.tsx`, `CreateBoardModal.tsx`. Each new file holds one component, one hook (with its two small writer functions for `useBoardPatches`), or pure functions.
 
+## V16 Design: Frontend (B28 to B30)
+
+> This part is new in V16 and sits after B27. It supersedes the single-assignee select of B7 and B7-V6, the `assignee` field of the `Card` type in B10, and the V12 "once per page load" rule of `useCardDeepLink` (B23, B27). The superseded text stays and carries a "V16" marker. Requirements: 21.17, 21.20, 21.31, 21.32, 23.1, 23.2, 23.20, 23.21, 23.23 to 23.25, 24.7, 24.10 to 24.12, 25.6, 46.3, 50, 51.4.
+
+### B28. Types, form field, multi-select, avatar stack, and board state (Requirements 21.31, 21.32, 23.23 to 23.25, 50.1, 50.2, 50.4)
+
+**Types (`lib/types.ts`, R50.1).**
+
+```ts
+export interface AssigneeRef { user_id: string; name: string }
+export interface Card { /* ...unchanged fields... */ assignees: AssigneeRef[] /* replaces `assignee: AssigneeRef | null` */ }
+export interface CardFormValues { /* ...unchanged fields... */ assignee_ids: string[] /* replaces `assignee_id: string | null` */ }
+```
+
+There is no `assignee` and no `assignee_id` anywhere in `web/lib`, `web/components`, `web/hooks`, or `web/app` after V16 (a repository test greps for both words in these folders, Open issue 82). `BoardCard`, `CardDetail`, and `CardSearchResult` extend `Card` and get `assignees` automatically.
+
+**Pure functions (`lib/assignees.ts`, new, no React import).**
+
+```ts
+export const MAX_ASSIGNEES = 10;
+export const MAX_AVATARS = 3;
+export function assigneeIds(card: { assignees: AssigneeRef[] }): string[]            // user_id of each assignee
+export function sameIdSet(a: readonly string[], b: readonly string[]): boolean       // equal as sets; order and repeats ignored
+export function assigneeOptions(members: Member[]): Member[]                         // members.filter(m => m.role !== "guest")  (R23.20)
+export function toggleAssignee(selected: string[], id: string): string[]             // remove if present; add if fewer than MAX_ASSIGNEES; else unchanged
+export function visibleAssignees(list: AssigneeRef[], max = MAX_AVATARS): { shown: AssigneeRef[]; overflow: number }
+export function initials(name: string): string                                      // first letters of the first two words, upper case, "?" for a blank name
+export function removeAssigneeFromCards(columns: Column[], userId: string): Column[] // new arrays only for Cards that had the User (R21.32)
+```
+
+`visibleAssignees` returns the first `max` assignees (the server order) and `overflow = max(0, list.length - max)`, so 4 assignees give 3 avatars and "+1", and 0 give nothing. `removeAssigneeFromCards` keeps every other assignee and every other field, returns the same object for a Card that did not have the User, and never mutates its input.
+
+**Form diff (R23.23).** `diffCardFields(original, form)` (Property 35) gains one rule: `assignee_ids` is part of the diff only when `!sameIdSet(form.assignee_ids, assigneeIds(original))`, and then the whole selected list is sent (the server replaces the full list, R49.3). Selecting the same Users in another order produces no `assignee_ids` and, if nothing else changed, an empty diff and no request. The create flow (B6-V6, `isNew`) sends the title only; assignees are set through the same PATCH.
+
+**`AssigneeMultiSelect.tsx` (new, one component, at most 300 lines, R23.24, R50.4).** Props: `options: Member[]` (already filtered by `assigneeOptions`), `selected: string[]`, `onChange(ids: string[])`, `disabled: boolean`, `idPrefix`. Structure: a `<fieldset>` whose `<legend>` is the visible text "Assignees" (so the control has the accessible name "Assignees" through the group role), a chip list with one chip per selected User (name plus a remove `<button type="button" aria-label="Remove <name>">`), and a list of native checkboxes, one `<label><input type="checkbox"> <name></label>` per option. Native checkboxes give keyboard operation (Tab, Space) with no custom key handling. When `selected.length >= MAX_ASSIGNEES`, every unselected checkbox is `disabled` and a `<p role="status">` shows "Limit of 10 assignees reached" (R23.24); selected options stay enabled so the User can uncheck. `disabled` sets the `disabled` attribute on the `<fieldset>`, which disables every checkbox and remove button (R23.25, the role `guest`). A selected id that is not in `options` (for example a User who has since become a guest) still shows as a chip with its name taken from the Card's `assignees`, and its remove button works. A custom combobox with ARIA listbox roles was rejected: it needs hand-written key handling and focus management for the same result, and 10 Users at most are selected from a Board member list that is small by design.
+
+**`AssigneeAvatarStack.tsx` (new, one component, R21.31).** Props: `assignees: AssigneeRef[]`. It returns `null` for an empty list (no avatar, no chip). Otherwise it renders `<ul className="flex -space-x-2">` with one `<li>` per shown assignee: `<span role="img" aria-label={name} title={name} className="...">{initials(name)}</span>` (the accessible name is the User name), and, when `overflow > 0`, a last `<li>` with `<span aria-label={`${overflow} more assignees`}>+{overflow}</span>` (the accessible name "N more assignees"). The class strings are complete static strings of design-system tokens (D18, D23), each avatar has a ring in the card background color so overlaps stay readable, and the stack never wraps. `CardItem` renders it below the meta row (B18 V16 note); `CardMetaRow.tsx` is not changed.
+
+**Board state when a member leaves (R21.32).** `BoardView` holds `columns`, `selectedCard`, and `searchResults`. After a successful member removal or a successful role change to `guest` in `MemberPanel`, the hook `hooks/useMemberEffects.ts` (new, one hook) calls `setColumns(c => removeAssigneeFromCards(c, userId))`, updates `selectedCard` with the same rule, and maps `searchResults` the same way, with no reload and no request. `MemberPanel` gets one new optional prop, `onUserLeftCards(userId: string)`, called after the 200 response and never before (the row updates after the response, B16). `BoardView.tsx` is at most 298 lines after V12 (B27), so the hook returns the ready-made props (`{ onUserLeftCards }`) and `BoardView` spreads them into `MemberPanel` in one line; if the file would pass 298 lines, the Search result list or another block moves into its own file first (Open issue 81). A failed removal changes no state (R21.32 applies only to success).
+
+**`CardDetailModal` and `CardDetailForm`.** The saved Card holds `assignees`; the form state holds `assignee_ids`, initialized by `assigneeIds(card)`. After a PATCH 200 the modal calls `onCardUpdated(card)` with the returned Card, so the stack on the Card face shows the server's list and order (R23.2). For the role `guest` (`can(role, "edit_cards")` is false) the multi-select is rendered with `disabled` (R23.25, R21.20). On a failed PATCH the selection is kept (R23.19 pattern) and `handleError` runs, for example for a 400 from a stale member list.
+
+**Files (B1 tree note).** New: `lib/assignees.ts`, `components/cards/AssigneeMultiSelect.tsx`, `components/cards/AssigneeAvatarStack.tsx`, `hooks/useMemberEffects.ts`. Changed: `lib/types.ts`, the module with `diffCardFields`, `components/cards/CardDetailModal.tsx`, `CardDetailForm.tsx`, `CardItem.tsx`, `components/boards/MemberPanel.tsx`, `BoardView.tsx`, `components/cards/MyTasksList.tsx` (only if it renders the single assignee), and every test fixture that builds a Card.
+
+### B29. Notification click navigation and the deep-link hook (Requirements 24.7, 24.10 to 24.12, 46.3, 50.3)
+
+**Pure function (`lib/notificationTarget.ts`, new).**
+
+```ts
+export function notificationTarget(n: { board_id: string; card_id: string }): string {
+  return `/boards/${encodeURIComponent(n.board_id)}?card=${encodeURIComponent(n.card_id)}`;   // the Card_Deep_Link (R24.10)
+}
+```
+
+For UUIDs the encoding changes nothing; it only guards against unexpected input (as in B23).
+
+**`NotificationList` click handler (R24.7, R24.10).**
+
+```ts
+function onSelect(n: AppNotification) {
+  if (!n.is_read) void markRead(n.notification_id);      // fire the PATCH; the hook keeps it unread and toasts on failure (B8)
+  closeList();
+  router.push(notificationTarget(n));                    // always, also when the PATCH fails (R24.7)
+}
+```
+
+`markRead` lives in `useNotifications` inside `Header`, which stays mounted across navigations, so the request is not cancelled by the push. A read Notification sends no PATCH (R24.10 "only when it is unread"). `useRouter` comes from `next/navigation`.
+
+**Hook change: open on every change of the `card` parameter (D32, R24.12).** The V12 hook ignored every parameter after the first render (`handled` ref). The V16 hook (replaces B23 and B27 code):
+
+```ts
+export function useCardDeepLink(initialCardId: string | null, columns: Column[], open: (card: BoardCard) => void) {
+  const sp = useSearchParams();                                         // null outside the App Router (unit tests render BoardView bare)
+  const current = sp === null ? initialCardId : resolveCardParam(sp.getAll("card"));   // first value, "" -> null (R46.5)
+  const columnsRef = useRef(columns); columnsRef.current = columns;     // a later change of `columns` never reopens
+  const handled = useRef<string | null>(null);                          // the last parameter value already acted on
+  const openedId = useRef<string | null>(null);
+  useEffect(() => {
+    if (current === handled.current) return;                            // same value again (also React StrictMode)
+    handled.current = current;
+    if (current === null) return;
+    const card = findCardById(columnsRef.current, current);             // only Cards of the payload (R46.4)
+    if (card) { openedId.current = card.card_id; open(card); }          // as a click: isNew false (R46.3)
+  }, [current, open]);
+  const onModalClose = useCallback((closedId: string) => {
+    if (openedId.current !== closedId) return;                          // a click-opened Card leaves the URL alone
+    openedId.current = null; handled.current = null;
+    window.history.replaceState(window.history.state, "", stripCardParam(window.location.href));   // R46.7
+  }, []);
+  return { onModalClose };
+}
+```
+
+Behavior: (1) first render with `?card=X`: opens X (unchanged from V12). (2) A Notification of the displayed Board pushes `?card=Y`: `current` changes to `Y`, the effect runs, and the modal opens without a reload (R24.12). (3) Closing removes the parameter with `replaceState`; Next integrates the call into `useSearchParams` (installed docs, D26), so `current` becomes `null`, `handled` is already `null`, and nothing reopens (R46.8). Selecting the same Notification again pushes `?card=Y` once more, `current` changes from `null` to `Y`, and the modal opens again. (4) Changes of `columns` (drag, add, remove) never run the effect, because `columns` is read through a ref and is not a dependency (Property 80 keeps its "never reopens" rule). (5) A value that matches no Card of the board state opens nothing, shows no toast, and leaves the URL alone (R46.4, R24.11). The Playwright scenario "same-board Notification click, twice for the same Card" checks (3) end to end, because the `useSearchParams` update after `replaceState` is documented behavior and not tested by Vitest (Open issue 83).
+
+**Server side.** The board page stays `force-dynamic` and still reads `searchParams` (B24), so a Notification of another Board loads `/boards/<other>?card=<id>` as a full Server Component render with the existing 401, 403, and 404 branches (R24.11, R46.6, R46.10). On the same Board `router.push` re-renders the Server Component with the new `searchParams`, and `BoardView` keeps its client state (`useState` initial value is ignored on re-render), so the open modal and the drag state are not reset. A Card created by someone else after the page loaded is not in the board state, so it opens no modal (Open issue 84).
+
+### B30. Frontend test seams (Requirements 51.4)
+
+Vitest mocks `next/navigation` (`useRouter` with a `push` spy, `useSearchParams` returning a settable `URLSearchParams`, `usePathname`). The same-board test renders `BoardView` with `initialCardId = null`, then changes the mocked search params to `card=<id>` and re-renders: the CardDetailModal for that Card is open and no request other than the modal's own `GET /api/cards/<id>` was sent. The notification test asserts: a click on an unread Notification sends one PATCH `/api/notifications/<id>/read` and calls `push("/boards/<board_id>?card=<card_id>")`; a click on a read Notification sends no PATCH and still pushes; a failing PATCH keeps it unread, shows one toast, and still pushes. The assignee tests are in Testing Strategy (V16 additions).
+
 ## Data Models
 
 ### Conventions
@@ -1997,7 +2319,7 @@ class Card(SoftDeleteMixin, db.Model):
     description = db.Column(db.Text, nullable=True)
     due_date    = db.Column(db.Date, nullable=True)
     labels      = db.Column(postgresql.ARRAY(db.String(30)), nullable=False, default=list, server_default="{}")
-    assignee_id = db.Column(db.Uuid, db.ForeignKey("users.user_id", name="fk_cards_users"), nullable=True)
+    assignee_id = db.Column(db.Uuid, db.ForeignKey("users.user_id", name="fk_cards_users"), nullable=True)   # V16: REMOVED, see "V16 data models and migration"
     order       = db.Column(db.Float, nullable=False)
     # V6 change:
     status       = db.Column(db.String(20), nullable=False, default="NOT_STARTED", server_default="NOT_STARTED")
@@ -2008,8 +2330,9 @@ class Card(SoftDeleteMixin, db.Model):
         db.CheckConstraint("status IN ('NOT_STARTED', 'IN_PROGRESS', 'DONE')", name="ck_cards_status"),   # V6
         db.Index("ix_cards_column_id_order", "column_id", "order"),
         db.Index("ix_cards_board_id", "board_id"),
-        db.Index("ix_cards_assignee_id", "assignee_id"),
+        db.Index("ix_cards_assignee_id", "assignee_id"),                                                    # V16: REMOVED
     )
+    # V16: `assignees = db.relationship("CardAssignee", ..., lazy="raise", viewonly=True)` replaces the V1 to V15 relationship `assignee` (A23)
 ```
 
 ### Other models (columns and constraints)
@@ -2020,11 +2343,12 @@ class Card(SoftDeleteMixin, db.Model):
 | `Board` / `boards` | `board_id` UUID PK, `name` varchar(100) not null, `created_by` UUID not null, **V6:** `member_invite_token` varchar(128) null, `guest_invite_token` varchar(128) null, mixin | FK `fk_boards_users` (created_by to users.user_id); index `ix_boards_created_by`; **V6:** unique constraints `uq_boards_member_invite_token` and `uq_boards_guest_invite_token` (many NULLs allowed, so Boards that existed before V6 stay valid until their tokens are created lazily) |
 | `BoardMembership` / `board_memberships` | `board_membership_id` UUID PK, `board_id`, `user_id`, `role` varchar(10) not null, mixin | FKs `fk_board_memberships_boards`, `fk_board_memberships_users`; check `ck_board_memberships_role` (**V6 change:** `admin`, `member`, or `guest`; V5 allowed only `admin` and `member`; the partial unique index below is unchanged for all three roles); partial unique index `uq_board_memberships_board_user_active` on (`board_id`, `user_id`) where `is_deleted = false`; indexes `ix_board_memberships_user_id`, `ix_board_memberships_board_id` |
 | `Column` / `columns` | `column_id` UUID PK, `board_id`, `name` varchar(100) not null, `order` float not null, mixin | FK `fk_columns_boards`; check `order > 0`; index `ix_columns_board_id_order` on (`board_id`, `order`) |
-| `Card` / `cards` | see model above | FKs `fk_cards_boards`, `fk_cards_columns`, `fk_cards_users` |
+| `Card` / `cards` | see model above | FKs `fk_cards_boards`, `fk_cards_columns`, `fk_cards_users` (V16: `fk_cards_users` is dropped with the column `assignee_id`) |
+| `CardAssignee` / `card_assignees` (V16) | `card_assignee_id` UUID PK, `card_id`, `user_id`, mixin | FKs `fk_card_assignees_cards`, `fk_card_assignees_users`; partial unique index `uq_card_assignees_card_user_active` on (`card_id`, `user_id`) where `is_deleted = false`; indexes `ix_card_assignees_card_id`, `ix_card_assignees_user_id` |
 | `Comment` / `comments` | `comment_id` UUID PK, `card_id`, `author_id`, `content` text not null (1 to 2000 enforced by schema and `ck_comments_content_len`), mixin | FKs `fk_comments_cards`, `fk_comments_users`; index `ix_comments_card_id_created_at` |
 | `Notification` / `notifications` | `notification_id` UUID PK, `recipient_id`, `card_id`, `board_id`, `type` varchar(10) not null, `message` varchar(255) not null, `is_read` boolean not null default false, mixin | FKs `fk_notifications_users`, `fk_notifications_cards`, `fk_notifications_boards`; check `ck_notifications_type` (`assignment` or `comment`); indexes `ix_notifications_recipient_created` on (`recipient_id`, `created_at` desc), `ix_notifications_recipient_unread` on `recipient_id` where `is_read = false` |
 
-Indexes required by Requirement 29.3 are present: membership `user_id` and `board_id`, column `board_id`, card `column_id` and assignee, comment `card_id`, notification recipient, and the `order` columns inside composite indexes. All composite and filter indexes also include rows where `is_deleted = true`, which is acceptable at the expected data volume.
+Indexes required by Requirement 29.3 are present: membership `user_id` and `board_id`, column `board_id`, card `column_id` and assignee (V16: `card_assignees.card_id` and `card_assignees.user_id`; V1 to V15 text: "and assignee" meaning `ix_cards_assignee_id`), comment `card_id`, notification recipient, and the `order` columns inside composite indexes. All composite and filter indexes also include rows where `is_deleted = true`, which is acceptable at the expected data volume.
 
 ### ER diagram
 
@@ -2221,6 +2545,64 @@ No existing row changes. A backend test lists the tables through `information_sc
 
 **Statements that say 7 tables or three roles are superseded (V11 change).** Module-graph rule 5 ("all 7 tables"), the test-database safety check ("the expected 7 tables"), the V6 schema test ("the 7 tables listed from `information_schema`"), the V6 ER diagram, and the A14 row "7 tables" now mean 9 tables. The matrix in A4-V6, the `Role` type of B10 (`admin | member | guest`), the Property 55 role set, and the A8 member-activity filter (`admin`, `member`) now include `manager`.
 
+### V16 data models and migration (Requirements 2.2, 2.9 to 2.11, 2.18, 2.19, 3.12, 29.3, 49)
+
+**Changed model (V16 text supersedes the Card model above; the earlier text stays).** `cards` loses the column `assignee_id`, the foreign key `fk_cards_users`, and the index `ix_cards_assignee_id`. `Card.assignee` is replaced by `Card.assignees` (`lazy="raise"`, `viewonly`, A23). `CardAssignee` is a new model in `cards/schema/assignee_model.py` (A23). The database now has **10 tables**: users, boards, board_memberships, columns, cards, comments, notifications, checklist_items, card_links, card_assignees (R1.9).
+
+**V16 ER diagram (changes only; the V11 diagram above is superseded for the relationship `users ||--o{ cards : "fk_cards_users (assignee_id)"`).**
+
+```mermaid
+erDiagram
+    cards ||--o{ card_assignees : "fk_card_assignees_cards"
+    users ||--o{ card_assignees : "fk_card_assignees_users"
+    card_assignees {
+        uuid card_assignee_id PK
+        uuid card_id FK
+        uuid user_id FK
+        datetime created_at "order of assignees"
+        boolean is_deleted "partial unique (card_id, user_id) where false"
+    }
+    cards {
+        uuid card_id PK
+        string status "NOT_STARTED, IN_PROGRESS, URGENT, DONE"
+    }
+```
+
+The `cards` entity no longer has `assignee_id`. Every table also carries the four soft-delete columns.
+
+**V16 migration (design only; the user runs the Migration_Step of R3.12 on the development and test databases; no script is committed).** One Migration_Step. `flask db migrate` generates steps (a) and the drops of (c) and (d); step (b) is added by hand, between them, because autogenerate does not copy data. The order is fixed:
+
+| Step | Operation | Autogenerate? | What the user does |
+|---|---|---|---|
+| (a) | `op.create_table("card_assignees", ...)` with `fk_card_assignees_cards`, `fk_card_assignees_users`, the partial unique index `uq_card_assignees_card_user_active` (`unique=True, postgresql_where=sa.text("is_deleted = false")`), `ix_card_assignees_card_id`, `ix_card_assignees_user_id` | Yes | Review that the named FKs and the three indexes appear, and that the partial `WHERE` is present |
+| (b) | Copy every non-null `cards.assignee_id` into `card_assignees`, one row per Card, `is_deleted` and `deleted_at` copied from that Card (R3.12) | **No** | Add by hand (below) |
+| (c) | `op.drop_index("ix_cards_assignee_id", table_name="cards")` | Yes | Review |
+| (d) | `op.drop_constraint("fk_cards_users", "cards", type_="foreignkey")`, then `op.drop_column("cards", "assignee_id")` | Yes | Review that (b) stands before (c) and (d) |
+
+```python
+# step (b), hand-written; the ids are generated in Python, so no database extension or version is needed
+bind = op.get_bind()
+cards = sa.table("cards", sa.column("card_id", sa.Uuid), sa.column("assignee_id", sa.Uuid),
+                 sa.column("is_deleted", sa.Boolean), sa.column("deleted_at", sa.DateTime(timezone=True)))
+card_assignees = sa.table("card_assignees", sa.column("card_assignee_id", sa.Uuid), sa.column("card_id", sa.Uuid),
+                          sa.column("user_id", sa.Uuid), sa.column("created_at", sa.DateTime(timezone=True)),
+                          sa.column("updated_at", sa.DateTime(timezone=True)), sa.column("is_deleted", sa.Boolean),
+                          sa.column("deleted_at", sa.DateTime(timezone=True)))
+rows = bind.execute(sa.select(cards.c.card_id, cards.c.assignee_id, cards.c.is_deleted, cards.c.deleted_at)
+                    .where(cards.c.assignee_id.is_not(None))).all()
+if rows:
+    now = datetime.now(timezone.utc)
+    op.bulk_insert(card_assignees, [{"card_assignee_id": uuid.uuid4(), "card_id": r.card_id, "user_id": r.assignee_id,
+                                     "created_at": now, "updated_at": now, "is_deleted": r.is_deleted,
+                                     "deleted_at": r.deleted_at} for r in rows])
+```
+
+The copy uses the same `is_deleted` and `deleted_at` as the Card, so a soft deleted Card keeps a soft deleted assignee row and the partial unique index sees no conflict. A Card has at most one `assignee_id`, so the copy cannot violate the partial unique index. A backend test (Testing Strategy V16) runs the upgrade on a database seeded with the V15 schema (Cards with an assignee, without one, and soft deleted) and compares the counts and values; if that is too heavy for the suite, the same check is a documented manual verification step of the Migration_Step task (Open issue 86).
+
+**Downgrade.** R3.12 does not specify it. The data of assignees beyond the first cannot be restored into one column, so a faithful downgrade does not exist. The recommended hand edit is a lossy `downgrade()` that re-adds `assignee_id`, its FK, and its index and sets it from the earliest non-deleted `card_assignees` row of each Card; the alternative is `raise NotImplementedError`. The design leaves the choice to the user (Open issue 85).
+
+**Statements that say 9 tables are superseded (V16 change).** The V11 statements "9 tables" (module-graph rule 5, the test-database safety check, the Schema test of Testing Strategy V11, the Prework summary V11, the header text of V11) now mean 10 tables, and the test-database check expects the 10 names. The `lib/types.ts` and Marshmallow lists gain `AssigneeRef`, `CardAssigneeSchema` (`user_id`, `name`), and the `assignees` and `assignee_ids` fields (A23).
+
 ## Correctness Properties
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
@@ -2346,7 +2728,7 @@ No existing row changes. A backend test lists the tables through `information_sc
 
 ### Property 18: Assignee must be a member and removal clears assignment
 
-*For any* Card and any assignee, creating or updating a Card with an assignee who is not a non-deleted member of the Card's Board returns 400 and changes nothing; and removing a member sets the assignee to empty on every non-deleted Card of that Board assigned to them, in the same transaction.
+*For any* Card and any assignee, creating or updating a Card with an assignee who is not a non-deleted member of the Card's Board returns 400 and changes nothing; and removing a member sets the assignee to empty on every non-deleted Card of that Board assigned to them, in the same transaction. (V16. V1 to V15 text: this paragraph. **V16 change:** the list rules are Properties 84 and 85, and member removal soft deletes only that User's `card_assignees` rows and leaves the other assignees, Property 90.)
 
 **Validates: Requirements 11.5, 9.11**
 
@@ -2364,7 +2746,7 @@ No existing row changes. A backend test lists the tables through `information_sc
 
 ### Property 21: Notification recipients
 
-*For any* author, assignee (possibly none), and admin, `comment_recipients(author, assignee, admin)` contains no duplicates, never contains the author, contains the assignee iff the assignee exists and differs from the author, and contains the admin iff the admin differs from the author; and *for any* Card create or update, an `assignment` notification is created iff the new assignee differs from the current user and from the previous assignee.
+*For any* author, assignee (possibly none), and admin, `comment_recipients(author, assignee, admin)` contains no duplicates, never contains the author, contains the assignee iff the assignee exists and differs from the author, and contains the admin iff the admin differs from the author; and *for any* Card create or update, an `assignment` notification is created iff the new assignee differs from the current user and from the previous assignee. (V16. V1 to V15 text: this paragraph with the three-argument `comment_recipients(author, assignee, admin)`. **V16 change:** superseded by Properties 88 (comment recipients) and 89 (assignment recipients).)
 
 **Validates: Requirements 13.1, 13.2, 13.3**
 
@@ -2390,7 +2772,7 @@ No existing row changes. A backend test lists the tables through `information_sc
 
 ### Property 25: Constant query count for board detail
 
-*For any* Board with a fixed number of Columns and any number of Cards from 0 to 500, `GET /api/boards/<id>` executes the same number of SQL statements, at most 5.
+*For any* Board with a fixed number of Columns and any number of Cards from 0 to 500, `GET /api/boards/<id>` executes the same number of SQL statements, at most 6. (V16. V1 to V15 text: "at most 5". **V16 change:** the sixth query is the assignees query, A9 and A23.)
 
 **Validates: Requirements 29.2**
 
@@ -2538,7 +2920,7 @@ No existing row changes. A backend test lists the tables through `information_sc
 
 ### Property 48: Assignee must be admin or member, guests are never notified
 
-*For any* Board whose memberships have arbitrary roles and any user as assignee in a Card create or update, the request is accepted iff the user has an active membership with role `admin` or `member`, a rejected request returns 400 and leaves the Card unchanged, and no Notification row exists for any user whose only active membership on the Board has the role `guest`; accepting an invitation creates no Notification.
+*For any* Board whose memberships have arbitrary roles and any user as assignee in a Card create or update, the request is accepted iff the user has an active membership with role `admin` or `member`, a rejected request returns 400 and leaves the Card unchanged, and no Notification row exists for any user whose only active membership on the Board has the role `guest`; accepting an invitation creates no Notification. (V16. V1 to V15 text: "any user as assignee in a Card create or update, the request is accepted iff the user has ...". **V16 change:** the request carries a list `assignee_ids`; the acceptance rule is Property 85 and the guest rule for Notifications is part of Property 88, which also covers a guest who commented before the role change.)
 
 **Validates: Requirements 11.5, 11.22, 13.12**
 
@@ -2697,13 +3079,13 @@ No existing row changes. A backend test lists the tables through `information_sc
 
 ### Property 71: Board payload counts and constant query count
 
-*For any* Board with any number of Cards from 0 to 500, any numbers of checklist items (done and not done) and links per Card, and any soft-deleted items and links, `GET /api/boards/<id>` executes the same number of SQL statements, at most 5, and every Card has `checklist_done`, `checklist_total`, and `link_count` equal to a naive in-memory count over non-deleted rows (0 when none); the create, update, and position responses carry the same three values for their Card.
+*For any* Board with any number of Cards from 0 to 500, any numbers of checklist items (done and not done) and links per Card, and any soft-deleted items and links, `GET /api/boards/<id>` executes the same number of SQL statements, at most 6, and every Card has `checklist_done`, `checklist_total`, and `link_count` equal to a naive in-memory count over non-deleted rows (0 when none); the create, update, and position responses carry the same three values for their Card. (V16. V1 to V15 text: "at most 5". **V16 change:** the Cards also have any number of Card_Assignees from 0 to 10, including soft deleted `card_assignees` rows; the number of statements is the same for 10 and 500 Cards, at most 6; and every Card has `assignees` equal to a naive in-memory list of its non-deleted rows joined to the user name, ordered by creation time then `user_id`, `[]` when none, with no `assignee` and no `assignee_id` key.)
 
-**Validates: Requirements 29.2, 44.4, 44.5, 41.10, 42.15**
+**Validates: Requirements 29.2, 44.4, 44.5, 41.10, 42.15, 49.1, 49.9**
 
 ### Property 72: Role-change and removal decisions
 
-*For any* caller role, target role, new role (including `admin` and invalid values), and owner flag, `decide_role_change` returns `ok` iff the caller is `admin` or `manager`, the new role is in {guest, member, manager}, the target is not the owner, the rank of the caller is above the rank of the target, and the rank of the caller is above the rank of the new role; it returns `bad_request` for a new role outside {guest, member, manager} and for an admin who targets the owner; and `forbidden` otherwise (so a manager cannot change or remove a manager or the admin, and only the admin can grant `manager`); `decide_member_removal` returns `ok` iff the caller is `admin` or `manager`, the target is not the owner, and the caller rank is above the target rank; and *for any* successful change to `guest`, every non-deleted Card of the Board assigned to that user has an empty assignee afterward, no Notification is created, and the user keeps exactly one active membership.
+*For any* caller role, target role, new role (including `admin` and invalid values), and owner flag, `decide_role_change` returns `ok` iff the caller is `admin` or `manager`, the new role is in {guest, member, manager}, the target is not the owner, the rank of the caller is above the rank of the target, and the rank of the caller is above the rank of the new role; it returns `bad_request` for a new role outside {guest, member, manager} and for an admin who targets the owner; and `forbidden` otherwise (so a manager cannot change or remove a manager or the admin, and only the admin can grant `manager`); `decide_member_removal` returns `ok` iff the caller is `admin` or `manager`, the target is not the owner, and the caller rank is above the target rank; and *for any* successful change to `guest`, every non-deleted Card of the Board assigned to that user has an empty assignee afterward, no Notification is created, and the user keeps exactly one active membership. (V16. V1 to V15 text: "every non-deleted Card of the Board assigned to that user has an empty assignee afterward". **V16 change:** the user no longer appears in the `assignees` of any Card of the Board, the other assignees of those Cards are unchanged, and no Notification is created, see Property 90.)
 
 **Validates: Requirements 9.6, 9.7, 43.5, 43.6, 43.7, 43.8, 43.10, 43.11**
 
@@ -2755,6 +3137,8 @@ No existing row changes. A backend test lists the tables through `information_sc
 
 ### Property 80: Deep-link resolution and the open-once rule
 
+> **V16 change (D32, B29).** "At most one open per page load" is read as "at most one open per change of the `card` parameter value": see Property 94. Closing and `columns` changes still never reopen the modal. The V12 text follows unchanged.
+
 *For any* list of Cards on a Board and any `card` parameter value, the board page opens the CardDetailModal for the Card whose `card_id` equals the parameter iff such a non-deleted Card exists on that Board, and opens no modal otherwise (a malformed value, a soft-deleted Card, or a Card of another Board all resolve to "no modal", with no error and no toast); *for any* sequence of opening and closing that modal within one page load, the deep link contributes at most one open, so closing it never reopens it and never sends a `GET /api/cards/<id>` request; and *for any* `card` parameter that is empty or supplied more than once, the empty value is treated as absent and the first of repeated values is used.
 
 **Validates: Requirements 46.3, 46.4, 46.5, 46.8**
@@ -2788,6 +3172,92 @@ No existing row changes. A backend test lists the tables through `information_sc
 
 **Validates: Requirements 47.11, 47.13, 20.9**
 
+### V16 Correctness Properties (84 to 94)
+
+**Prework summary (V16).** Criteria that vary with input and test our own logic became properties: the list rules of `assignee_ids` (R49.4 to R49.6, R49.8), the membership rule (R49.7, R11.5, R11.22), replace semantics (R49.2, R49.3, R2.18), the diff and the stored order (R49.1, R49.3), the assignment and comment recipients (R13.1 to R13.3, R13.12), removal and cascades (R8.11, R43.10, R2.9 to R2.11), the naive-model equivalence of My Tasks, analytics, and overdue (R11.10, R14.4, R40.2), the client set comparison and selection cap (R23.23, R23.24, R23.20), the avatar stack and the board-state removal (R21.31, R21.32), and the Notification target with the deep-link rule (R24.10, R24.12, R46.3). Reflection: the query count and the `assignees` shape of the board detail extend Property 71 and are not repeated; "a guest is never notified" is part of Property 88; the client diff (Property 92) and the server diff (Property 87) test different code and stay separate; Properties 84 and 85 stay separate because the first needs no database. Classified as example, integration, or smoke tests instead: R2.19 (relationship configuration), R3.12 (manual migration, checked by the Migration_Step verification, not by a property), R29.3 (indexes exist), R49.11 (OpenAPI text), R13.14 (check constraint unchanged), R50.2 and R50.4 (file layout and size), R24.11 (fallback to R46.4 and R46.6, existing examples), R36.16 (README).
+
+#### Amendments to earlier properties (V16 change notes)
+
+| Property | V16 change (V1 to V15 text in parentheses) |
+|---|---|
+| 17 | Updatable Card fields gain `assignee_ids` (V1 to V15: `assignee_id`); the field is replaced as a whole list (Property 86); an absent field leaves the set unchanged |
+| 18, 48 | Superseded by Properties 84, 85, 88, and 90 (see the V16 notes in those properties) |
+| 19 | `assignee=me` returns exactly the non-deleted Cards, on non-deleted Boards, of which the caller has a non-deleted `card_assignees` row, each once, with the full `assignees` list (Property 91). (V1 to V15: "the caller's non-deleted assigned Cards") |
+| 21 | Superseded by Properties 88 and 89 |
+| 24, 46 | The per-member "assigned Card" count is the number of non-deleted `card_assignees` rows of the member on non-deleted Cards of the Board, so a Card with two assignees counts once for each (Property 91). (V1 to V15: "per-member assigned Card ... counts") |
+| 25, 71 | At most 6 statements (V1 to V15: 5); `assignees` are part of the checked payload |
+| 35 | `diffCardFields` treats `assignee_ids` as a set: included iff the sets differ (Property 92) |
+| 64 | A Card with several assignees is returned to each assignee who holds the role `admin`, `manager`, or `member`; an unassigned Card means no non-deleted `card_assignees` row (Property 91). (V1 to V15: "assigned to the user") |
+| 70 | The cascade also covers `card_assignees` rows (Property 90) |
+| 72 | See the V16 note inside Property 72 and Property 90 |
+| 80 | Open once per change of the parameter (Property 94) |
+
+### Property 84: Assignee list validation
+
+*For any* JSON value supplied as `assignee_ids` in a Card create or update request, the request is accepted by the schema iff the value is a list of at most 10 items, every item is a string that parses as a UUID, and no two items parse to the same UUID; a value that is not a list (including `null`, a string, an object, a number), a list of 11 or more items, a list with an item that is not a valid UUID string (a number, `null`, a malformed string), and a list with the same UUID twice (also written with and without hyphens) each give status 400 with an error message that names `assignee_ids`, and the Card and its Card_Assignees are unchanged; and *for any* request body that contains the key `assignee_id` (with any value, also together with a valid `assignee_ids`), the response is 400 with a message that names `assignee_id`, and nothing changes. The empty list is accepted and the absent field is accepted.
+
+**Validates: Requirements 49.4, 49.5, 49.6, 49.8**
+
+### Property 85: Assignees must be writers of the Board, and a rejection changes nothing
+
+*For any* Board whose memberships have arbitrary roles (`admin`, `manager`, `member`, `guest`, none, soft deleted) and any list of at most 10 distinct valid user ids (members, guests, removed members, non-participants, unknown ids), a create or update request is accepted iff every id belongs to a User with a non-deleted Board_Membership of the role `admin`, `manager`, or `member` on that Board; a rejected request returns 400 and leaves every field of the same request (title, description, due date, labels, status, assignees) and the Card unchanged, and creates no Notification; and `assert_assignees_are_writers` runs one membership query for any list length greater than zero and none for the empty list.
+
+**Validates: Requirements 49.7, 11.5, 11.22, 43.2**
+
+### Property 86: Replace semantics of `assignee_ids`
+
+*For any* Card with an initial assignee set S (0 to 10 Users, possibly with earlier soft deleted rows) and any valid new list L, a PATCH with `assignee_ids = L` makes the set of non-deleted `card_assignees` users equal to the set of L; the rows of Users in both S and L keep their `card_assignee_id` and `created_at`; the rows of Users in S but not in L are soft deleted with `is_deleted = true` and a `deleted_at`; a User in L but not in S gets a new row, also when that User was assigned and removed earlier (the partial unique index ignores soft deleted rows); `L = []` removes every assignee; a PATCH without `assignee_ids` leaves the set and the rows unchanged; and the response lists exactly the Users of L.
+
+**Validates: Requirements 49.2, 49.3, 2.18**
+
+### Property 87: The assignee diff and the stored order do not depend on the request order
+
+*For any* current set C and any list L of distinct ids, `diff_assignees(C, L)` returns `added = set(L) - C`, `removed = C - set(L)`, and `kept = C & set(L)`, which are pairwise disjoint, with `added | kept = set(L)` and `removed | kept = C`; the result is the same for every permutation of `L` and of the iteration order of `C`; and *for any* permutation of the ids of a request, the stored rows and the returned `assignees` list have the same Users in the same order (creation time ascending, ties by `user_id`).
+
+**Validates: Requirements 49.1, 49.3**
+
+### Property 88: Comment Notification recipients
+
+*For any* author, any set of assignees, any admin, any set of earlier commenters (authors of non-deleted Comments on the Card, not the new Comment), and any map from users to their active role on the Board (`admin`, `manager`, `member`, `guest`, or no membership), `comment_recipients` returns exactly the Users in `(assignees | commenters | {admin}) - {author}` whose active role is `admin`, `manager`, or `member`; the result has no duplicates (a User who is assignee, admin, and commenter at once appears once), never contains the author, never contains a User whose role is `guest` or who has no active membership (also a User who commented before the role changed); and *for any* Card and Comment created through the endpoint, exactly one `comment` Notification exists for each User of that result and none for any other User, a User whose only earlier Comments are soft deleted and who is not an assignee or the admin receives none, and the message contains the Card title and the author name.
+
+**Validates: Requirements 13.2, 13.12, 12.1**
+
+### Property 89: Assignment Notification recipients
+
+*For any* previous assignee set C (empty for a create), any valid new list L, and any current user, the `assignment` Notifications created by the request are exactly one for each User in `set(L) - C - {current user}`; none for a User in both C and L, none for a User removed from C, none for the current user, and none when `L` equals C as a set; a Card update that changes only other fields, or a PATCH without `assignee_ids`, creates none; and a removal by `assignee_ids`, by member removal, or by a role change to `guest` creates none.
+
+**Validates: Requirements 13.1, 13.3**
+
+### Property 90: Removal, role change, and cascades touch only the right rows
+
+*For any* Board with Cards that have several assignees, removing a member or changing the role of a member to `guest` soft deletes exactly the non-deleted `card_assignees` rows of that User on the Cards of that Board, with the `deleted_at` of the change, leaves every other row (other Users on the same Cards, the same User on other Boards) unchanged, creates no Notification, and a later request can assign the User again after a role change back; and *for any* Board, Column, or Card tree, deleting the Board, Column, or Card sets `is_deleted = true` and the shared `deleted_at` on every non-deleted `card_assignees` row of the affected Cards, leaves rows that were deleted earlier unchanged, and a failure part-way leaves every row unchanged.
+
+**Validates: Requirements 8.11, 43.10, 2.9, 2.10, 2.11, 2.13**
+
+### Property 91: My Tasks, analytics, and overdue equal a naive model with several assignees
+
+*For any* set of Boards, memberships, Cards with 0 to 10 assignees each (with soft deleted rows of every kind), and any current user, `GET /api/cards?assignee=me` returns exactly the non-deleted Cards, on non-deleted Boards, that have a non-deleted `card_assignees` row of the caller, each once and with the full `assignees` list; the analytics `assigned_cards` of each member equals the number of non-deleted Cards of the Board with a non-deleted row of that member (the sum over members can exceed the number of Cards); and the overdue response of Property 64 contains an assigned Card for each of its assignees who holds the role `admin`, `manager`, or `member`, and an unassigned Card (no non-deleted row) only for the `admin` and `manager`.
+
+**Validates: Requirements 11.10, 14.4, 25.6, 40.2**
+
+### Property 92: Client assignee selection and form diff
+
+*For any* two lists of user id strings `a` and `b`, `sameIdSet(a, b)` is true iff they have the same set of values (order and repeats ignored), is symmetric, and is reflexive; *for any* original Card and form values, `diffCardFields` contains `assignee_ids` (with the whole selected list) iff `sameIdSet(form.assignee_ids, assigneeIds(original))` is false, so selecting the same Users in another order produces no `assignee_ids` and, with nothing else changed, an empty diff; *for any* selected list and id, `toggleAssignee` never returns more than 10 items, never returns a duplicate, removes the id when it is present, adds it when it is absent and fewer than 10 are selected, and returns the list unchanged when it is absent and 10 are selected; and *for any* member list, `assigneeOptions` contains no member with the role `guest` and every other member exactly once.
+
+**Validates: Requirements 23.20, 23.23, 23.24, 51.4**
+
+### Property 93: Avatar stack and removal from the board state
+
+*For any* list of assignees of length n, `visibleAssignees(list)` returns the first `min(3, n)` assignees in their order and `overflow = max(0, n - 3)`, so `shown.length + overflow = n`; the rendered stack has `min(3, n)` avatars, each with the name of the User as its accessible name, a chip "+N" with the accessible name "N more assignees" iff n is greater than 3 (N equals `overflow`), and nothing at all for n = 0; and *for any* columns of Cards and any user id, `removeAssigneeFromCards(columns, id)` returns columns in which no Card has an assignee with that id, every other assignee keeps its relative order, every other field and every Card without that User is unchanged (the same object), the input is not mutated, and applying it twice equals applying it once.
+
+**Validates: Requirements 21.31, 21.32, 51.4**
+
+### Property 94: Notification target and the deep-link opening rule
+
+*For any* board id and card id, `notificationTarget` returns `/boards/<board_id>?card=<card_id>` (both encoded), and `resolveCardParam` applied to the `card` value of that URL returns the card id; *for any* sequence of values of the `card` parameter on a displayed board page and any board state, the CardDetailModal opens exactly once for each change of the value to a non-empty value that is the `card_id` of a Card in the board state (including the first value on first render and the same value again after the parameter was removed), opens nothing for a value that matches no Card, an empty value, or a value equal to the previous one, never reopens because the board state changed, and never reopens after the user closed it; and *for any* stored Notification, selecting it sends a PATCH `/api/notifications/<id>/read` iff it is unread, navigates to its target whether or not that PATCH succeeds, and a failed PATCH leaves it unread.
+
+**Validates: Requirements 24.7, 24.10, 24.12, 46.3, 46.4, 46.5**
+
 ## Error Handling
 
 | Situation | Behavior | Requirement |
@@ -2795,7 +3265,7 @@ No existing row changes. A backend test lists the tables through `information_sc
 | **V6** PATCH `/api/users/me` with `email`, with `password` but wrong or missing `current_password`, or with an empty body | 400 naming the field, User unchanged (never 403, name not saved) | 7.3 to 7.5 |
 | **V6** Guest sends any write request | 403 generic message, data unchanged | 8.12, 37.14 |
 | **V6** Card create body contains `status`, or PATCH `status` is not an exact enum value | 400 naming `status`, Card unchanged | 11.4, 11.17 |
-| **V6** Assignee is a guest, removed member, or non-participant | 400, Card unchanged | 11.5, 11.22 |
+| **V6** Assignee is a guest, removed member, or non-participant (V16. V1 to V15 text: this row; **V16 change:** any id of `assignee_ids` fails the check, see the V16 rows below) | 400, Card unchanged | 11.5, 11.22 |
 | **V6** Invite token malformed, unknown, replaced, or Board soft deleted | 404, no membership, no Board data | 37.10 |
 | **V6** Invite request without a valid access token | 401 (before the token lookup) | 37.23 |
 | **V6** Regenerate with a role other than `member` or `guest` | 400, tokens unchanged | 37.7 |
@@ -2874,6 +3344,28 @@ No existing row changes. A backend test lists the tables through `information_sc
 | **V12 refinement** Deep-link Card is deleted from the open modal | existing delete flow closes the modal; `onModalClose` removes `card`; the Card is gone from the board state | 46.7, 23 |
 | **V12 refinement** GET `/api/boards` count query fails | existing 500 handler (A2) with no database details; the Dashboard shows `ErrorPanel` with retry (B2) | 4.11, 20.8 |
 | **V12 refinement** Board deleted in another tab while it is listed | GET `/api/boards` omits it on the next server render; a click on a stale card leads to the existing 404 state (R21.15) | 21.15 |
+
+#### V16 error handling rows
+
+| Situation | Behavior | Requirement |
+|---|---|---|
+| `assignee_ids` has 11 or more items | 400, message names `assignee_ids` (400, not 422, R4.6), Card and assignees unchanged | 49.4 |
+| `assignee_ids` has the same id twice | 400 naming `assignee_ids`, nothing changes | 49.5 |
+| `assignee_ids` is not a list, is `null`, or has an item that is not a UUID string | 400 naming `assignee_ids`, nothing changes | 49.6 |
+| An id of `assignee_ids` is a guest, a removed member, a non-participant, or unknown | 400, nothing changes, including the other fields of the same request (the check runs before any write) | 49.7, 11.5, 11.22 |
+| The body contains `assignee_id` (also with a valid `assignee_ids`) | 400 naming `assignee_id`, nothing changes; no transition support | 49.8 |
+| A Board_Guest sends a valid Card write | 403, assignees unchanged | 11.23 |
+| A Board_Guest sends a body that fails schema validation (for example with `assignee_id`) | 400 from the schema, because body validation runs before the permission check in the request lifecycle; no data changes (Open issue 79) | 49.8, 11.23 |
+| Two concurrent PATCH requests change the assignees of the same Card | the second waits on the Card row lock (`FOR UPDATE`), then computes its diff against the committed set; the partial unique index is never violated; if it were (a missed lock), the global handler returns the existing IntegrityError response and rolls back | 49.3, 2.18 |
+| Cascade or member-removal update of `card_assignees` fails part-way | whole transaction rolled back, every row unchanged, 500 | 2.13, 8.11 |
+| The assignees query fails during GET `/api/boards/<id>` | existing 500 handler (A2), no partial Board payload | 4.11, 49.9 |
+| Notification click: the PATCH `/read` fails | Notification stays unread, unread count unchanged, `useErrorHandler` toast, navigation still happens | 24.7, 24.10 |
+| Notification click: Board returns 403 or 404 (for example the User was removed), or the Card no longer exists | the existing access-denied or not-found state of the Board page (R21.15), or the Board without a modal (R46.4); no extra toast | 24.11, 46.4, 46.6 |
+| Notification click for a Card of the displayed Board that is not in the client board state (created after the page loaded) | no modal opens, the parameter stays in the URL, no error (Open issue 84) | 24.12, 46.4 |
+| Selecting an 11th assignee in the multi-select | not possible: the unselected options are disabled and "Limit of 10 assignees reached" is shown | 23.24 |
+| A member removal or role change to `guest` fails | board state unchanged (no assignee is removed locally), existing error toast | 21.32 |
+| A selected assignee became a guest or was removed in another session | the PATCH returns 400, the modal stays open with the selection, `useErrorHandler` toast; a reload shows the current `assignees` | 49.7, 23.19 |
+| Migration run without the hand-edited data copy | assigned Cards lose their assignee silently, because the column is dropped; the Migration_Step task has a verification step that compares the counts before and after (Open issue 86) | 3.12 |
 
 ## Testing Strategy
 
@@ -3032,22 +3524,22 @@ The V5, V6, and V8 strategy stays in force. V9 is frontend only (no pytest chang
 
 ### Testing Strategy: V11 additions (Requirements 31.17 to 31.25, 32.24 to 32.30)
 
-V5 to V9 strategy stays. Property tests use Hypothesis and fast-check, at least 100 iterations, one test per property, tagged `Feature: kano, Property <n>: <text>`. DB-backed tests are blocked until the V11 manual Migration_Step has run on the test database (R3.11). The test-database check now expects the 9 tables.
+V5 to V9 strategy stays. Property tests use Hypothesis and fast-check, at least 100 iterations, one test per property, tagged `Feature: kano, Property <n>: <text>`. DB-backed tests are blocked until the V11 manual Migration_Step has run on the test database (R3.11). The test-database check now expects the 9 tables. (V16. V1 to V15 text: "9 tables". **V16 change:** 10 tables, with `card_assignees`.)
 
 **Backend (pytest).**
 
 | Area | Tests | Properties |
 |---|---|---|
 | Status (31.13 extended) | `URGENT` accepted on PATCH; `urgent`, `""`, null, unknown give 400; stateful Hypothesis test over four-value sequences; `completed_this_week` ignores `URGENT` | 61 |
-| Schema | `information_schema` lists exactly the 9 tables; inserting `status = 'URGENT'` and `role = 'manager'` works, `'urgent'` and `'owner'` fail; `ix_cards_due_date`, `ix_checklist_items_card_id_order`, `ix_card_links_card_id` exist (smoke) | examples |
+| Schema | `information_schema` lists exactly the 9 tables (V16: 10 tables, with `card_assignees`); inserting `status = 'URGENT'` and `role = 'manager'` works, `'urgent'` and `'owner'` fail; `ix_cards_due_date`, `ix_checklist_items_card_id_order`, `ix_card_links_card_id` exist (smoke) | examples |
 | Links URL (31.18) | Hypothesis over generated strings and generated scheme prefixes: accepted iff the rule; `javascript:`, `data:`, `file:`, scheme-less rejected with 400 through the endpoint | 68 |
 | Caps (31.19) | 50th item accepted, 51st 400; 10th link accepted, 11th 400; a soft-deleted item or link does not count; a two-thread add at 49 items ends with 50 items | 66, 68 |
 | Guest and non-participant (31.20) | 403 on checklist and link writes, on PATCH members, and for a non-participant also on GET card detail; guest GET card detail 200 | 73 |
 | Cascades (31.21) | delete Card, Column, Board: items and links get `is_deleted` and the same `deleted_at`; earlier-deleted rows keep their own `deleted_at`; GET deleted Card 404; injected failure rolls back | 70 |
-| Query budget (31.22) | `before_cursor_execute` counter on GET board for 10 and 500 Cards with items and links: equal and at most 5; counts correct and exclude soft-deleted rows; create, update, position carry the counts | 71 |
+| Query budget (31.22) | `before_cursor_execute` counter on GET board for 10 and 500 Cards with items and links: equal and at most 5 (V16: at most 6, with several assignees per Card, see Testing Strategy V16 additions); counts correct and exclude soft-deleted rows; create, update, position carry the counts | 71 |
 | Ranks (31.23) | Hypothesis over caller, target, new role, owner flag against `decide_role_change` and `decide_member_removal`; endpoint tests: manager cannot change or remove a manager or the admin, only the admin grants `manager`, admin self-target gives 400, manager on admin gives 403; change to `guest` clears assignments, creates no notification | 72 |
 | Columns by role (31.24) | `member` gets 403 on the four Column endpoints and keeps Card, checklist, link, comment access; manager and admin succeed | 73 |
-| Overdue (31.25) | due yesterday not `DONE` returned with `days_overdue = 1`; due today not returned; `DONE` not returned; `URGENT` past due returned; other assignee not returned; unassigned returned to admin and manager only; soft-deleted Card, Column, Board not returned; 100-item cap with full `total`; no Notification row created; p95 under 500 ms over 20 Boards and 2,000 Cards (marker `perf`) | 64 |
+| Overdue (31.25) | due yesterday not `DONE` returned with `days_overdue = 1`; due today not returned; `DONE` not returned; `URGENT` past due returned; other assignee not returned (V16: a Card with two assignees is returned to each of them); unassigned returned to admin and manager only; soft-deleted Card, Column, Board not returned; 100-item cap with full `total`; no Notification row created; p95 under 500 ms over 20 Boards and 2,000 Cards (marker `perf`) | 64 |
 | Invites (31.16 extended) | manager reads and regenerates links; `member`, `guest`, non-participant get 403; accept keeps `manager` | 75 |
 | Analytics (31.14 extended) | manager listed in member activity; manager gets 403 on analytics | 46 |
 
@@ -3121,6 +3613,44 @@ V5 to V9 strategy stays. Property tests use Hypothesis and fast-check, at least 
 No `waitForTimeout`; web-first assertions only. Each scenario deletes the Board it created at the end through the UI when the scenario itself is not the delete scenario, so the shared account does not fill up (no other Board is touched, R48.3).
 
 **Ordering (R48.7).** Scenario 4 needs the V12 backend. Against a local stack it runs after the backend change is in place; against the deployed frontend it runs only after the V12 Kano_API is deployed (Part D V12 notes).
+
+### Testing Strategy: V16 additions (Requirement 51; Requirements 33.22, 33.25, 31, 32)
+
+V5 to V12 strategy stays. Property tests use Hypothesis and fast-check, at least 100 iterations, one test per property, tagged `Feature: kano, Property <n>: <text>`. DB-backed tests are blocked until the V16 manual Migration_Step has run on the test database (R3.12). The test-database check expects the 10 tables. Existing tests broken by V16 (fixtures that build a Card with `assignee`, tests that send `assignee_id`, the query-count assertions of 5, the My Tasks and overdue tests) are updated, not deleted (R51.5).
+
+**Backend (pytest).**
+
+| Area | Tests | Properties |
+|---|---|---|
+| Assignee rules (R51.1, no DB) | Hypothesis over `validate_assignee_ids`: lists of 0 to 12 items, repeats (also with and without hyphens), non-UUID items, non-list and `null` values; `diff_assignees` over generated sets and permutations | 84, 87 |
+| Endpoint 400s (R51.1) | 11 ids, a duplicate id, `null`, a malformed UUID, a Board_Guest, a removed member, a non-participant, an unknown id, and `assignee_id` (alone and with a valid `assignee_ids`) each give 400 naming the field and leave the Card, its other fields in the same request, and its assignees unchanged; `[]` clears; an absent field leaves the set | 84, 85, 86 |
+| Replace semantics (R51.1) | add, remove, keep (the kept row keeps its `card_assignee_id`), clear, absent field; assign again after removal (partial unique index ignores soft deleted rows); the same ids in another order give the same rows and the same response order | 86, 87 |
+| Notifications (R51.2) | assignment only for newly added Users, never for the actor, none for kept, none on removal by list, member removal, or role change; comment Notification for each assignee, the admin, and each earlier commenter with the role `admin`, `manager`, or `member`, never for the author, never for a guest (also one who commented earlier), one per User when the User has several relations, none for a commenter whose only Comment is soft deleted; Hypothesis over `comment_recipients` with generated roles | 88, 89 |
+| Notification payload (R51.2) | GET `/api/notifications` items carry `card_id` and `board_id`, also after the Card is soft deleted | 88 |
+| Removal and cascades (R51.1) | member removal and role change to `guest` soft delete only that User's rows on that Board and create no Notification; soft delete of a Card, a Column, and a Board soft deletes the rows with the same `deleted_at`, earlier-deleted rows keep their own; injected failure rolls back | 90 |
+| My Tasks, analytics, overdue (R51.1, R33.25) | a Card with two assignees is returned once to each in My Tasks with its full list; member activity counts it once for each; overdue returns it to each assignee and an unassigned Card only to admin and manager; naive-model comparison over generated data | 91 |
+| Board detail query budget (R51.3, R33.22) | `before_cursor_execute` counter for 10 and 500 Cards with several assignees each, soft deleted rows, checklist items, and links: equal and at most 6; `assignees` correct, ordered, and exclude soft deleted rows; no `assignee` and no `assignee_id` key in the Card JSON | 71 (extended) |
+| Guest (R33.15) | a Board_Guest sending a valid Card write gets 403 and the assignees do not change; a guest in `assignee_ids` gets 400 | 85 |
+| Schema and migration (R3.12) | `information_schema` lists the 10 tables; `cards` has no column `assignee_id` and no index `ix_cards_assignee_id`; `card_assignees` has the named FKs, the two indexes, and the partial unique index; a migration test (or the documented manual verification, Open issue 86) seeds V15-shaped Cards with an assignee, without one, and soft deleted, runs steps (a) to (d) and compares counts, users, and `is_deleted` | smoke and example |
+| Performance (R29) | the existing 100-request `perf` checks for board detail, search, `assignee=me`, and overdue run again with Cards that have 3 assignees each | 71, 91 |
+
+**Frontend (Vitest and React Testing Library, network mocked, `next/navigation` mocked as in B30).**
+
+| Area | Tests | Properties |
+|---|---|---|
+| `lib/assignees.ts` (R51.4) | fast-check: `sameIdSet` (order, repeats, symmetry), `toggleAssignee` (cap 10, no duplicates), `assigneeOptions` (no guest), `visibleAssignees`, `initials`, `removeAssigneeFromCards` (only the User removed, others unchanged, no mutation, idempotent) | 92, 93 |
+| Form diff (R51.4) | `assignee_ids` sent only when the set changes; not sent for the same Users in another order; the full list is sent when it changes; an empty diff sends no request | 92, 35 |
+| Multi-select (R51.4) | accessible group "Assignees"; guests not offered; disabled for the role `guest`; unselected options disabled at 10 and the message "Limit of 10 assignees reached"; chip remove buttons named "Remove <name>"; keyboard Space toggles a checkbox | 92 |
+| Card face (R51.4) | 0 assignees: no avatar and no chip; 3: three avatars, no chip; 4: three avatars and "+1" with the accessible name "1 more assignees"; 10: three avatars and "+7"; every avatar named by the User name | 93 |
+| Member removal (R51.4) | after a 200 for a member removal or a role change to `guest`, the User is gone from the `assignees` of every Card in the board state, the open modal's Card, and the search results, with no reload and no request; after a failure nothing changes | 93 |
+| Notification click (R51.4) | unread: one PATCH and `push("/boards/<board_id>?card=<card_id>")`; read: no PATCH and the same push; failing PATCH: still unread, one toast, push still called; the list closes | 94 |
+| Same-board deep link (R51.4) | `BoardView` rendered with no `card` parameter, then the mocked parameter changes to a Card of the state: the CardDetailModal opens with no full reload; a parameter that matches no Card opens nothing; closing removes the parameter and does not reopen; changing `columns` does not reopen; selecting the same Notification again opens it again | 94, 80 |
+| Types (R50.1) | a repository test greps `web/lib`, `web/components`, `web/hooks`, `web/app` for `assignee_id` and for the property name `assignee:` and finds none (Open issue 82) | example |
+| File size (R50.4) | `scripts/check_file_size.py` passes; `AssigneeMultiSelect.tsx` and `AssigneeAvatarStack.tsx` are separate files | example |
+
+(The Card face row for 4 assignees expects the visible text "+1" and the accessible name "1 more assignees", exactly as R21.31 words it; the grammar of N = 1 is not changed by the design, Open issue 88.)
+
+**Playwright (new file `web/e2e/v16Assignees.spec.ts`; credentials only through `requireCredentials()`; unique Board names `V16 <scenario> <Date.now()>`; no `waitForTimeout`).** (1) The Board creator creates a Card, opens it, selects two assignees (self and a second generated account that joined through the member link), saves, and sees two avatars on the Card face; reload shows the same. (2) The second account has an `assignment` Notification; clicking it lands on `/boards/<board_id>?card=<card_id>` with the CardDetailModal of that Card open. (3) On the same Board page, the second account closes the modal, opens the bell, selects the same Notification again, and the modal opens again without a page reload (checks Open issue 83). (4) The creator removes the second account from the Board and the Card face shows one avatar without a reload. Each scenario deletes its Board at the end. Scenarios 2 to 4 need the V16 backend deployed first when they run against the deployed frontend (Part D V16 notes).
 
 ## Part D: Deployment, Guidelines, and Documentation Design
 
@@ -3373,6 +3903,39 @@ Every requirement maps to at least one design element. Part references point to 
 | 33.18 | Testing Strategy V12 refinement (Playwright file) |
 | 44.7 | A22-R query budget paragraph |
 
+#### V16 additions to the Traceability Matrix (Requirements 49 to 51 and amended criteria)
+
+| Requirement | Design element | Properties and tests |
+|---|---|---|
+| 1.4, 1.9, 2.2 | D28, Data Models "V16 data models and migration" (10 tables, model list) | Schema smoke test |
+| 2.9, 2.10, 2.11 | A5 table, A17 table (V16 markers), A23 cascades | 90 |
+| 2.18, 2.19 | D28, A23 model and relationship, Data Models V16 | 86, schema test |
+| 3.12 | Manual migration dependency (V16 note), Data Models V16 migration steps (a) to (d), Part D V16 notes | Migration test or manual verification, Open issues 85 and 86 |
+| 8.11, 43.10, 43.2 | A20 (V16 markers), A23 `remove_user_assignments`, A4-V6 and A15 helper rows | 90, 72 |
+| 11.2, 11.5, 11.22 | A23 (validation layers, helper), Error Handling V16 rows | 84, 85 |
+| 11.10, 25.6 | A10 V16 note, A25 table | 91, 19 |
+| 11.23 | A23 (guest 403), Error Handling V16 rows | Guest test |
+| 13.1, 13.3 | A24, D30 | 89 |
+| 13.2, 13.12 | A24, D31 | 88 |
+| 13.13, 13.14 | A11 shape row (V16), A24 | Notification payload test |
+| 14.4 | A8 V16 comment | 91, 24, 46 |
+| 21.17, 21.20, 21.31, 21.32 | B28, B18 V16 note, B16 V16 note | 93 |
+| 23.1, 23.2, 23.20, 23.21, 23.23 to 23.25 | B28, B7 and B7-V6 V16 markers, D33 | 92, 35 |
+| 24.7, 24.10, 24.11, 24.12 | B8 V16 note, B29, D32, Error Handling V16 rows | 94, 80 |
+| 29.2, 29.3, 44.4 | D21 (V16 marker), A9 and A18 V16 notes, A25 | 25, 71 |
+| 33 (guest assignee, overdue, query count) | Testing Strategy V16 additions | 71, 85, 91 |
+| 36.16 | Part D V16 notes (README) | README review |
+| 40.2 | A19 V16 marker and code comment | 64, 91 |
+| 46.3 | B29 hook change | 80, 94 |
+| 49.1 | A23 read side, A11 shape | 71, 87 |
+| 49.2, 49.3 | A23 service flow, D30 | 86, 87 |
+| 49.4, 49.5, 49.6, 49.8 | A23 validation layer 1 | 84 |
+| 49.7 | A23 validation layer 3, D29 | 85 |
+| 49.9, 49.10 | A9 V16 note, A23 read side, A25 | 71 |
+| 49.11 | A25 OpenAPI paragraph | example |
+| 50.1 to 50.4 | B28, B29 | 92, 93, 94, types test |
+| 51.1 to 51.5 | Testing Strategy V16 additions | all V16 properties |
+
 ### Part D: V11 notes (Requirements 34, 35, 36.15)
 
 - **Migration.** The V11 Migration_Step (hand-edited `ck_cards_status` and `ck_board_memberships_role`, the due-date index, two tables) runs on the development and test databases. Production is not deployed, so its first `flask db upgrade` applies the whole history. No new environment variable and no CORS change. The Vercel build for `web/` needs no setting; `@source "../lib"` is in `globals.css`.
@@ -3388,6 +3951,14 @@ Every requirement maps to at least one design element. Part references point to 
 - **V12 refinement, deployment order.** Deploy the `kano-api` Vercel project first, check GET `/api/boards` on production returns `member_count` and `card_count` (one manual request with a test account), then deploy `kano-web`. A frontend deployed before the backend would render `undefined members`; the order prevents it, and the Playwright run against production starts only after both deployments are live.
 - **V12 refinement, environment.** No new environment variable, no CORS change (the methods PATCH and DELETE on `/api/boards/<id>` are already allowed for the board page), and no `next.config.ts` change.
 - **Verification list** gains: rename and delete a Board on production with a test account, open a Card from My Tasks, and check the Dashboard counts.
+
+### Part D: V16 notes (Requirements 3.12, 34, 36.16)
+
+- **Migration (breaking).** The V16 Migration_Step (create `card_assignees`, hand-added data copy, drop `ix_cards_assignee_id`, drop `cards.assignee_id`, in that order) runs on the development and test databases before any V16 test, and on every deployed database that holds Cards with assignees before the V16 API is deployed (Open issue 85). Run `SELECT count(*) FROM cards WHERE assignee_id IS NOT NULL` before the upgrade and `SELECT count(*) FROM card_assignees` after it; the two numbers are equal.
+- **Deployment order (breaking API).** Deploy `kano-api` and `kano-web` in the same release window: an old frontend sends `assignee_id` (400) and reads `assignee` (missing), and a new frontend sent to an old API reads `assignees` (missing). Order: migrate the production database, deploy `kano-api`, check GET `/api/boards/<id>` on production for `assignees` with a test account, then deploy `kano-web`; the short gap in which the old frontend runs against the new API cannot assign anyone, and it is accepted for a project of this size. Postman collections and `app/openapi.yaml` change in the same release (R49.11).
+- **README (R36.16).** Features list the multiple assignees (up to 10) and the V16 notification rules with the navigation of a Notification to its Board and Card; every sentence about a single assignee is removed or reworded; Local Run Steps state the V16 manual Migration_Step with the hand-edited data copy and the breaking API change; the screenshots in `docs/screenshots/` that show the single Assignee select, the Card face, or the CardDetailModal are replaced (criterion 10 stays satisfied).
+- **Guidelines.** `guidelines/database.md` (G-DB-10) and the README may still say "5 queries" for the board detail request. The design does not reference `guidelines/database.md` by path, so this step does not edit it. The follow-up is recorded in Open issue 87.
+- **Environment.** No new environment variable, no CORS change.
 
 ## Open issues
 
@@ -3494,3 +4065,17 @@ These are gaps or conflicts found while designing and revising. Items marked "as
 75. **Pre-existing `BoardList` retry gap.** `BoardList` copies `initialBoards` into `useState` once. After an initial error, `router.refresh()` from `ErrorPanel` replaces `initialError` but not the `boards` state, so a successful retry can show "No boards yet" until the next navigation. Not caused by V12; if the run-first step (R48.4) or review confirms it, fix it in the same pass by resetting `boards` when `initialBoards` changes.
 76. **Playwright cleanup uses the V12 delete feature.** Scenarios 1, 3, and 4 delete their own Board at the end through the UI. If the delete feature regresses, those scenarios fail in cleanup, not in their own step. Accepted, because it keeps the shared E2E account from filling up and touches only Boards the scenario created (R48.3).
 77. **`useSearchParams` not used.** R46.9 asks to read the `useSearchParams` doc; it was read (`01-app/03-api-reference/04-functions/use-search-params.md`), and the design does not use the hook because the board page is a Server Component that receives `searchParams` as a prop and `BoardView` needs the value only once. Using the hook in `BoardView` would also be correct but would read a value the page already passes.
+
+### V16 open issues and inconsistencies between requirements V16 and this design
+
+78. **Issue 2 resolved by V16.** Open issue 2 noted that the Notification glossary named earlier commenters as comment recipients while criteria 13.2 and 13.3 named only the assignee and the Board_Admin. Requirement 13 criterion 2 (V16) now includes every earlier commenter (through Card_Participant), so glossary and criterion agree. The V1 to V15 text of issue 2 stays as history.
+79. **Order of 400 and 403 for a guest with an invalid body (R11.23 versus R49.8).** R11.23 says a Board_Guest gets 403 on a Card write; R49.8 says a request with `assignee_id` gets 400. The requirements do not say which wins for a guest who sends `assignee_id` (or any body that fails schema validation). The design follows the existing request lifecycle (the route validates the body before the service checks the role), so that guest gets 400, and no data changes in either case. Alternative: check the role first and return 403 for every guest request. Recommendation: keep the lifecycle; add one sentence to R11.23 or R49.8 if the other order is wanted.
+80. **Card face may already show a single assignee in the code.** The design text before V16 names no assignee element on the Card face (B6, B18), while R21.31 only says what the face shows now. If `CardItem.tsx` renders the single `assignee` today, the implementation task replaces it with `AssigneeAvatarStack`. The task must check the file; this design could not.
+81. **`BoardView.tsx` line budget.** After V12 the file is planned at most 298 lines (B27), and V16 needs one more prop for `MemberPanel`. The design routes the member-leaves logic through `hooks/useMemberEffects.ts` so the cost is one line, but if the real file is at or above 299 lines, another block (the search result list) has to move into its own file first (R30.6, `scripts/check_file_size.py`).
+82. **Repository grep test for `assignee_id` and `assignee:`.** The test of Testing Strategy V16 (R50.1: "declare no `assignee` and no `assignee_id`") is designed as a grep over `web/lib`, `web/components`, `web/hooks`, and `web/app`. It would also match comments or test fixtures that name the old fields; the test excludes `__tests__` and comment-only lines, and a false positive is fixed by rewording, not by a weaker test.
+83. **`useSearchParams` after `replaceState` (supersedes issue 77).** Issue 77 said the design does not use `useSearchParams`. V16 uses it (B29) so that a Notification of the displayed Board opens the modal. The repeat-click behavior relies on the documented rule that `window.history.replaceState` updates `useSearchParams` readers (D26, `linking-and-navigating.md`). The Vitest tests mock the hook, so only Playwright scenario 3 of Testing Strategy V16 proves it in a browser. If the documented behavior does not hold in the installed Next.js version, the fallback is `router.replace` for the close step, which costs one Server Component request.
+84. **A Card created by someone else after the page loaded is not in the client state.** A Notification click on the displayed Board for such a Card navigates but opens no modal (R46.4, R24.11 say a `card` value that matches no Card opens nothing). The Notification is most likely to be about exactly such a Card (a new assignment or comment). Alternative: when the Card is not in the state, fetch GET `/api/cards/<id>` and open the modal from the response, or refresh the board state from the new Server Component payload. Not designed because R24.11 and R46.4 describe the fallback explicitly. Recommendation: decide at the next requirements revision; the first alternative needs only one request in the rare case.
+85. **Migration downgrade and deployed data (R3.12).** R3.12 covers the development and test databases only and does not specify a downgrade. A deployed production database with assigned Cards needs the same migration with the hand-edited data copy before the V16 API is deployed (Part D V16 notes). A downgrade can only be lossy (one assignee per Card). The user decides between a lossy `downgrade()` and `NotImplementedError`.
+86. **The data copy is a hand edit that autogenerate does not make.** If step (b) is forgotten, `flask db upgrade` succeeds and every assignment is lost silently. The design therefore asks for a count comparison before and after (Part D V16 notes) and a migration test or a documented manual verification (Testing Strategy V16). A migration test against a V15-shaped database needs a second schema fixture, which may be too heavy for the suite; the manual verification is then part of the Migration_Step task.
+87. **`guidelines/database.md` and the README still say "5 queries" (follow-up, not done here).** The design does not reference `guidelines/database.md` by path, so this step did not edit it. G-DB-10 and the README text about the board detail request must change from 5 to 6 queries, and the README changes are listed in R36.16. Both belong to the implementation tasks (README) and to a separate guideline edit (G-DB-10).
+88. **Assumptions carried over from the requirements, plus one wording point.** The Card face shows at most 3 avatars; `assignees` are ordered by assignment time (all rows of one request share `created_at`, so within one request they are ordered by `user_id`); the My Tasks parameter stays `assignee=me`; the exceed-10 error is 400, not 422 (R4.6); a failing read-PATCH on a Notification click still navigates; a Notification returns `board_id` even when its Card is soft deleted; overdue items still navigate to `/boards/<board_id>` without the Card (R40.11), which differs from stored Notifications. The chip text "N more assignees" is grammatically wrong for N = 1 ("1 more assignees"); the design follows R21.31 word for word. Recommendation: reword R21.31 to "1 more assignee" and "N more assignees" if the plural form matters.

@@ -863,3 +863,111 @@ Recommendation for the next requirements revision: reword Requirement 46 criteri
 #### Impact
 - Requirements: none. Design: none (the root `.vercelignore` described in the deployment section is unchanged). Tasks: new task 70.8.
 - Not yet verified: the `kano-web` build with `web/.vercelignore`.
+
+## V16 - 2026-11-30
+Only `requirements.md` and this file are changed in this step (now V16). `design.md` and `tasks.md` stay at V15 and are updated to V16 in the following steps. Previous wording is kept inside each amended criterion as "(V16. V1 to V15 text: ...)".
+
+### Changes
+#### Specification changes
+- Multiple assignees per Card (user-approved, A). New join table `card_assignees` (Requirement 2 criteria 18 and 19; Requirement 3 criterion 12 for the manual migration with the data copy; Requirement 49). A Card has 0 to 10 Card_Assignees (new glossary terms Card_Assignee and Card_Participant; Card and Notification glossary entries amended).
+  - API: responses carry `assignees: [{user_id, name}]` instead of `assignee: {user_id, name} | null`. POST and PATCH of Cards take `assignee_ids: [uuid]` instead of `assignee_id`. PATCH replaces the full list; an absent field leaves it unchanged; `[]` clears it.
+  - Validation (Requirement 49 criteria 4 to 8, Requirement 11 criteria 5 and 22): more than 10 ids, duplicates, a non-list or null value, a malformed UUID, a Board_Guest, a removed member, a non-participant, or an unknown id gives 400 and changes nothing. A request that contains `assignee_id` gives 400 (clean break, no transition support).
+  - Member removal and a role change to `guest` soft delete only that User's `card_assignees` rows (Requirement 8 criterion 11, Requirement 43 criterion 10). Soft-delete cascades of Card, Column, and Board include `card_assignees` (Requirement 2 criteria 9 to 11).
+  - My Tasks returns every Card of which the User is one of the Card_Assignees, once (Requirement 11 criterion 10, Requirement 25 criterion 6). Analytics member activity counts a Card with two Card_Assignees once for each (Requirement 14 criterion 4). Overdue items go to every assignee (Requirement 40 criterion 2).
+  - Frontend: `assignees` array, form field `assignee_ids` with a set comparison that ignores order, multi-select with the accessible label "Assignees" (guests excluded, disabled for the role `guest`, at most 10), Card face with at most 3 stacked avatars and a "+N" chip, removal of the User from every Card in the board state, README text and screenshots (Requirements 21 criteria 31 and 32, 23 criteria 23 to 25, 36 criterion 16, 50).
+- Board detail query budget: assignees are loaded with one fixed query, so the stated maximum for GET `/api/boards/<id>` rises from 5 to 6 queries, identical for 10 and 500 Cards (Requirement 29 criterion 2, Requirement 44 criterion 4, Requirement 33 criterion 22, Requirement 49 criterion 9). Index list of Requirement 29 criterion 3 now names `card_assignees.card_id` and `card_assignees.user_id`.
+- Notifications (user-approved, B):
+  - Assignment Notification only for Users newly added by the change, never for the acting User; no Notification on removal (Requirement 13 criteria 1 and 3).
+  - New comment rule (Requirement 13 criterion 2): every Card_Participant (the Card_Assignees, the Board_Admin, and every earlier author of a non-deleted Comment on the Card) with the role `admin`, `manager`, or `member` is notified, except the Comment author. One Notification per User per Comment. Guests are never notified, also if they commented before a role change (Requirement 13 criterion 12). Replaces the rule "assignee of the card or Board_Admin".
+  - Notification click (Requirement 24 criteria 10 to 12): before V16 selecting a stored Notification only marked it as read (Requirement 24 criterion 6) and navigated nowhere; only overdue items navigated (to `/boards/<board_id>`, Requirement 40 criterion 11, unchanged). Now selecting any stored Notification marks it as read when unread and navigates to the Card_Deep_Link `/boards/<board_id>?card=<card_id>`, which opens the Board and the CardDetailModal. A 403, 404, or unknown `card` value falls back to Requirement 46 criteria 4 and 6. A `card` parameter change on an already displayed board page opens the modal (extends the "first render" wording of Requirement 46 criterion 3).
+  - GET `/api/notifications` returns `card_id` and `board_id` for each Notification (Requirement 13 criterion 13). The Notification types `assignment` and `comment` and their check constraint are unchanged (Requirement 13 criterion 14).
+- Tests: Requirement 51 (new). Existing criteria of Requirement 33 amended for the guest-assignee check, the overdue check, and the query count.
+
+#### Design changes
+- None in this step. `design.md` must be updated next: A4-V6 helper `assert_assignee_is_writer` (design lines about it become a list-based helper), Card model and schemas, board detail query plan and D21 (5 to 6 queries), Property 25 and Property 71 (at most 5 becomes at most 6), `comment_recipients`, notification payload, My Tasks and analytics queries, `NotificationBell` click handler, CardDetailModal, card face, board state.
+
+#### Implementation changes
+- None in this step. `tasks.md` must get new tasks, including the manual Migration_Step of Requirement 3 criterion 12. Earlier tasks that created `assignee_id` stay as history. Not implemented, not verified.
+
+#### Bug fixes
+- None.
+
+#### Breaking changes
+- API contract: the Card field `assignee` is removed and replaced by `assignees`; the request field `assignee_id` is removed and replaced by `assignee_ids` (a request with `assignee_id` now returns 400). Clients (the Kano_Web frontend, `app/openapi.yaml`, Postman collections, tests) must change in the same release.
+- Database: new table `card_assignees`; the column `cards.assignee_id` and the index `ix_cards_assignee_id` are dropped after the data copy. The migration needs a hand edit. Downgrade behavior is not specified (see Open points).
+- Behavior: a comment now notifies more Users (all Card_Participants with the role `admin`, `manager`, or `member`), and a Notification click now navigates.
+
+### Reason
+- Requested and approved by the user: several people often share one Card, and the old rule notified too few people about comments and gave no way to jump from a Notification to its Card.
+
+### Impact
+- Requirements amended: Version header, Glossary (Card, Notification, new Card_Assignee, Card_Participant), 1.4, 1.9, 2.2, 2.9 to 2.11, 2.18 and 2.19 (new), 3.12 (new), 8.11, 11.2, 11.5, 11.10, 11.22, 11.23, 13.1 to 13.3, 13.12, 13.13 and 13.14 (new), 14.4, 21.17, 21.20, 21.31 and 21.32 (new), 23.1, 23.2, 23.20, 23.21, 23.23 to 23.25 (new), 24.7, 24.10 to 24.12 (new), 25.6, 29.2, 29.3, 33 (criteria for guest assignee, query count, and overdue tests), 36.16 (new), 40.2, 43.2, 43.10, 44.4. New Part I with Requirements 49, 50, and 51.
+- Reviewed and left unchanged: 4 (status mapping already gives 400 for validation), 11.16, 11.20 (superseded in effect by 49.1), 12, 13.4, 14.1 to 14.3, 21.14, 37, 43.11, 44.2 (V11 history: 9 tables), 46, 47, 48.
+- Design: not changed yet (see above). Tasks: not changed yet.
+
+### Open points (to resolve before design and tasks)
+- Assumptions made in `requirements.md` that the user can override: Card face shows at most 3 avatars; `assignees` are ordered by assignment time; the query parameter of My Tasks stays `assignee=me`; the exceed-10 error is 400 (Requirement 4 criterion 6 maps validation to 400, not 422); a failing read-PATCH on a Notification click still navigates; a Notification returns `board_id` even when its Card was soft deleted.
+- The migration downgrade is not specified (the data of assignees beyond the first cannot be restored into one `assignee_id`).
+- If a deployed production database holds data, the same migration with the data copy must run there; Requirement 3 criterion 12 names only the local development and test databases.
+- Overdue items still navigate to `/boards/<board_id>` without the Card (Requirement 40 criterion 11); this is not changed, but it differs from stored Notifications. Changing it is a one-line follow-up.
+- `guidelines/database.md` (G-DB-10) and the README may state "5 queries"; they are not part of this step.
+
+### V16 design step (appended to the V16 entry; `design.md` is now V16)
+Only `design.md` and this file are changed in this step. `requirements.md` stays at V16 and `tasks.md` stays at V15; `tasks.md` is updated in the next step. The "Design changes: None in this step" line above describes the requirements step and stays as history. `design.md` was revised in place, not regenerated. Earlier text stays inside "(V16. V1 to V15 text: ...)" markers or in "V16 change" notes.
+
+#### Design changes
+- Version header, new V16 change summary, new decisions D28 to D33 (Overview). D21 row amended: the board request has 6 queries (V1 to V15 text kept in the marker).
+- Data model: new model `CardAssignee` and table `card_assignees` (`card_assignee_id`, `card_id`, `user_id`, soft delete columns, FKs `fk_card_assignees_cards` and `fk_card_assignees_users`, partial unique index `uq_card_assignees_card_user_active`, indexes on `card_id` and `user_id`). `cards.assignee_id`, `fk_cards_users`, and `ix_cards_assignee_id` are marked as removed in the Card model. `Card.assignees` (`lazy="raise"`, `viewonly`) replaces `Card.assignee`. 10 tables (new Data Models section "V16 data models and migration" with the ER fragment and the migration steps (a) create table, (b) hand-written data copy with `is_deleted` and `deleted_at` taken from the Card, (c) drop index, (d) drop FK and column). Model ownership, backend folder tree, and the Manual migration dependency section carry V16 notes.
+- API contract (A11 shapes, new A23): `assignees: [{user_id, name}]` replaces `assignee`; `assignee_ids` (at most 10, distinct, valid UUID strings, list, not null) replaces `assignee_id`; a body with `assignee_id` gives 400. The schema validates the list; the pure function `validate_assignee_ids`; the list-based helper `assert_assignees_are_writers(board_id, user_ids)` (one query) replaces `assert_assignee_is_writer` in the A4-V6 and A15 helper tables (V16 markers). OpenAPI changes are described in A25.
+- Card service (A23): pure `diff_assignees(current, new) -> (added, removed, kept)`, `apply_assignee_change`, `assignees_for_cards(card_ids)` (one query), row lock on PATCH with `assignee_ids`, one `created_at` per request so the stored order does not depend on the request order.
+- Notifications (A7 note, new A24): assignment only for `added` Users except the actor, none on removal; new pure `comment_recipients(author_id, assignee_ids, admin_id, commenter_ids, active_roles)` for every Card_Participant with the role `admin`, `manager`, or `member` except the author, once per User, guests never; the response of GET `/api/notifications` states `card_id` and `board_id` (already in the shape table through the denormalized `notifications.board_id` of D11, so no schema change).
+- Query budget (A9, A18 notes, A25): the board detail request has 6 queries (the assignees query is query 6, `joinedload` removed from query 4), identical for 0, 10, and 500 Cards. Property 25 and Property 71 amended from "at most 5" to "at most 6" with the V1 to V15 text kept.
+- Cascades, member removal, guest role change (A5, A17, A20 markers, A23): `card_assignees` rows are soft deleted by Card, Column, and Board deletion; member removal and role change to `guest` soft delete only that User's rows (`remove_user_assignments`), no Notification.
+- My Tasks, analytics, overdue (A10, A8, A19 markers): Cards matched through `card_assignees` (IN or EXISTS, never a duplicating join); member activity counts a Card once for each assignee; overdue goes to each assignee, and unassigned means no non-deleted row.
+- Frontend (new B28 to B30; markers in B7, B7-V6, B8, B10, B16, B18, B27): types `AssigneeRef`, `assignees`, `assignee_ids`; pure `lib/assignees.ts` (`sameIdSet`, `toggleAssignee`, `assigneeOptions`, `visibleAssignees`, `initials`, `removeAssigneeFromCards`); `AssigneeMultiSelect` (fieldset "Assignees", native checkboxes, chips with remove buttons, cap 10, disabled for guests); `AssigneeAvatarStack` (3 avatars and "+N"); `hooks/useMemberEffects.ts` for the board state after a member removal or a role change to `guest`; `notificationTarget` and the click handler of `NotificationList`; `useCardDeepLink` changed from "once per page load" to "once per change of the `card` parameter" so a Notification of the displayed Board opens the modal.
+- Correctness Properties: new Properties 84 to 94 (list validation, membership rule, replace semantics, diff and order insensitivity, comment recipients, assignment recipients, removal and cascades, naive-model equivalence for My Tasks, analytics, and overdue, client selection and diff, avatar stack and board-state removal, notification target and deep-link rule); amendment table for Properties 17, 18, 19, 21, 24, 25, 35, 46, 48, 64, 70, 71, 72, 80. Error Handling (V16 rows), Testing Strategy (V16 additions, including a Playwright file `web/e2e/v16Assignees.spec.ts`), Traceability (V16 table), Part D V16 notes, Open issues 78 to 88.
+
+#### Implementation changes
+- None. `tasks.md` is not updated yet, and nothing is implemented or verified.
+
+#### Bug fixes
+- None.
+
+#### Breaking changes
+- Same as the requirements step (API contract, `card_assignees` table and the dropped `cards.assignee_id`, notification and click behavior). The design adds a deployment-order note for the breaking API (Part D V16 notes).
+
+### Impact (design step)
+- Requirements: unchanged in this step. Design: all sections listed above. Tasks: not changed yet; the next step must add the V16 tasks, the manual Migration_Step with the data copy, the `useCardDeepLink` change, and the test updates.
+
+### Follow-ups and points to decide (design step)
+- `guidelines/database.md` (G-DB-10) and the README may still state "5 queries" for the board detail request. The design does not reference `guidelines/database.md` by path, so it was not edited; this is an open follow-up (design Open issue 87).
+- No contradiction between the V16 requirements was found. Points where the requirements are silent or ambiguous, recorded as design Open issues 79 to 88: the order of 400 and 403 for a guest who sends an invalid body (79); a Card created by someone else after the page loaded is not in the client board state, so a Notification click opens no modal (84); the migration downgrade and the production data copy (85); the data copy is a hand edit that fails silently if forgotten (86); the chip text "1 more assignees" (88).
+- Not verified: no code, test, migration, or build was run in this step; the `useSearchParams` update after `window.history.replaceState` is documented behavior and still needs the Playwright check (design Open issue 83).
+### V16 tasks step (appended to the V16 entry; `tasks.md` is now V16)
+Only `tasks.md` and this file are changed in this step. `requirements.md` and `design.md` stay at V16 and are not touched. `tasks.md` was revised in place, not regenerated: tasks 1 to 70.8, their checkboxes, and the waves 0 to 142 are unchanged history. The "Implementation changes: None in this step" and "Tasks: not changed yet" lines above describe the earlier steps and stay as history. Nothing of V16 is implemented or verified yet: every V16 task is unchecked.
+#### Implementation changes (planned tasks, none done)
+- New pending tasks 71 to 86, appended after task 70.8 (the highest earlier task number), in the existing format with `Depends on:` lines and a "Supersedes ... (stays as history)" line where a task changes earlier work.
+- 71: backend model `CardAssignee` and the changed `Card` model (71.1), pure `assignee_rules.py` (71.2), card schemas with `assignee_ids`, `assignees`, and the `assignee_id` rejection (71.3), the helper `assert_assignees_are_writers` replacing `assert_assignee_is_writer` (71.4), and the pure `assignment_recipients` and `comment_recipients` (71.5).
+- 72: manual Migration_Step for `card_assignees` (72.1: `flask db migrate`, hand-written data copy of `cards.assignee_id`, drop of `ix_cards_assignee_id` and of the column, `flask db upgrade` on the development and test databases; 72.2: schema and count verification and the downgrade decision). Every task that needs the table, and every pytest task that uses it, depends on 72.2 (Requirement 3 criterion 12). The deployed database is migrated with the same edited file in the manual task 84, before the V16 API is deployed.
+- 73: `assignees.py` (73.1), card service diff, validation order, and assignment notifications for newly added Users only (73.2), comment recipient rule for every Card_Participant (73.3), notification payload with `card_id` and `board_id` (73.4), board detail with 6 queries (73.5), cascades (73.6), member removal and role change to `guest` (73.7), My Tasks and search (73.8), analytics (73.9), overdue to every assignee (73.10), and `app/openapi.yaml` (73.11).
+- 74: backend tests (74.1 updates the existing tests and fixtures; 74.2 to 74.13 are new, including the property tests for Properties 84 to 91 and the extended Property 71); 75: backend checkpoint.
+- 76 to 78: frontend types, `lib/assignees.ts`, the diff in `lib/format.ts`, `lib/notificationTarget.ts`, `useCardDeepLink`, `useMemberEffects`, `AssigneeMultiSelect`, `AssigneeAvatarStack` (3 avatars and "+N"), `CardDetailForm`, `CardDetailModal`, `CardItem`, `NotificationList`, `BoardView` and `MemberPanel`, My Tasks, and the Vitest tests for Properties 92 to 94 (78.1 updates the existing unit tests that use `assignee`).
+- 79: Playwright (79.1 updates the existing specs that select an assignee; 79.2 adds `web/e2e/v16Assignees.spec.ts`; 79.3 extends the credentials scan); 80: full verification until every test passes.
+- 81: README and `app/README.md` text (including the "5 queries" text), manual screenshots (81.2), `docs/deployment.md`, and the manual follow-up edit of `guidelines/database.md` (81.4, G-DB-10 and the related examples); 82: final checkpoint; 83 to 86: manual Postman update, production migration and API deployment, web deployment with Playwright against production, and browser verification.
+- The Task Dependency Graph gets the waves 143 to 167. Every incomplete leaf task 71.1 to 86 appears in exactly one wave, tasks that write the same file are in different waves, and no task is in a wave before a task it depends on (checked by script).
+#### Specification changes
+- None. `requirements.md` and `design.md` are not edited.
+#### Design changes
+- None.
+#### Bug fixes
+- None.
+#### Breaking changes
+- None added by this step. The breaking API and database change of V16 is described above and is planned in tasks 72, 73.11, 83, and 84.
+#### Notes and open points found while planning (not decided here)
+- Optional marking: the earlier tasks mark no test sub-task optional, and the Notes of `tasks.md` say all test sub-tasks are required; Requirement 51 states the tests as SHALL criteria. The V16 test sub-tasks therefore carry no `*` postfix. This differs from the request to mark them optional; adding the postfix to 74.2 to 74.13, 78.2 to 78.10, and 79.2 to 79.3 is a one-line change if wanted.
+- Requirement 1 criterion 5 and the design name `app/permissions.py`, but the repository has the package `app/permissions/` (`helpers.py`, `__init__.py`); task 71.4 changes the package.
+- Requirement 3 criterion 12 covers only the development and test databases; the production migration (task 84) follows the design Part D V16 notes and Open issue 85, and no criterion states it. The downgrade is unspecified; task 72.2 asks the user to decide.
+- R11.23 against R49.8 for a guest who sends `assignee_id`: the tasks follow the design lifecycle (400, design Open issue 79).
+- R24.11 and R46.4 open no modal for a Card that is not in the board state (design Open issue 84); R21.31 words the chip "1 more assignees" (Open issue 88). The tasks follow the requirements.
+- `guidelines/` is never edited by an agent task, so the follow-up of G-DB-10 is the manual task 81.4; the README fix is task 81.1. The repository has no Postman collection file, so task 83 is manual.
+- The existing frontend type is `CardAssignee`; the design calls it `AssigneeRef` (task 76.1 renames it). The Task Dependency Graph has no entry for tasks 70.1 to 70.8 (not added in V13 to V15); V16 does not add them.
