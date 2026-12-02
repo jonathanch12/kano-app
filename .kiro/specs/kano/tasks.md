@@ -3240,19 +3240,19 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
   - _Requirements: 49.11, 34.4_
   - _Design: Part D V16 notes (Deployment order), A25 (contract change)_
 
-- [ ] 84. [MANUAL] Migrate the deployed database, deploy the API, and verify it on production
+- [x] 84. [MANUAL] Migrate the deployed database, deploy the API, and verify it on production
   - NOT executed by the agent. The deployed database (the managed PostgreSQL behind `kano-api`) holds Cards with assignees, so it needs the same migration with the hand-edited data copy as task 72.1 before the V16 API is deployed (design Part D V16 notes and Open issue 85; Requirement 3 criterion 12 names only the development and test databases, and Requirement 34 criterion 3 covers `flask db upgrade` on production). Back up the production database first; run `SELECT count(*) FROM cards WHERE assignee_id IS NOT NULL`; run `flask db upgrade` from a local shell with `DATABASE_URL` pointed at the production database; run `SELECT count(*) FROM card_assignees` and check the two numbers are equal. Then deploy the `kano-api` Vercel project (no new environment variable, no CORS change) and check with a test account: GET `/api/boards/<id>` returns `assignees` on every Card and no `assignee`, POST and PATCH accept `assignee_ids`, a request with `assignee_id` gives 400, GET `/api/notifications` returns `card_id` and `board_id`. A frontend deployed before this step would send `assignee_id` (400) and read a missing `assignee`
   - Depends on: 82, 83
   - _Requirements: 3.12, 34.3, 34.5, 34.6, 49.1, 49.8_
   - _Design: Part D V16 notes (Migration, Deployment order), Open issue 85_
 
-- [ ] 85. [MANUAL] Deploy the web app and run the end-to-end suite against production
+- [x] 85. [MANUAL] Deploy the web app and run the end-to-end suite against production
   - NOT executed by the agent. Deploy the `kano-web` Vercel project only after task 84 is complete; then, from `web/`, set `E2E_BASE_URL` in the shell to the deployed frontend URL and run `npx playwright test`; every test passes, including `v16Assignees.spec.ts` (scenarios 2 to 4 need the V16 API of task 84)
   - Depends on: 84
   - _Requirements: 33.8, 33.18, 34.3_
   - _Design: Part D V16 notes (Deployment order), Testing Strategy V16 additions (Playwright)_
 
-- [ ] 86. [MANUAL] Verify the assignees and the Notification navigation in the browser
+- [x] 86. [MANUAL] Verify the assignees and the Notification navigation in the browser
   - NOT executed by the agent. Check on the deployed site (or first against `flask run` and `npm run dev`), at a desktop width and at 375 px, with the admin account and a second account that is a member
   - Check in words: the CardDetailModal shows the group "Assignees" with one checkbox for each admin, manager, and member (no guest); up to 10 can be selected and at 10 the others are disabled with the message "Limit of 10 assignees reached"; the Card face shows up to three overlapping avatars and "+N" for the rest and nothing for a Card without assignee; the same Users selected in another order send no request; the second account gets an assignment Notification only when it is newly added, none when it is removed, and a comment Notification when another Card_Participant comments (not for its own comment, and not for a guest); selecting a Notification of the displayed Board opens that Card's modal without a reload, selecting the same Notification again after closing opens it again, and a Notification of another Board opens that Board with the modal; removing the second account from the Board removes its avatar from every Card at once; a guest sees the assignees control disabled; My Tasks lists a Card with two assignees once for each of them
   - Depends on: 85
