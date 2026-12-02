@@ -3202,7 +3202,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Testing Strategy V16 additions (Playwright)_
     - Depends on: 80.2
 
-- [ ] 81. Phase 49 (V16): README, documentation, and guideline follow-up
+- [x] 81. Phase 49 (V16): README, documentation, and guideline follow-up
   - [x] 81.1 Update `README.md` and `app/README.md` for V16
     - Read `guidelines/frontend.md` first; keep the look described in words only and name no example HTML file (Requirement 36 criterion 14). Features list: the Card management entry (it says "and assignee" today) names the multiple assignees per Card (up to 10) and the V16 notification rules (assignment only for newly added assignees, comment for every Card_Participant with the role `admin`, `manager`, or `member`, no Notification for guests or for the author, none on removal) with the navigation of a Notification to its Board and Card; remove or reword every sentence that describes a single assignee (the screenshot table rows "Board Detail" and "Card details" and the notification text); Local Run Steps state that the V16 schema change needs `flask db migrate`, a hand edit that copies `cards.assignee_id` into `card_assignees` before the column is dropped, and `flask db upgrade` as a manual Migration_Step, and that the API change from `assignee` and `assignee_id` to `assignees` and `assignee_ids` is a breaking change; fix the query count text: `app/README.md` ("Fast: board detail runs a fixed number of queries (5)") becomes 6, and search `README.md` for "5 queries", "five", and "(5)" and change each hit that describes the board detail request; in the `app/README.md` schema table add the row `card_assignees` and remove `assignee_id` and its index from the `cards` row, and state 10 tables where the README says 9; run `scripts/check_readme_links.py`; do not remove the owner's TODO placeholders of task 23.3
     - Supersedes the single-assignee sentences written by tasks 23.x, 40.x, and 65.1 (they stay as history)
@@ -3210,7 +3210,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Part D V16 notes (README), Open issue 87_
     - Depends on: 80.1
 
-  - [ ] 81.2 [MANUAL] Replace the screenshots that show the single Assignee select, the Card face, or the CardDetailModal
+  - [x] 81.2 [MANUAL] Replace the screenshots that show the single Assignee select, the Card face, or the CardDetailModal
     - NOT executed by the agent. With the stack of task 80.2 running, capture new images that show the assignees multi-select and the stacked avatars and replace, under the same names, `docs/screenshots/board-content-page.png` and `docs/screenshots/card-details-modal.png` (and any other image in `docs/screenshots/` that shows the Card face, the modal, or a single assignee, for example `my-tasks.png`); keep at least three images (Requirement 36 criterion 10); update the alt text and captions in `README.md` if they name a single assignee; run `scripts/check_readme_links.py`
     - _Requirements: 36.16, 36.10, 36.12_
     - _Design: Part D V16 notes (README)_
@@ -3234,7 +3234,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
   - Depends on: 80.3, 81.1, 81.2, 81.3, 81.4
   - _Requirements: 51.5, 31.8, 32.10, 33.8, 30.6, 35.1, 36.16_
 
-- [ ] 83. [MANUAL] Update the API clients that use `assignee` and `assignee_id`
+- [x] 83. [MANUAL] Update the API clients that use `assignee` and `assignee_id`
   - NOT executed by the agent. `app/openapi.yaml` is updated by task 73.11. The repository contains no Postman collection file, so the collections the user keeps in Postman (outside the repository) change by hand in the same release (Requirement 49 criterion 11, design Part D V16 notes): replace `assignee_id` by `assignee_ids` (a list of at most 10 user ids) in the POST `/api/columns/<id>/cards` and PATCH `/api/cards/<id>` bodies, change the saved example responses from `assignee` to `assignees`, add a request that sends `assignee_id` and expects 400, and re-run the collection against the local API; if the user exports the collections into the repository, add them under `docs/` and run `scripts/check_repo_hygiene.py`
   - Depends on: 73.11
   - _Requirements: 49.11, 34.4_
