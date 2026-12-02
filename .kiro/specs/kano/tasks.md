@@ -3222,7 +3222,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Part D V16 notes (Migration, Deployment order, Environment), Open issue 85_
     - Depends on: 80.1
 
-  - [ ] 81.4 [MANUAL] Follow-up edit of `guidelines/database.md`
+  - [x] 81.4 [MANUAL] Follow-up edit of `guidelines/database.md`
     - NOT executed by the agent (an agent task never modifies `guidelines/`, as for task 48). Edit `guidelines/database.md` (the hits found by `grep` today): G-DB-10 says "exactly 5: user, board plus membership, columns, cards, counts" and must say 6 and name the assignees query, and its Kano Example says "cards with `joinedload` on the assignee" and must say the assignees come from the one query of `assignees_for_cards`; G-DB-02 Kano Example names `fk_cards_users` for `assignee_id` and must name `fk_card_assignees_cards` and `fk_card_assignees_users`; G-DB-09 Kano Example names `ix_cards_assignee_id` and must name `ix_card_assignees_card_id` and `ix_card_assignees_user_id`; G-DB-06 (cascade) Kano Example says that removing a member "nulls `assignee_id`" and must say that it soft deletes that User's `card_assignees` rows, and its Rule lists the cascade children and must add `card_assignees`; check `guidelines/backend.md` and `guidelines/frontend.md` for statements about the single assignee
     - _Requirements: 29.2, 29.3, 2.9, 8.11_
     - _Design: Part D V16 notes (Guidelines), Open issue 87_

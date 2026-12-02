@@ -18,7 +18,7 @@ Every new entry must keep the Rule / Rationale / Kano Example structure.
 ### G-DB-03: Named foreign keys
 - **Rule:** Declare every foreign key with an explicit constraint name `fk_<child_table>_<parent_table>`.
 - **Rationale:** Named constraints make migrations and error messages readable.
-- **Kano Example:** `db.ForeignKey("columns.column_id", name="fk_cards_columns")` and `fk_cards_users` for `assignee_id`; `fk_checklist_items_cards`, `fk_card_links_cards`, and `fk_card_links_users` for the V11 tables.
+- **Kano Example:** `db.ForeignKey("columns.column_id", name="fk_cards_columns")`, `fk_card_assignees_cards`, and `fk_card_assignees_users`; `fk_checklist_items_cards`, `fk_card_links_cards`, and `fk_card_links_users` for the V11 tables.
 
 ### G-DB-04: SoftDeleteMixin on every model
 - **Rule:** Apply `SoftDeleteMixin` from `app/soft_delete.py` to every model so it has `created_at`, `updated_at` (set on insert and every update), `deleted_at`, and `is_deleted`, all timestamps `timestamptz` in UTC.
@@ -31,9 +31,9 @@ Every new entry must keep the Rule / Rationale / Kano Example structure.
 - **Kano Example:** `select(Card).where(Card.board_id == board_id, active(Card))` in `app/blueprints/cards/service.py`.
 
 ### G-DB-06: Cascading soft delete in one transaction
-- **Rule:** Cascade a soft delete (Board to memberships, columns, cards, comments, checklist items, card links; Column to cards, their comments, checklist items, and card links; Card to comments, checklist items, and card links) with bulk updates in one transaction using a single `deleted_at` value captured once, and roll everything back on failure.
+- **Rule:** Cascade a soft delete (Board to memberships, columns, cards, `card_assignees`, comments, checklist items, card links; Column to cards, their `card_assignees`, comments, checklist items, and card links; Card to `card_assignees`, comments, checklist items, and card links) with bulk updates in one transaction using a single `deleted_at` value captured once, and roll everything back on failure.
 - **Rationale:** A shared timestamp ties children to the parent deletion, and one transaction prevents half-deleted trees.
-- **Kano Example:** `app/blueprints/boards/service/cascade.py` calls `soft_delete_where(db.session, Column, Column.board_id == board_id, deleted_at=ts)`; removing a member also nulls `assignee_id` on that user's cards.
+- **Kano Example:** `app/blueprints/boards/service/cascade.py` calls `soft_delete_where(db.session, Column, Column.board_id == board_id, deleted_at=ts)`; removing a member also soft deletes that user's `card_assignees` rows.
 
 ### G-DB-07: Partial unique indexes
 - **Rule:** Enforce uniqueness with partial unique indexes `WHERE is_deleted = false`, storing emails already lowercased.
@@ -48,12 +48,12 @@ Every new entry must keep the Rule / Rationale / Kano Example structure.
 ### G-DB-09: Indexes on filtered columns
 - **Rule:** Add an index on every foreign key used for filtering and on every `order` column, as a composite where queries sort within a parent.
 - **Rationale:** These columns drive board detail, search, and notification queries that must answer within 500 ms.
-- **Kano Example:** `ix_cards_column_id_order` on (`column_id`, `order`), `ix_cards_assignee_id`, `ix_cards_due_date` (overdue query), `ix_checklist_items_card_id_order`, `ix_card_links_card_id`, `ix_notifications_recipient_created`.
+- **Kano Example:** `ix_cards_column_id_order` on (`column_id`, `order`), `ix_card_assignees_card_id`, `ix_card_assignees_user_id`, `ix_cards_due_date` (overdue query), `ix_checklist_items_card_id_order`, `ix_card_links_card_id`, `ix_notifications_recipient_created`.
 
 ### G-DB-10: Explicit loading and fixed query count
 - **Rule:** Declare relationships with `lazy="raise"` and load related rows through explicit queries or `joinedload`, so `GET /api/boards/<id>` runs a fixed number of queries (exactly 6: user, board plus membership, columns, cards, counts, and assignees) regardless of card count, and fetch per-card counts (checklist done and total, link count) with one query that left-joins grouped subqueries.
 - **Rationale:** Lazy loading hides N+1 queries and can return soft-deleted children.
-- **Kano Example:** board detail runs user lookup, board plus membership, columns, cards with `joinedload` on the assignee, and `cards/service/counts.py`, then groups in Python.
+- **Kano Example:** board detail runs user lookup, board plus membership, columns, cards, `cards/service/counts.py`, and `assignees_for_cards`, then groups in Python.
 
 ### G-DB-11: Parameterized queries only
 - **Rule:** Build every query with SQLAlchemy expressions and bound parameters, and escape `\`, `%`, and `_` in user text used with `ilike`.
