@@ -12,6 +12,7 @@ const showSuccessMock = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock, refresh: refreshMock }),
+  useSearchParams: () => null,
 }));
 
 vi.mock("@/hooks/useAuth", () => ({

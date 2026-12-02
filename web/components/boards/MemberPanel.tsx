@@ -19,7 +19,7 @@ export interface MemberPanelProps {
   boardId: string;
   members: Member[];
   onMembersChange: (members: Member[]) => void;
-  onMemberDemotedToGuest?: (userId: string) => void;
+  onUserLeftCards?: (userId: string) => void;
 }
 
 /** Member management modal for listing, adding, changing roles, removing members, and invite links. */
@@ -29,7 +29,7 @@ export function MemberPanel({
   boardId,
   members,
   onMembersChange,
-  onMemberDemotedToGuest,
+  onUserLeftCards,
 }: MemberPanelProps) {
   const { can } = useBoardRole();
   const { user } = useAuth();
@@ -56,7 +56,7 @@ export function MemberPanel({
         members.map((m) => (m.user_id === member.user_id ? updated : m))
       );
       if (updated.role === "guest") {
-        onMemberDemotedToGuest?.(member.user_id);
+        onUserLeftCards?.(member.user_id);
       }
       showSuccess(`Updated ${member.name}'s role to ${updated.role}.`);
     } catch (err) {
@@ -77,6 +77,7 @@ export function MemberPanel({
         { method: "DELETE" }
       );
       onMembersChange(members.filter((m) => m.user_id !== confirmTarget.user_id));
+      onUserLeftCards?.(confirmTarget.user_id);
       showSuccess(`Removed ${confirmTarget.name}.`);
       setConfirmTarget(null);
     } catch (err) {

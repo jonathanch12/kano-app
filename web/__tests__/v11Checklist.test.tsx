@@ -20,7 +20,7 @@ function makeCard(done: number, total: number): BoardCard {
     description: null,
     due_date: null,
     labels: [],
-    assignee: null,
+    assignees: [],
     status: "IN_PROGRESS",
     completed_at: null,
     order: 1,

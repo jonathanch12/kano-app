@@ -8,6 +8,7 @@ import type { AuthContextValue, BoardDetail, Role } from "@/lib/types";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => null,
 }));
 
 vi.mock("react-hot-toast", () => ({

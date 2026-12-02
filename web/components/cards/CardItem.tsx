@@ -1,7 +1,8 @@
 "use client";
 
-import { Calendar, User as UserIcon } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { useBoardRole } from "@/components/boards/BoardRoleContext";
+import { AssigneeAvatarStack } from "@/components/cards/AssigneeAvatarStack";
 import { CardMetaRow } from "@/components/cards/CardMetaRow";
 import { cn } from "@/lib/cn";
 import type { BoardCard } from "@/lib/types";
@@ -16,7 +17,7 @@ export interface CardItemProps {
   onTouchStart?: (e: React.TouchEvent, cardId: string) => void;
 }
 
-/** Draggable Kanban task card with labels, title, status, overdue/link/checklist indicators, and assignee. */
+/** Draggable Kanban task card with labels, title, status, overdue/link/checklist indicators, and assignees. */
 export function CardItem({
   card,
   today,
@@ -62,24 +63,16 @@ export function CardItem({
 
       <CardMetaRow card={card} today={today} />
 
-      {card.due_date || card.assignee ? (
+      {card.due_date ? (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-          {card.due_date ? (
-            <span className="inline-flex items-center gap-1">
-              <Calendar className="size-3.5" aria-hidden="true" />
-              <span>{card.due_date}</span>
-            </span>
-          ) : (
-            <span />
-          )}
-          {card.assignee ? (
-            <span className="inline-flex items-center gap-1 truncate max-w-[140px]">
-              <UserIcon className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{card.assignee.name}</span>
-            </span>
-          ) : null}
+          <span className="inline-flex items-center gap-1">
+            <Calendar className="size-3.5" aria-hidden="true" />
+            <span>{card.due_date}</span>
+          </span>
         </div>
       ) : null}
+
+      <AssigneeAvatarStack assignees={card.assignees} />
     </li>
   );
 }

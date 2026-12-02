@@ -97,3 +97,21 @@ If you prefer a long-lived server process instead of Vercel serverless functions
   ```
 - **Environment variables**: `DATABASE_URL` (from Railway PostgreSQL plugin), `JWT_SECRET_KEY`, `JWT_ACCESS_TOKEN_EXPIRES=3600`, `JWT_REFRESH_TOKEN_EXPIRES=604800`, and `CORS_ORIGINS` (exact public URL of `kano-web`, no trailing slash).
 - **Frontend configuration**: Set `NEXT_PUBLIC_API_BASE_URL` and `API_BASE_URL` on `kano-web` to the generated Railway public URL.
+
+## V16 Release & Migration Notes
+
+- **Environment & CORS:** V16 adds **no new environment variables** and requires **no CORS changes**.
+- **Breaking API contract:** `Card.assignee` and `assignee_id` are replaced by `Card.assignees` and `assignee_ids` (up to 10 per card). Sending `assignee_id` returns `400`.
+- **Production Migration_Step (before deploying `kano-api`):**
+  1. Back up the managed PostgreSQL production database.
+  2. Record the pre-migration assigned-card count:
+     `SELECT count(*) FROM cards WHERE assignee_id IS NOT NULL;`
+  3. Run `flask db upgrade` from a local shell with `DATABASE_URL` pointed at the production database (the migration hand-copies `cards.assignee_id` into `card_assignees` before dropping `cards.assignee_id`).
+  4. Verify the post-migration count matches:
+     `SELECT count(*) FROM card_assignees;` (must equal the pre-migration count).
+  5. **Downgrade note:** `downgrade()` cannot losslessly collapse multiple assignees back into a single `cards.assignee_id` column; if a rollback is needed, restore from the pre-migration backup.
+- **Release order:**
+  1. Migrate the production database (`flask db upgrade` above).
+  2. Deploy `kano-api`. (While `kano-web` is still on the prior release, the old frontend cannot assign anyone because it sends `assignee_id` -> `400` and reads a missing `assignee`.)
+  3. Verify `GET /api/boards/<id>` returns `assignees` on every card (and no `assignee`), `POST`/`PATCH` accept `assignee_ids`, `assignee_id` returns `400`, and `GET /api/notifications` returns `card_id` and `board_id`.
+  4. Deploy `kano-web`, then run `npx playwright test` from `web/` with `E2E_BASE_URL` set to the live frontend URL.

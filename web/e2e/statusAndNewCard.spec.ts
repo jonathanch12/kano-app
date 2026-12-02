@@ -38,14 +38,14 @@ test.describe("Card status and new-card flow E2E", () => {
     await expect(dialog.getByLabel("Title")).toHaveValue("Status card");
 
     await dialog.getByLabel("Description").fill("Track progress");
-    await dialog.getByLabel("Assignee").selectOption({ label: "Status User" });
-    await dialog.getByLabel("Status").selectOption("IN_PROGRESS");
+    await dialog.getByRole("group", { name: "Assignees" }).getByLabel("Status User").check();
+    await dialog.getByLabel("Status", { exact: true }).selectOption("IN_PROGRESS");
     await dialog.getByRole("button", { name: "Save changes" }).click();
     await expect(col.getByText("In progress")).toBeVisible();
 
     await col.locator("[data-card-id]", { hasText: "Status card" }).click();
     await expect(dialog).toBeVisible();
-    await dialog.getByLabel("Status").selectOption("DONE");
+    await dialog.getByLabel("Status", { exact: true }).selectOption("DONE");
     await dialog.getByRole("button", { name: "Save changes" }).click();
     await expect(col.getByText("Done")).toBeVisible();
 

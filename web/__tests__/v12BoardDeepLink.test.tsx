@@ -10,6 +10,7 @@ const showErrorMock = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => null,
 }));
 
 vi.mock("@/hooks/useAuth", () => ({
@@ -51,7 +52,7 @@ function makeBoard(role: Role = "member"): BoardDetail {
             description: "Task body",
             due_date: null,
             labels: [],
-            assignee: null,
+            assignees: [],
             status: "IN_PROGRESS",
             completed_at: null,
             order: 1,
@@ -136,8 +137,8 @@ describe("V12 BoardView deep link (Property 80)", () => {
     expect(replaceSpy).toHaveBeenCalledTimes(1);
     expect(replaceSpy.mock.calls[0][2]).toBe("/boards/b1?filter=open#top");
 
-    // Re-render with updated board does not reopen the modal
-    rerender(<BoardView board={makeBoard("member")} initialCardId="c1" />);
+    // Re-render with updated board after URL param is cleared does not reopen the modal
+    rerender(<BoardView board={{ ...makeBoard("member"), name: "Updated" }} initialCardId={null} />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

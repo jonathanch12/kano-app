@@ -102,7 +102,7 @@ test.describe("V12 board management, deep link, and counts E2E", () => {
 
     const createDialog = page.getByRole("dialog");
     await expect(createDialog).toBeVisible();
-    await createDialog.getByLabel("Assignee").selectOption({ index: 1 });
+    await createDialog.getByRole("group", { name: "Assignees" }).getByRole("checkbox").first().check();
     await createDialog.getByRole("button", { name: "Save changes" }).click();
     await expect(createDialog).not.toBeVisible();
 

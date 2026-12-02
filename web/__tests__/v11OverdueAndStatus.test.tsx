@@ -52,7 +52,7 @@ function makeBoardCard(
     description: null,
     due_date,
     labels: [],
-    assignee: null,
+    assignees: [],
     status,
     completed_at: null,
     order: 1,

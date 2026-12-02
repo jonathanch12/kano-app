@@ -9,7 +9,7 @@ import type { BoardDetail, Member } from "@/lib/types";
 
 const handleErrorMock = vi.fn();
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), useSearchParams: () => null }));
 vi.mock("@/hooks/useAuth", () => ({
   useAuth: () => ({
     user: {
@@ -52,7 +52,7 @@ function makeBoard(role: "admin" | "member"): BoardDetail {
             description: null,
             due_date: null,
             labels: [],
-            assignee: null,
+            assignees: [],
             status: "NOT_STARTED",
             completed_at: null,
             order: 1,

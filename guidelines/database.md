@@ -51,7 +51,7 @@ Every new entry must keep the Rule / Rationale / Kano Example structure.
 - **Kano Example:** `ix_cards_column_id_order` on (`column_id`, `order`), `ix_cards_assignee_id`, `ix_cards_due_date` (overdue query), `ix_checklist_items_card_id_order`, `ix_card_links_card_id`, `ix_notifications_recipient_created`.
 
 ### G-DB-10: Explicit loading and fixed query count
-- **Rule:** Declare relationships with `lazy="raise"` and load related rows through explicit queries or `joinedload`, so `GET /api/boards/<id>` runs a fixed number of queries (exactly 5: user, board plus membership, columns, cards, counts) regardless of card count, and fetch per-card counts (checklist done and total, link count) with one query that left-joins grouped subqueries.
+- **Rule:** Declare relationships with `lazy="raise"` and load related rows through explicit queries or `joinedload`, so `GET /api/boards/<id>` runs a fixed number of queries (exactly 6: user, board plus membership, columns, cards, counts, and assignees) regardless of card count, and fetch per-card counts (checklist done and total, link count) with one query that left-joins grouped subqueries.
 - **Rationale:** Lazy loading hides N+1 queries and can return soft-deleted children.
 - **Kano Example:** board detail runs user lookup, board plus membership, columns, cards with `joinedload` on the assignee, and `cards/service/counts.py`, then groups in Python.
 

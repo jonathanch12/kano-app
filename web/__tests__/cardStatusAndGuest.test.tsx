@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BoardRoleProvider } from "@/components/boards/BoardRoleContext";
 import { CardDetailModal } from "@/components/cards/CardDetailModal";
@@ -37,7 +37,7 @@ function makeCard(status: CardStatus = "NOT_STARTED"): Card {
     description: "Initial desc",
     due_date: "2026-12-01",
     labels: ["docs"],
-    assignee: { user_id: "u-current", name: "Current User" },
+    assignees: [{ user_id: "u-current", name: "Current User" }],
     status,
     completed_at: status === "DONE" ? "2026-11-20T00:00:00Z" : null,
     order: 1,
@@ -120,11 +120,9 @@ describe("CardDetailModal V6 status and guest view", () => {
       "Done",
     ]);
 
-    const assigneeSelect = screen.getByLabelText("Assignee") as HTMLSelectElement;
-    expect(Array.from(assigneeSelect.options).map((o) => o.text)).toEqual([
-      "Unassigned",
-      "Current User",
-    ]);
+    const assigneesGroup = screen.getByRole("group", { name: "Assignees" });
+    expect(within(assigneesGroup).getByLabelText("Current User")).toBeChecked();
+    expect(within(assigneesGroup).queryByLabelText("Guest User")).not.toBeInTheDocument();
 
     await user.selectOptions(statusSelect, "DONE");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
@@ -231,7 +229,7 @@ describe("CardDetailModal V6 status and guest view", () => {
     expect(screen.getByLabelText("Title")).toBeDisabled();
     expect(screen.getByLabelText("Description")).toBeDisabled();
     expect(screen.getByLabelText("Due date")).toBeDisabled();
-    expect(screen.getByLabelText("Assignee")).toBeDisabled();
+    expect(screen.getByRole("group", { name: "Assignees" })).toBeDisabled();
     expect(screen.getByLabelText("Status")).toBeDisabled();
     expect(screen.getByLabelText("Labels (comma separated)")).toBeDisabled();
 

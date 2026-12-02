@@ -30,7 +30,7 @@ function makeCard(
     description: null,
     due_date: null,
     labels: [],
-    assignee: null,
+    assignees: [],
     status,
     completed_at,
     order,

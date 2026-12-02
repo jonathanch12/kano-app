@@ -6,6 +6,7 @@ import type { BoardDetail } from "@/lib/types";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => null,
 }));
 
 vi.mock("@/hooks/useAuth", () => ({
@@ -45,7 +46,7 @@ describe("Board Detail shell", () => {
               description: null,
               due_date: null,
               labels: [],
-              assignee: null,
+              assignees: [],
               status: "NOT_STARTED",
               completed_at: null,
               order: 2,
@@ -63,7 +64,7 @@ describe("Board Detail shell", () => {
               description: null,
               due_date: null,
               labels: [],
-              assignee: null,
+              assignees: [],
               status: "NOT_STARTED",
               completed_at: null,
               order: 1,

@@ -21,7 +21,7 @@ function makeCard(link_count: number): BoardCard {
     description: null,
     due_date: null,
     labels: [],
-    assignee: null,
+    assignees: [],
     status: "NOT_STARTED",
     completed_at: null,
     order: 1,

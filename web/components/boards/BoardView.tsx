@@ -13,6 +13,7 @@ import { BaseButton } from "@/components/shared/BaseButton";
 import { useCardDeepLink } from "@/hooks/useCardDeepLink";
 import { useDragAndDrop } from "@/hooks/useDragAndDrop";
 import { useErrorHandler } from "@/hooks/useErrorHandler";
+import { useMemberEffects } from "@/hooks/useMemberEffects";
 import { apiRequest } from "@/lib/apiClient";
 import { can } from "@/lib/roles";
 import type { BoardCard, BoardDetail, Card, CardSearchResult, Column, Member } from "@/lib/types";
@@ -65,6 +66,7 @@ export function BoardView({ board, initialCardId = null }: BoardViewProps) {
   }, []);
 
   const { onModalClose } = useCardDeepLink(initialCardId, columns, openCard);
+  const memberEffects = useMemberEffects(setColumns, setSelectedCard, setSearchResults);
 
   useEffect(() => {
     let cancelled = false;
@@ -271,16 +273,7 @@ export function BoardView({ board, initialCardId = null }: BoardViewProps) {
           boardId={board.board_id}
           members={members}
           onMembersChange={setMembers}
-          onMemberDemotedToGuest={(userId) => {
-            setColumns((prev) =>
-              prev.map((col) => ({
-                ...col,
-                cards: col.cards.map((c) =>
-                  c.assignee?.user_id === userId ? { ...c, assignee: null } : c
-                ),
-              }))
-            );
-          }}
+          {...memberEffects}
         />
       ) : null}
       {canViewAnalytics ? (

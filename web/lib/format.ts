@@ -1,3 +1,4 @@
+import { sameIdSet } from "./assignees";
 import type { CardSearchResult, CardStatus } from "./types";
 
 export interface BoardCardGroup {
@@ -11,7 +12,7 @@ export interface CardEditableFields {
   description: string | null;
   due_date: string | null;
   labels: string[];
-  assignee_id: string | null;
+  assignee_ids: string[];
   status: CardStatus;
 }
 
@@ -73,8 +74,8 @@ export function diffCardFields(
   if (!labelsEqual(edited.labels, original.labels)) {
     diff.labels = [...edited.labels];
   }
-  if (edited.assignee_id !== original.assignee_id) {
-    diff.assignee_id = edited.assignee_id;
+  if (!sameIdSet(edited.assignee_ids, original.assignee_ids)) {
+    diff.assignee_ids = [...edited.assignee_ids];
   }
   if (edited.status !== original.status) {
     diff.status = edited.status;

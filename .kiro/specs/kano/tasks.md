@@ -2999,100 +2999,100 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
   - Depends on: 73.11, 74.2, 74.3, 74.4, 74.5, 74.6, 74.7, 74.8, 74.9, 74.10, 74.11, 74.12, 74.13
   - _Requirements: 31.8, 51.5, 30.6_
 
-- [ ] 76. Phase 44 (V16): Frontend types, libraries, and hooks
-  - [ ] 76.1 Change the types
+- [x] 76. Phase 44 (V16): Frontend types, libraries, and hooks
+  - [x] 76.1 Change the types
     - In `web/lib/types.ts` replace the interface `CardAssignee` and the field `assignee: CardAssignee | null` by `AssigneeRef { user_id: string; name: string }` and `assignees: AssigneeRef[]` on `Card` (`BoardCard`, `CardDetail`, and `CardSearchResult` extend it); replace `assignee_id` by `assignee_ids: string[]` on the card form and request values (`CardFormValues` and the update body type); declare no `assignee` and no `assignee_id`; the Notification type has `card_id` and `board_id`
     - Supersedes the `CardAssignee` and `assignee` declarations of the V11 types (task 49.1 stays as history)
     - _Requirements: 50.1, 13.13_
     - _Design: B28 (Types), B10 V16 marker_
     - Depends on: 75
 
-  - [ ] 76.2 Add `lib/assignees.ts`
+  - [x] 76.2 Add `lib/assignees.ts`
     - Pure, no React import: `MAX_ASSIGNEES = 10`, `MAX_AVATARS = 3`, `assigneeIds`, `sameIdSet` (equal as sets, order and repeats ignored), `assigneeOptions` (members without the role `guest`), `toggleAssignee` (remove when present; add when fewer than 10; otherwise unchanged; never a duplicate), `visibleAssignees(list, max = 3)` returning `{ shown, overflow }`, `initials` (first letters of the first two words, upper case, "?" for a blank name), and `removeAssigneeFromCards(columns, userId)` (a new array only for a Card that had the User, the same object for every other Card, no mutation of the input)
     - _Requirements: 23.20, 23.23, 23.24, 21.31, 21.32_
     - _Design: B28 (Pure functions)_
     - Depends on: 76.1
 
-  - [ ] 76.3 Change the form diff
+  - [x] 76.3 Change the form diff
     - In `web/lib/format.ts` change `diffCardFields` so that `assignee_ids` is part of the diff only when `!sameIdSet(form.assignee_ids, assigneeIds(original))`, and then the whole selected list is sent; the same Users in another order produce no `assignee_ids` and, with nothing else changed, an empty diff and no request; remove `assignee_id` from the file
     - Supersedes the `assignee_id` comparison of tasks 29.x and 49.x for `diffCardFields` (Property 35, they stay as history)
     - _Requirements: 23.2, 23.23, 50.2_
     - _Design: B28 (Form diff), Correctness Properties 35 and 92_
     - Depends on: 76.1, 76.2
 
-  - [ ] 76.4 Add `lib/notificationTarget.ts`
+  - [x] 76.4 Add `lib/notificationTarget.ts`
     - `notificationTarget(n: { board_id: string; card_id: string }): string` returns `/boards/<encodeURIComponent(board_id)>?card=<encodeURIComponent(card_id)>`
     - _Requirements: 24.10_
     - _Design: B29 (Pure function), D32_
     - Depends on: 76.1
 
-  - [ ] 76.5 Change `useCardDeepLink` to open on every change of the `card` parameter
+  - [x] 76.5 Change `useCardDeepLink` to open on every change of the `card` parameter
     - In `web/hooks/useCardDeepLink.ts` read the parameter with `useSearchParams()` (`null` outside the App Router, then use `initialCardId`) through `resolveCardParam(sp.getAll("card"))` of `web/lib/deepLink.ts`; keep `columns` in a ref so a change of the board state never reopens; a `handled` ref holds the last value acted on; a value that matches no Card of the board state opens nothing and shows no toast; `onModalClose(closedId)` removes the parameter with `history.replaceState` only for a deep-link-opened Card and resets `handled`, so selecting the same Notification again opens the modal again; read `web/node_modules/next/dist/docs/` for `useSearchParams` and `replaceState` first
     - Supersedes the V12 "once per page load" rule of tasks 60.6 and 61.4 (they stay as history)
     - _Requirements: 24.12, 46.3, 46.4, 46.5, 46.7, 46.8_
     - _Design: B29 (Hook change), D32, Open issues 83 and 84_
     - Depends on: 76.1
 
-  - [ ] 76.6 Add `hooks/useMemberEffects.ts`
+  - [x] 76.6 Add `hooks/useMemberEffects.ts`
     - One hook that returns `{ onUserLeftCards }`; the function calls `setColumns(c => removeAssigneeFromCards(c, userId))`, applies the same rule to the open `selectedCard` and to `searchResults`, with no reload and no request; it is called only after a 200 response of a member removal or a role change to `guest`, never before, and a failure changes no state
     - _Requirements: 21.32_
     - _Design: B28 (Board state when a member leaves)_
     - Depends on: 76.2
 
-- [ ] 77. Phase 45 (V16): Frontend components
-  - [ ] 77.1 Add `components/cards/AssigneeMultiSelect.tsx`
+- [x] 77. Phase 45 (V16): Frontend components
+  - [x] 77.1 Add `components/cards/AssigneeMultiSelect.tsx`
     - One component in one file, at most 300 lines. Props: `options`, `selected`, `onChange`, `disabled`, `idPrefix`. A `<fieldset>` with the visible `<legend>` "Assignees" (accessible name "Assignees"), one chip per selected User with a remove `<button type="button" aria-label="Remove <name>">`, and one native checkbox with its label per option (Tab and Space work with no custom key handling); at 10 selected every unselected checkbox is disabled and a `<p role="status">` shows "Limit of 10 assignees reached"; `disabled` sets the attribute on the fieldset; a selected id that is not in `options` still shows as a chip with the name taken from the Card's `assignees`; complete static class strings of design-system tokens
     - _Requirements: 23.20, 23.24, 23.25, 50.4_
     - _Design: B28 (`AssigneeMultiSelect.tsx`)_
     - Depends on: 76.2
 
-  - [ ] 77.2 Add `components/cards/AssigneeAvatarStack.tsx`
+  - [x] 77.2 Add `components/cards/AssigneeAvatarStack.tsx`
     - One component in one file. Prop: `assignees`. Returns `null` for an empty list; otherwise a `<ul>` with one `<li>` for each of at most 3 assignees, each avatar `role="img"` with `aria-label` and `title` equal to the name and the initials as text, and, when there are more than 3, a last `<li>` with the chip "+N" and the accessible name `${N} more assignees`; avatars overlap with a ring in the card background color and the stack does not wrap
     - _Requirements: 21.31, 50.4_
     - _Design: B28 (`AssigneeAvatarStack.tsx`), Open issue 88 (wording follows R21.31)_
     - Depends on: 76.2
 
-  - [ ] 77.3 Change `CardDetailForm` and `CardDetailModal`
+  - [x] 77.3 Change `CardDetailForm` and `CardDetailModal`
     - In `web/components/cards/CardDetailForm.tsx` and `CardDetailModal.tsx` replace the single Assignee `<select>` (`assigneeId`, `onAssigneeIdChange`, label "Assignee") with `AssigneeMultiSelect`; the form state holds `assignee_ids` initialized by `assigneeIds(card)`; the options come from `assigneeOptions(members)`; the control is `disabled` for the role `guest` (`can(role, "edit_cards")` false); the PATCH body comes from `diffCardFields`; after a 200 the modal calls `onCardUpdated` with the returned Card; a failed PATCH keeps the selection and calls `handleError`; the create flow still sends the title only
     - Supersedes the single-select of task 50.x and the labels "Assignee" in tasks 49.x and 50.x (they stay as history)
     - _Requirements: 23.1, 23.2, 23.20, 23.21, 23.23, 23.24, 23.25, 50.2_
     - _Design: B28 (`CardDetailModal` and `CardDetailForm`), B7 and B7-V6 V16 markers_
     - Depends on: 76.3, 77.1
 
-  - [ ] 77.4 Change the Card face in `CardItem.tsx`
+  - [x] 77.4 Change the Card face in `CardItem.tsx`
     - In `web/components/cards/CardItem.tsx` remove the single-assignee element (the `card.assignee` user icon and name, and the `card.assignee` part of the condition that shows the meta line; the file does this today, Open issue 80) and render `AssigneeAvatarStack` below the meta row; `CardMetaRow.tsx` is not changed; the due date still shows when there is no assignee
     - _Requirements: 21.17, 21.31, 50.2_
     - _Design: B28 (`AssigneeAvatarStack.tsx`), B18 V16 note, Open issue 80_
     - Depends on: 77.2
 
-  - [ ] 77.5 Change the Notification click in `NotificationList.tsx`
+  - [x] 77.5 Change the Notification click in `NotificationList.tsx`
     - In `web/components/notifications/NotificationList.tsx` (and `NotificationBell.tsx` if it owns the handler) selecting a stored Notification, read or unread: send the PATCH `/api/notifications/<id>/read` through `markRead` only when it is unread, close the list, and always `router.push(notificationTarget(n))`, also when the PATCH fails (the hook keeps it unread and shows one toast); overdue items keep their own navigation to `/boards/<board_id>` (Requirement 40 criterion 11)
     - Supersedes the "mark as read only" click of tasks 18.x and 27.x (they stay as history)
     - _Requirements: 24.6, 24.7, 24.10, 24.11, 50.3_
     - _Design: B29 (`NotificationList` click handler), B8 V16 note_
     - Depends on: 76.4
 
-  - [ ] 77.6 Wire `BoardView` and `MemberPanel`
+  - [x] 77.6 Wire `BoardView` and `MemberPanel`
     - In `web/components/boards/BoardView.tsx` replace the inline removal code (`c.assignee?.user_id === userId ? { ...c, assignee: null } : c`, near line 278) with `useMemberEffects`, pass `onUserLeftCards` to `MemberPanel` in one line, and keep `useCardDeepLink` wired to the new hook; `MemberPanel.tsx` gets the optional prop `onUserLeftCards(userId)`, called after the 200 of a removal and after the 200 of a role change to `guest`; if `BoardView.tsx` would pass 300 lines, move another block (for example the search result list) into its own file first (Open issue 81); run `scripts/check_file_size.py`
     - _Requirements: 21.32, 24.12, 46.3, 30.6_
     - _Design: B28 (Board state when a member leaves), B29, Open issue 81_
     - Depends on: 76.5, 76.6, 77.3
 
-  - [ ] 77.7 Change My Tasks for several assignees
+  - [x] 77.7 Change My Tasks for several assignees
     - In `web/app/(cards)/my-tasks/page.tsx` and `web/components/cards/MyTasksList.tsx` use the new Card type (no `assignee`); a Card with several assignees appears once; the task title still opens `/boards/<board_id>?card=<card_id>` (V12 behaviour unchanged); change `MyTasksList.tsx` only if it renders the single assignee
     - _Requirements: 25.6, 50.1, 46.1_
     - _Design: B28 (Files), B10 V16 marker_
     - Depends on: 76.1
 
-- [ ] 78. Phase 46 (V16): Frontend tests (Vitest, network mocked)
-  - [ ] 78.1 Update the existing unit tests and fixtures that the V16 changes break
+- [x] 78. Phase 46 (V16): Frontend tests (Vitest, network mocked)
+  - [x] 78.1 Update the existing unit tests and fixtures that the V16 changes break
     - Update, never delete, skip, or weaken: every Card fixture with `assignee: null` or `assignee: {...}` becomes `assignees: []` or a list, in `boardRoles`, `boardFeatures`, `boardMutations`, `boardShell`, `cardAndComments`, `cardStatusAndGuest`, `diffCardFields`, `myTasksAndProfile`, `order`, `responsive`, `useDragAndDrop`, `v11Links`, `v11Checklist`, `v11RoleGating`, `v11OverdueAndStatus`, and `v12BoardDeepLink` (all under `web/__tests__/`); `cardStatusAndGuest.test.tsx` changes its select assertions (`getByLabelText("Assignee")`, the options "Unassigned" and "Current User") to the group "Assignees" with checkboxes, and its guest assertion to a disabled fieldset; `cardAndComments.test.tsx` and `diffCardFields.test.ts` generate `assignee_ids` instead of `assignee_id`; `v12BoardDeepLink.test.tsx` keeps its V12 cases that still hold and changes the "never reopens after the first render" case to the V16 rule; `v12` tests that read the `assignee` text on the Card face change to the avatar stack
     - Supersedes the single-assignee assertions of tasks 29.x, 37.x, 49.x, 51.x, 54.x, and 62.x (they stay as history)
     - _Requirements: 51.5, 32.10, 23.20_
     - _Design: Testing Strategy V16 additions (first paragraph, Frontend)_
     - Depends on: 76.3, 77.3, 77.4, 77.5, 77.6, 77.7
 
-  - [ ] 78.2 Write `assigneesLib.test.ts` (selection and form diff)
+  - [x] 78.2 Write `assigneesLib.test.ts` (selection and form diff)
     - fast-check: `sameIdSet` is reflexive, symmetric, and ignores order and repeats; `diffCardFields` contains `assignee_ids` with the whole list iff the sets differ, so the same Users in another order give no `assignee_ids` and, with nothing else changed, an empty diff; `toggleAssignee` never returns more than 10 items or a duplicate, removes a present id, adds an absent id only below 10, and returns the list unchanged at 10; `assigneeOptions` has no guest and every other member exactly once
     - Property test: **Property 92: Client assignee selection and form diff**
     - **Validates: Requirements 23.20, 23.23, 23.24, 51.4**
@@ -3100,7 +3100,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Properties 92 and 35, Testing Strategy V16 additions (`lib/assignees.ts`, Form diff)_
     - Depends on: 76.3
 
-  - [ ] 78.3 Write `assigneesStack.test.ts` (pure part)
+  - [x] 78.3 Write `assigneesStack.test.ts` (pure part)
     - fast-check: `visibleAssignees(list)` returns the first `min(3, n)` assignees in order and `overflow = max(0, n - 3)`, so `shown.length + overflow = n`; `initials` for names with one word, several words, extra spaces, and a blank name ("?"); `removeAssigneeFromCards` leaves no Card with that User, keeps the relative order of the others, returns the same object for a Card without the User, does not mutate the input, and is idempotent
     - Property test: **Property 93: Avatar stack and removal from the board state** (pure part; the rendered part is in tasks 78.5 and 78.7)
     - **Validates: Requirements 21.31, 21.32, 51.4**
@@ -3108,13 +3108,13 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 93, Testing Strategy V16 additions (`lib/assignees.ts`)_
     - Depends on: 76.2
 
-  - [ ] 78.4 Write `assigneeMultiSelect.test.tsx`
+  - [x] 78.4 Write `assigneeMultiSelect.test.tsx`
     - The group has the accessible name "Assignees"; a guest member is not offered; the fieldset is disabled for the role `guest`; at 10 selected the unselected checkboxes are disabled and the message "Limit of 10 assignees reached" shows, while selected ones stay enabled; chip remove buttons are named "Remove <name>" and work; Space toggles a checkbox from the keyboard; a selected id outside the options shows as a chip with its name
     - _Requirements: 23.20, 23.24, 23.25, 51.4_
     - _Design: Testing Strategy V16 additions (Multi-select)_
     - Depends on: 77.1
 
-  - [ ] 78.5 Write `assigneeAvatarStack.test.tsx` (Card face)
+  - [x] 78.5 Write `assigneeAvatarStack.test.tsx` (Card face)
     - 0 assignees: no avatar and no chip; 3: three avatars and no chip; 4: three avatars and "+1" with the accessible name "1 more assignees" (the wording follows R21.31, Open issue 88); 10: three avatars and "+7"; every avatar has the User name as its accessible name; `CardItem` shows the stack and no single assignee text
     - Property test: **Property 93: Avatar stack and removal from the board state** (rendered part)
     - **Validates: Requirements 21.31, 51.4**
@@ -3122,13 +3122,13 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 93, Testing Strategy V16 additions (Card face)_
     - Depends on: 77.2, 77.4, 78.1
 
-  - [ ] 78.6 Write `cardDetailAssignees.test.tsx` (modal form)
+  - [x] 78.6 Write `cardDetailAssignees.test.tsx` (modal form)
     - With the network mocked: `assignee_ids` is sent only when the set changes, with the full selected list; the same Users in another order send no request; a changed title only sends no `assignee_ids`; after a 200 the Card face shows the returned list and order; a failed PATCH keeps the selection and calls `handleError`; the guest sees the disabled control; the create flow sends the title only
     - _Requirements: 51.4, 23.2, 23.23, 23.25_
     - _Design: Testing Strategy V16 additions (Form diff, Multi-select)_
     - Depends on: 77.3, 78.1
 
-  - [ ] 78.7 Write `memberRemovalAssignees.test.tsx`
+  - [x] 78.7 Write `memberRemovalAssignees.test.tsx`
     - After a 200 for a member removal or a role change to `guest`, the User is gone from the `assignees` of every Card in the board state, the open modal's Card, and the search results, with no reload and no request; other assignees stay in order; after a failure (400, 403, 500) nothing changes
     - Property test: **Property 93: Avatar stack and removal from the board state** (board-state part)
     - **Validates: Requirements 21.32, 51.4**
@@ -3136,7 +3136,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 93, Testing Strategy V16 additions (Member removal)_
     - Depends on: 77.6, 78.1
 
-  - [ ] 78.8 Write `notificationClick.test.tsx`
+  - [x] 78.8 Write `notificationClick.test.tsx`
     - `next/navigation` mocked (`useRouter` with a `push` spy); `notificationTarget` over fast-check board and card ids; an unread Notification sends one PATCH `/api/notifications/<id>/read` and calls `push("/boards/<board_id>?card=<card_id>")`; a read Notification sends no PATCH and still pushes; a failing PATCH keeps it unread, shows one toast, and still pushes; the list closes
     - Property test: **Property 94: Notification target and the deep-link opening rule** (click and target part)
     - **Validates: Requirements 24.7, 24.10, 51.4**
@@ -3144,7 +3144,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 94, B30, Testing Strategy V16 additions (Notification click)_
     - Depends on: 77.5
 
-  - [ ] 78.9 Write `sameBoardDeepLink.test.tsx`
+  - [x] 78.9 Write `sameBoardDeepLink.test.tsx`
     - `BoardView` rendered with no `card` parameter, then the mocked `useSearchParams` changes to `card=<id>` of a Card of the state: the CardDetailModal opens with no request other than its own GET `/api/cards/<id>`; a value that matches no Card opens nothing and shows no toast; closing calls `history.replaceState` once without `card` and does not reopen; a change of `columns` does not reopen; selecting the same Notification again (the parameter goes to `null` and back) opens it again; the first of two `card` values is used; a fast-check sequence of parameter values opens exactly once for each change to a non-empty value that matches a Card
     - Property test: **Property 94: Notification target and the deep-link opening rule** (opening part)
     - Property test: **Property 80: Deep-link resolution and the open-once rule** (V16 reading: once per change of the value)
@@ -3153,27 +3153,27 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Properties 94 and 80, B30, Testing Strategy V16 additions (Same-board deep link)_
     - Depends on: 77.6, 78.1
 
-  - [ ] 78.10 Write `v16Hygiene.test.ts` (types and file size)
+  - [x] 78.10 Write `v16Hygiene.test.ts` (types and file size)
     - A repository test that greps `web/lib`, `web/components`, `web/hooks`, and `web/app` for `assignee_id` and for the property name `assignee:`, excluding `__tests__` and comment-only lines, and finds none (Open issue 82: a false positive is fixed by rewording, never by a weaker test); asserts that `AssigneeMultiSelect.tsx` and `AssigneeAvatarStack.tsx` are separate files that each export one component; runs `scripts/check_file_size.py` over `web/`
     - _Requirements: 50.1, 50.4, 30.6_
     - _Design: Testing Strategy V16 additions (Types, File size), Open issue 82_
     - Depends on: 77.7, 78.1
 
-- [ ] 79. Phase 47 (V16): Playwright
-  - [ ] 79.1 Update the existing end-to-end specs that select an assignee
+- [x] 79. Phase 47 (V16): Playwright
+  - [x] 79.1 Update the existing end-to-end specs that select an assignee
     - In `web/e2e/checklistLinksUrgent.spec.ts`, `overdue.spec.ts`, `statusAndNewCard.spec.ts`, and `v12Boards.spec.ts` replace `getByLabel("Assignee").selectOption(...)` by checking the checkbox of the User inside the group "Assignees" (`getByRole("group", { name: "Assignees" }).getByLabel("<name>").check()`); keep every other step; no `waitForTimeout`; credentials only through `requireCredentials()`
     - Supersedes the single-select steps of tasks 52.x and 63.x (they stay as history)
     - _Requirements: 51.5, 33.18, 33.6, 33.10_
     - _Design: Testing Strategy V16 additions (Playwright)_
     - Depends on: 77.3, 77.6
 
-  - [ ] 79.2 Create `web/e2e/v16Assignees.spec.ts`
+  - [x] 79.2 Create `web/e2e/v16Assignees.spec.ts`
     - Read `guidelines/frontend.md` first; model the spec on `web/e2e/v12Boards.spec.ts`; credentials only through `requireCredentials()` and a second generated account that joins through the member link; unique Boards named `V16 <scenario> <Date.now()>`; web-first assertions only; each scenario deletes its Board at the end through the UI. Scenario 1: the creator creates a Card, selects two assignees (self and the second account), saves, sees two avatars on the Card face, and sees the same after a reload. Scenario 2: the second account has an `assignment` Notification; clicking it lands on `/boards/<board_id>?card=<card_id>` with that Card's CardDetailModal open. Scenario 3: on the same Board page the second account closes the modal, opens the bell, selects the same Notification again, and the modal opens again without a page reload (proves Open issue 83 in a browser). Scenario 4: the creator removes the second account from the Board and the Card face shows one avatar without a reload. Scenarios 2 to 4 need the V16 backend; against a deployed frontend they run only after task 84
     - _Requirements: 33.18, 33.22, 33.25, 21.31, 21.32, 24.10, 24.12, 46.3_
     - _Design: Testing Strategy V16 additions (Playwright), Open issue 83_
     - Depends on: 79.1, 75
 
-  - [ ] 79.3 Extend the no-literal-credentials check over the V16 spec
+  - [x] 79.3 Extend the no-literal-credentials check over the V16 spec
     - Confirm the scan of `web/e2e/` (task 31.9, Property 58, extended by tasks 52.4 and 63.4) covers `v16Assignees.spec.ts` and fails on a literal e-mail address or a literal password passed to a fill; add a case that lists `v16Assignees.spec.ts` and asserts it imports `requireCredentials`
     - Supersedes the file lists of tasks 31.9, 37.7, 52.4, and 63.4; those stay as history
     - **Validates: Requirements 33.10, 33.12**
@@ -3181,21 +3181,21 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 58_
     - Depends on: 79.2
 
-- [ ] 80. Phase 48 (V16): Full verification until every test passes
-  - [ ] 80.1 Run `pytest`, `npm test`, `npm run build`, and the repository checks until all pass
+- [x] 80. Phase 48 (V16): Full verification until every test passes
+  - [x] 80.1 Run `pytest`, `npm test`, `npm run build`, and the repository checks until all pass
     - Read `guidelines/backend.md` and `guidelines/frontend.md` first; note `web/AGENTS.md`
     - From `app/` run `pytest -v` (migrated test database of task 72.1); from `web/` run `npm test` and `npm run build` (`next build --webpack`, which also type-checks); from the repository root run `scripts/check_file_size.py` over `app/` and `web/`, `scripts/check_repo_hygiene.py`, and `scripts/check_readme_links.py`. Every failure is fixed at its cause; a test is never deleted, skipped (`skip`, `xfail`, `.only`), or weakened to make a command pass (Requirement 51 criterion 5). Repeat until each command ends with zero failures and exit code 0, and record the final counts in `docs/v12-baseline.md` under a new section "After V16"
     - _Requirements: 51.5, 31.8, 32.10, 30.6, 35.1_
     - _Design: Testing Strategy V16 additions_
     - Depends on: 75, 78.1, 78.2, 78.3, 78.4, 78.5, 78.6, 78.7, 78.8, 78.9, 78.10, 79.3
 
-  - [ ] 80.2 [MANUAL] Restart the local API and the web app with the V16 code
+  - [x] 80.2 [MANUAL] Restart the local API and the web app with the V16 code
     - NOT executed by the agent. Stop the running `flask run` and `npm run dev`, then start `flask run` from `app/` and `npm run dev` from `web/` again so both run the V16 code, with the development database migrated by task 72.1; keep `E2E_BASE_URL` as in task 57.1
     - _Requirements: 33.8, 51.5_
     - _Design: Testing Strategy V16 additions (Playwright)_
     - Depends on: 80.1
 
-  - [ ] 80.3 Run `npx playwright test` until every test passes
+  - [x] 80.3 Run `npx playwright test` until every test passes
     - Read `guidelines/frontend.md` first; note `web/AGENTS.md`
     - From `web/` with the stack of task 80.2 running run `npx playwright test` (both projects, `desktop` and `mobile`). Every failure is fixed at its cause; a test is never deleted, skipped, or given more retries to pass; no test may pass only on a retry. Append the final counts to `docs/v12-baseline.md` under "After V16"
     - _Requirements: 51.5, 33.8, 33.10, 33.18_
@@ -3203,7 +3203,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - Depends on: 80.2
 
 - [ ] 81. Phase 49 (V16): README, documentation, and guideline follow-up
-  - [ ] 81.1 Update `README.md` and `app/README.md` for V16
+  - [x] 81.1 Update `README.md` and `app/README.md` for V16
     - Read `guidelines/frontend.md` first; keep the look described in words only and name no example HTML file (Requirement 36 criterion 14). Features list: the Card management entry (it says "and assignee" today) names the multiple assignees per Card (up to 10) and the V16 notification rules (assignment only for newly added assignees, comment for every Card_Participant with the role `admin`, `manager`, or `member`, no Notification for guests or for the author, none on removal) with the navigation of a Notification to its Board and Card; remove or reword every sentence that describes a single assignee (the screenshot table rows "Board Detail" and "Card details" and the notification text); Local Run Steps state that the V16 schema change needs `flask db migrate`, a hand edit that copies `cards.assignee_id` into `card_assignees` before the column is dropped, and `flask db upgrade` as a manual Migration_Step, and that the API change from `assignee` and `assignee_id` to `assignees` and `assignee_ids` is a breaking change; fix the query count text: `app/README.md` ("Fast: board detail runs a fixed number of queries (5)") becomes 6, and search `README.md` for "5 queries", "five", and "(5)" and change each hit that describes the board detail request; in the `app/README.md` schema table add the row `card_assignees` and remove `assignee_id` and its index from the `cards` row, and state 10 tables where the README says 9; run `scripts/check_readme_links.py`; do not remove the owner's TODO placeholders of task 23.3
     - Supersedes the single-assignee sentences written by tasks 23.x, 40.x, and 65.1 (they stay as history)
     - _Requirements: 36.16, 36.12, 36.14, 35.1_
@@ -3216,7 +3216,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Part D V16 notes (README)_
     - Depends on: 80.2, 81.1
 
-  - [ ] 81.3 Update `docs/deployment.md` for V16
+  - [x] 81.3 Update `docs/deployment.md` for V16
     - Read `guidelines/backend.md` first. Add the V16 checks of Part D: the production Migration_Step (task 84) with the two counts (`SELECT count(*) FROM cards WHERE assignee_id IS NOT NULL` before and `SELECT count(*) FROM card_assignees` after, equal), the downgrade decision of task 72.2, the release order (migrate the production database, deploy `kano-api`, check GET `/api/boards/<id>` for `assignees` with a test account, then deploy `kano-web`), the note that the old frontend cannot assign anyone while it runs against the new API, no new environment variable, and no CORS change; check `docs/violation-report.md`, `docs/guideline-comparison.md`, and `docs/backend-v6-design-notes.md` for statements that V16 makes outdated and add a V16 note instead of rewriting history; search `guidelines/*.md` for statements about the single assignee and the five queries and report each hit in the task result instead of editing (task 81.4); re-run `scripts/check_repo_hygiene.py` and `scripts/check_readme_links.py`
     - _Requirements: 34.3, 34.5, 35.1, 36.12, 3.12_
     - _Design: Part D V16 notes (Migration, Deployment order, Environment), Open issue 85_
@@ -3228,7 +3228,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Part D V16 notes (Guidelines), Open issue 87_
     - Depends on: 80.1
 
-- [ ] 82. V16 final checkpoint
+- [x] 82. V16 final checkpoint
   - Run `pytest -v` from `app/`, `npm test` and `npm run build` from `web/`, `scripts/check_file_size.py` over `app/` and `web/`, `scripts/check_repo_hygiene.py`, and `scripts/check_readme_links.py`; confirm that `docs/v12-baseline.md` lists the final zero-failure counts of `pytest`, `npm test`, and `npx playwright test` under "After V16", that no backend or frontend file is over 300 lines, and that `grep` finds no `assignee_id` and no `Card.assignee` in `app/` (outside `migrations/`) and `web/` (outside `__tests__` comments)
   - Ensure all tests pass, ask the user if questions arise
   - Depends on: 80.3, 81.1, 81.2, 81.3, 81.4

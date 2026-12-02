@@ -97,4 +97,15 @@ describe("Playwright E2E conventions (G-FE-22, Property 58)", () => {
       expect(source).toContain("requireCredentials");
     }
   });
+
+  it("ensures V16 spec file imports requireCredentials and contains no literal credentials", () => {
+    const v16Specs = ["v16Assignees.spec.ts"];
+    for (const specName of v16Specs) {
+      const fullPath = path.join(E2E_DIR, specName);
+      expect(fs.existsSync(fullPath)).toBe(true);
+      const source = fs.readFileSync(fullPath, "utf8");
+      expect(findCredentialLiterals(source)).toEqual([]);
+      expect(source).toContain("requireCredentials");
+    }
+  });
 });

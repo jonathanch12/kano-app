@@ -7,6 +7,7 @@ import { CARD_STATUSES, STATUS_LABEL } from "@/lib/status";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => null,
 }));
 
 vi.mock("@/hooks/useAuth", () => ({
@@ -38,7 +39,7 @@ function makeBoard(role: Role, status: CardStatus = "IN_PROGRESS"): BoardDetail 
             description: null,
             due_date: null,
             labels: [],
-            assignee: null,
+            assignees: [],
             status,
             completed_at: status === "DONE" ? "2026-11-20T00:00:00Z" : null,
             order: 1,

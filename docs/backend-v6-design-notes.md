@@ -28,6 +28,7 @@ Notes from implementing tasks 25 to 28 (card status, guest role, invitation link
 - `PATCH /api/users/me` no longer accepts `email` (400) and now accepts `password` with `current_password`. A V5 client that sends `email` will break.
 - `require_board_member`, `get_column_for_member`, `get_card_for_member`, `get_comment_for_member`, and `assert_assignee_is_member` no longer exist. Any code outside `app/` that imported them would fail; none did.
 - `assert_assignee_is_writer` rejects a guest, a removed member, and a non-participant with 400. Before, any active member could be an assignee.
+  - **V16 note:** Replaced by `assert_assignees_are_writers` (checking up to 10 `assignee_ids` against active non-guest board memberships).
 - Boards made by the `make_board` factory have NULL invite tokens, and cards made by `make_card` get the default `NOT_STARTED`. This models pre-V6 rows on purpose, and the lazy token-creation tests depend on it.
 - The OpenAPI document is now version 2.0.0 because of the `PATCH /api/users/me` and analytics changes.
 

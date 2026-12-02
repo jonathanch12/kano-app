@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { OverdueItemRow } from "@/components/notifications/OverdueItemRow";
 import { BaseButton } from "@/components/shared/BaseButton";
+import { notificationTarget } from "@/lib/notificationTarget";
 import type { AppNotification, OverdueItem } from "@/lib/types";
 
 export interface NotificationListProps {
@@ -19,9 +21,18 @@ export function NotificationList({
   onMarkRead,
   onClose,
 }: NotificationListProps) {
+  const router = useRouter();
   const sorted = [...items].sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
+
+  const handleSelect = (item: AppNotification) => {
+    if (!item.is_read) {
+      void onMarkRead(item.notification_id);
+    }
+    onClose?.();
+    router.push(notificationTarget(item));
+  };
 
   const isEmpty = sorted.length === 0 && overdueItems.length === 0;
 
@@ -67,12 +78,10 @@ export function NotificationList({
                   }`}
                 >
                   <Link
-                    href={`/boards/${item.board_id}`}
-                    onClick={() => {
-                      if (!item.is_read) {
-                        onMarkRead(item.notification_id);
-                      }
-                      onClose?.();
+                    href={notificationTarget(item)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleSelect(item);
                     }}
                     className="block hover:underline"
                   >

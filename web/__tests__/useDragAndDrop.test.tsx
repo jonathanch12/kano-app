@@ -18,7 +18,7 @@ function makeCard(card_id: string, column_id: string, order: number): BoardCard 
     description: null,
     due_date: null,
     labels: [],
-    assignee: null,
+    assignees: [],
     status: "NOT_STARTED",
     completed_at: null,
     order,

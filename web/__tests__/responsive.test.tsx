@@ -14,6 +14,7 @@ import { OverdueItemRow } from "@/components/notifications/OverdueItemRow";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => null,
 }));
 
 vi.mock("@/hooks/useErrorHandler", () => ({
@@ -110,7 +111,7 @@ describe("Responsive classes at 375 px (design B9)", () => {
             description: null,
             due_date: "2026-11-20",
             labels: ["Design"],
-            assignee: null,
+            assignees: [],
             status: "URGENT",
             completed_at: null,
             order: 1,

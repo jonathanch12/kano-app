@@ -1,5 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { sameIdSet } from "@/lib/assignees";
 import { diffCardFields, type CardEditableFields } from "@/lib/format";
 import { CARD_STATUSES } from "@/lib/status";
 
@@ -10,7 +11,7 @@ const editableCardArb: fc.Arbitrary<CardEditableFields> = fc.record({
   description: fc.option(fc.string({ maxLength: 60 }), { nil: null }),
   due_date: fc.option(fc.constant("2026-12-01"), { nil: null }),
   labels: fc.array(fc.string({ minLength: 1, maxLength: 10 }), { maxLength: 3 }),
-  assignee_id: fc.option(fc.uuid(), { nil: null }),
+  assignee_ids: fc.array(fc.uuid(), { maxLength: 4 }),
   status: statusArb,
 });
 
@@ -29,9 +30,9 @@ describe("diffCardFields (Property 35)", () => {
         if (edited.due_date !== original.due_date) expect(diff.due_date).toBe(edited.due_date);
         else expect("due_date" in diff).toBe(false);
 
-        if (edited.assignee_id !== original.assignee_id)
-          expect(diff.assignee_id).toBe(edited.assignee_id);
-        else expect("assignee_id" in diff).toBe(false);
+        if (!sameIdSet(edited.assignee_ids, original.assignee_ids))
+          expect(diff.assignee_ids).toEqual(edited.assignee_ids);
+        else expect("assignee_ids" in diff).toBe(false);
 
         if (edited.status !== original.status) expect(diff.status).toBe(edited.status);
         else expect("status" in diff).toBe(false);
@@ -46,7 +47,7 @@ describe("diffCardFields (Property 35)", () => {
       description: null,
       due_date: null,
       labels: ["docs"],
-      assignee_id: null,
+      assignee_ids: [],
       status: "NOT_STARTED",
     };
     expect(diffCardFields(base, { ...base, status: "IN_PROGRESS" })).toEqual({

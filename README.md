@@ -58,7 +58,7 @@ The server side was developed and validated using Claude Code. It managed the **
 - **JWT authentication with access and refresh tokens:** a 1-hour access token and a 7-day refresh token. The browser refreshes once on a 401, and the middleware renews the token for server rendering.
 - **Board management:** create boards from the Dashboard, where each board card shows its member count and card count, and rename or delete boards from the board toolbar as the board admin. Deletes are soft and cascade to columns, cards, and comments.
 - **Column management:** add, rename, reorder, and delete columns.
-- **Card management:** title, description, due date, deterministic label colors, and assignee. New cards are added with a title and then open in the detail modal.
+- **Card management:** title, description, due date, deterministic label colors, and multiple assignees (up to 10 per card). New cards are added with a title and then open in the detail modal.
 - **Card status:** Not started, In progress, Urgent, or Done, independent of the column. Done cards record a completion time.
 - **Card checklists:** add, edit, toggle, and delete checklist items (up to 50 items per card) with a progress bar on the card face and in the modal.
 - **Workspace links:** attach external `http`/`https` URLs (URLs only, no file upload, up to 10 links per card) with provider icons and hostnames.
@@ -66,7 +66,7 @@ The server side was developed and validated using Claude Code. It managed the **
 - **Board invitation links with the guest role:** one member link and one guest link per board, which admins and managers can view and regenerate.
 - **Drag-and-drop with FLOAT ordering:** mouse and touch (300 ms long-press). A move stores one new order value without renumbering siblings.
 - **Comments:** add, edit, and delete your own comments on a card.
-- **Notifications and overdue alerts:** stored notifications on assignment and new comments (polled every 30 seconds), plus compute-on-read overdue notifications and card-face overdue badges.
+- **Notifications and overdue alerts:** stored notifications on assignment (only for newly added assignees; none on removal) and new comments (for every card participant with the role `admin`, `manager`, or `member`; never for guests or the author), polled every 30 seconds, where clicking a notification navigates directly to its board and card, plus compute-on-read overdue notifications and card-face overdue badges.
 - **Card search:** debounced search across your boards or within one board.
 - **My Tasks view:** every card assigned to you across boards; clicking a task title opens that card directly on its board.
 - **User profile:** change your name and password. The email is fixed after registration.
@@ -107,7 +107,7 @@ The server side was developed and validated using Claude Code. It managed the **
    ```powershell
    Copy-Item .env.example .env
    ```
-5. **Manual Migration_Step:** apply the schema with `flask db upgrade`. The migrations are created and applied by the project owner, never by the code. Both the V6 and V11 schema changes needed `flask db migrate` followed by `flask db upgrade` as a manual Migration_Step in which the user hand-edits the `cards.status` (`NOT_STARTED`, `IN_PROGRESS`, `URGENT`, `DONE`) and `board_memberships.role` (`admin`, `manager`, `member`, `guest`) check constraints because Alembic's migration generator does not detect check-constraint changes. In a fresh clone the migrations already exist, so only the upgrade is needed:
+5. **Manual Migration_Step:** apply the schema with `flask db upgrade`. The migrations are created and applied by the project owner, never by the code. Both the V6 and V11 schema changes needed `flask db migrate` followed by `flask db upgrade` as a manual Migration_Step in which the user hand-edits the `cards.status` (`NOT_STARTED`, `IN_PROGRESS`, `URGENT`, `DONE`) and `board_memberships.role` (`admin`, `manager`, `member`, `guest`) check constraints because Alembic's migration generator does not detect check-constraint changes. The V16 schema change also needed `flask db migrate`, a hand-edited data copy from `cards.assignee_id` into `card_assignees` before dropping the column, and `flask db upgrade` as a manual Migration_Step; the API change from `assignee` and `assignee_id` to `assignees` and `assignee_ids` is a breaking change. In a fresh clone the migrations already exist, so only the upgrade is needed:
    ```powershell
    flask db upgrade
    ```
@@ -175,10 +175,10 @@ py scripts/check_readme_links.py
 | **Register:** the account creation form with name, email, and password fields and a link to the login page | ![Register page with a Create your account form](docs/screenshots/register-page.png) |
 | **Login:** the sign-in form with email and password fields and a link to the register page | ![Login page with a Log in to Kano form](docs/screenshots/login-page.png) |
 | **Create board:** the dialog opened from the Dashboard, where a board name is entered (here, Server Deployment) | ![Create board dialog over an empty Dashboard](docs/screenshots/create-board.png) |
-| **Card details:** the card modal with title, description, due date, assignee, status, labels, checklist, workspace links, and comments | ![Card details modal for the card Create Roadmap Plan](docs/screenshots/card-details-modal.png) |
+| **Card details:** the card modal with title, description, due date, assignees, status, labels, checklist, workspace links, and comments | ![Card details modal for the card Create Roadmap Plan](docs/screenshots/card-details-modal.png) |
 | **Board members:** the board admin adds members by email and copies or regenerates the member (can edit) and guest (view only) invitation links | ![Board members dialog with invitation links](docs/screenshots/member-list-modal.png) |
 | **My Tasks:** every card assigned to the signed-in user, grouped by board, with its column, status, and due date, and an Open board link | ![My Tasks page listing one assigned card on the Server Deployment board](docs/screenshots/my-tasks.png) |
-| **Notifications:** the bell dropdown with an unread count badge, showing an assignment notification with a Mark as read action | ![Notifications dropdown with one unread assignment notification](docs/screenshots/notification-bar.png) |
+| **Notifications:** the bell dropdown with an unread count badge, showing an assignment notification that navigates to its board and card, with a Mark as read action | ![Notifications dropdown with one unread assignment notification](docs/screenshots/notification-bar.png) |
 | **Edit profile:** change the display name or password. The email is shown but cannot be edited | ![Profile page with name and change password fields](docs/screenshots/edit-profile.png) |
 
 ## Security note

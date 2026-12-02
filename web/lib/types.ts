@@ -38,7 +38,7 @@ export interface AuthContextValue extends AuthState {
   setAccessToken(t: string): void;
 }
 
-export interface CardAssignee {
+export interface AssigneeRef {
   user_id: string;
   name: string;
 }
@@ -51,7 +51,7 @@ export interface Card {
   description: string | null;
   due_date: string | null;
   labels: string[];
-  assignee: CardAssignee | null;
+  assignees: AssigneeRef[];
   status: CardStatus;
   completed_at: string | null;
   order: number;

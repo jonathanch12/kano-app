@@ -39,7 +39,7 @@ test.describe("Overdue card and notification list E2E", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await dialog.getByLabel("Due date").fill("2020-01-15");
-    await dialog.getByLabel("Assignee").selectOption({ label: "Overdue User" });
+    await dialog.getByRole("group", { name: "Assignees" }).getByLabel("Overdue User").check();
     await dialog.getByRole("button", { name: "Save changes" }).click();
 
     const card = col.locator("[data-card-id]", { hasText: "Past due card" });

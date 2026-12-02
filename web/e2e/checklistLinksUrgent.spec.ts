@@ -47,7 +47,7 @@ test.describe("Checklist, workspace links, and Urgent status E2E", () => {
     await dialog.getByRole("button", { name: "Add link" }).click();
     await expect(dialog.getByRole("link", { name: "Spec doc" })).toBeVisible();
 
-    await dialog.getByLabel("Assignee").selectOption({ label: "V11 User" });
+    await dialog.getByRole("group", { name: "Assignees" }).getByLabel("V11 User").check();
     await dialog.getByLabel("Status").selectOption("URGENT");
     await dialog.getByRole("button", { name: "Save changes" }).click();
 

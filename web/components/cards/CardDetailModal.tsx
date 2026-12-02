@@ -10,6 +10,7 @@ import { BaseModal } from "@/components/shared/BaseModal";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { apiRequest } from "@/lib/apiClient";
+import { assigneeIds as getAssigneeIds } from "@/lib/assignees";
 import { cn } from "@/lib/cn";
 import { diffCardFields, type CardEditableFields } from "@/lib/format";
 import { LABEL_CLASS, labelColor } from "@/lib/labelColor";
@@ -41,7 +42,7 @@ export interface CardDetailModalProps {
   onDeleted: (cardId: string) => void;
 }
 
-/** Modal shell for viewing and editing a card's details, status, assignee, checklist, links, and comments. */
+/** Modal shell for viewing and editing a card's details, status, assignees, checklist, links, and comments. */
 export function CardDetailModal({
   card,
   members,
@@ -57,7 +58,9 @@ export function CardDetailModal({
   const [description, setDescription] = useState(card?.description ?? "");
   const [dueDate, setDueDate] = useState(card?.due_date ?? "");
   const [labelsInput, setLabelsInput] = useState(card?.labels.join(", ") ?? "");
-  const [assigneeId, setAssigneeId] = useState(card?.assignee?.user_id ?? "");
+  const [selectedAssigneeIds, setSelectedAssigneeIds] = useState<string[]>(() =>
+    card ? getAssigneeIds(card) : []
+  );
   const [status, setStatus] = useState<CardStatus>(card?.status ?? "NOT_STARTED");
   const [titleError, setTitleError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -127,7 +130,7 @@ export function CardDetailModal({
       description: card.description,
       due_date: card.due_date,
       labels: card.labels,
-      assignee_id: card.assignee?.user_id ?? null,
+      assignee_ids: getAssigneeIds(card),
       status: card.status,
     };
 
@@ -141,7 +144,7 @@ export function CardDetailModal({
       description: description.trim() === "" ? null : description.trim(),
       due_date: dueDate === "" ? null : dueDate,
       labels: parsedLabels,
-      assignee_id: assigneeId === "" ? null : assigneeId,
+      assignee_ids: selectedAssigneeIds,
       status,
     };
 
@@ -227,8 +230,9 @@ export function CardDetailModal({
           onDescriptionChange={setDescription}
           dueDate={dueDate}
           onDueDateChange={setDueDate}
-          assigneeId={assigneeId}
-          onAssigneeIdChange={setAssigneeId}
+          assigneeIds={selectedAssigneeIds}
+          onAssigneeIdsChange={setSelectedAssigneeIds}
+          cardAssignees={card.assignees}
           status={status}
           onStatusChange={setStatus}
           labelsInput={labelsInput}

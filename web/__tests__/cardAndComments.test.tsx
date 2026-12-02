@@ -5,6 +5,7 @@ import fc from "fast-check";
 import { CardDetailModal } from "@/components/cards/CardDetailModal";
 import { CommentList } from "@/components/comments/CommentList";
 import { diffCardFields } from "@/lib/format";
+import { sameIdSet } from "@/lib/assignees";
 import { CARD_STATUSES } from "@/lib/status";
 import type { Card, CardStatus, Comment } from "@/lib/types";
 
@@ -40,7 +41,7 @@ function makeCard(status: CardStatus = "NOT_STARTED"): Card {
     description: "Initial desc",
     due_date: "2026-12-01",
     labels: ["docs"],
-    assignee: { user_id: "u-current", name: "Current User" },
+    assignees: [{ user_id: "u-current", name: "Current User" }],
     status,
     completed_at: status === "DONE" ? "2026-11-20T00:00:00Z" : null,
     order: 1,
@@ -70,7 +71,7 @@ describe("CardDetailModal and Comments", () => {
       description: fc.option(fc.string({ maxLength: 50 }), { nil: null }),
       due_date: fc.option(fc.constant("2026-12-01"), { nil: null }),
       labels: fc.array(fc.string({ minLength: 1, maxLength: 10 }), { maxLength: 4 }),
-      assignee_id: fc.option(fc.uuid(), { nil: null }),
+      assignee_ids: fc.array(fc.uuid(), { maxLength: 4 }),
       status: fc.constantFrom(...CARD_STATUSES),
     });
 
@@ -81,7 +82,7 @@ describe("CardDetailModal and Comments", () => {
         if ("title" in diff) expect(diff.title).not.toBe(orig.title);
         if ("description" in diff) expect(diff.description).not.toBe(orig.description);
         if ("due_date" in diff) expect(diff.due_date).not.toBe(orig.due_date);
-        if ("assignee_id" in diff) expect(diff.assignee_id).not.toBe(orig.assignee_id);
+        if ("assignee_ids" in diff) expect(sameIdSet(diff.assignee_ids!, orig.assignee_ids)).toBe(false);
       }),
       { numRuns: 100 }
     );

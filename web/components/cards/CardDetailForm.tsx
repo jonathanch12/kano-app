@@ -1,9 +1,11 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
+import { AssigneeMultiSelect } from "@/components/cards/AssigneeMultiSelect";
 import { StatusSelect } from "@/components/cards/StatusSelect";
 import { BaseButton } from "@/components/shared/BaseButton";
-import type { CardStatus, Member } from "@/lib/types";
+import { assigneeOptions } from "@/lib/assignees";
+import type { AssigneeRef, CardStatus, Member } from "@/lib/types";
 
 export interface CardDetailFormProps {
   title: string;
@@ -13,8 +15,9 @@ export interface CardDetailFormProps {
   onDescriptionChange: (value: string) => void;
   dueDate: string;
   onDueDateChange: (value: string) => void;
-  assigneeId: string;
-  onAssigneeIdChange: (value: string) => void;
+  assigneeIds: string[];
+  onAssigneeIdsChange: (value: string[]) => void;
+  cardAssignees?: AssigneeRef[];
   status: CardStatus;
   onStatusChange: (value: CardStatus) => void;
   labelsInput: string;
@@ -40,8 +43,9 @@ export function CardDetailForm({
   onDescriptionChange,
   dueDate,
   onDueDateChange,
-  assigneeId,
-  onAssigneeIdChange,
+  assigneeIds,
+  onAssigneeIdsChange,
+  cardAssignees,
   status,
   onStatusChange,
   labelsInput,
@@ -54,7 +58,7 @@ export function CardDetailForm({
   onCancel,
   onRequestDelete,
 }: CardDetailFormProps) {
-  const assignableMembers = members.filter((m) => m.role !== "guest");
+  const assignableMembers = assigneeOptions(members);
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
@@ -107,48 +111,32 @@ export function CardDetailForm({
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="card-assignee-select"
-            className="block text-sm font-medium text-ink mb-1"
-          >
-            Assignee
-          </label>
-          <select
-            id="card-assignee-select"
-            value={assigneeId}
-            disabled={readOnly}
-            onChange={(e) => onAssigneeIdChange(e.target.value)}
-            className={INPUT_CLASSES}
-          >
-            <option value="">Unassigned</option>
-            {assignableMembers.map((m) => (
-              <option key={m.user_id} value={m.user_id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <StatusSelect value={status} onChange={onStatusChange} disabled={readOnly} />
-
-        <div>
-          <label htmlFor="card-labels-input" className="block text-sm font-medium text-ink mb-1">
-            Labels (comma separated)
-          </label>
-          <input
-            id="card-labels-input"
-            type="text"
-            value={labelsInput}
-            disabled={readOnly}
-            onChange={(e) => onLabelsInputChange(e.target.value)}
-            placeholder="bug, frontend"
-            className={INPUT_CLASSES}
-          />
-        </div>
       </div>
+
+      <div>
+        <label htmlFor="card-labels-input" className="block text-sm font-medium text-ink mb-1">
+          Labels (comma separated)
+        </label>
+        <input
+          id="card-labels-input"
+          type="text"
+          value={labelsInput}
+          disabled={readOnly}
+          onChange={(e) => onLabelsInputChange(e.target.value)}
+          placeholder="bug, frontend"
+          className={INPUT_CLASSES}
+        />
+      </div>
+
+      <AssigneeMultiSelect
+        options={assignableMembers}
+        selected={assigneeIds}
+        onChange={onAssigneeIdsChange}
+        disabled={readOnly}
+        idPrefix="card-detail"
+        assignees={cardAssignees}
+      />
 
       {!readOnly ? (
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
