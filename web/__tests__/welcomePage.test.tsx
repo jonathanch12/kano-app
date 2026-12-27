@@ -118,12 +118,12 @@ describe("WelcomePage (/welcome, Task 37.2)", () => {
       featuresRegion.compareDocumentPosition(ctaRegion) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
 
-    // Only one shadow-overlay and no other shadow-* class on the page
-    const shadowElements = Array.from(container.querySelectorAll("*")).filter((el) =>
-      /\bshadow-/.test(el.className?.toString() ?? "")
+    // V17 River_Glass & buoyant preview card carries shadow-overlay (mapped to --shadow-buoy)
+    const overlayElements = Array.from(container.querySelectorAll("*")).filter((el) =>
+      /\bshadow-overlay\b/.test(el.className?.toString() ?? "")
     );
-    expect(shadowElements).toHaveLength(1);
-    expect(shadowElements[0].className).toContain("shadow-overlay");
+    expect(overlayElements).toHaveLength(1);
+    expect(overlayElements[0].className).toContain("border-cedar");
 
     // No testimonials, quotes, or star ratings
     expect(container.querySelectorAll("blockquote, q, cite")).toHaveLength(0);

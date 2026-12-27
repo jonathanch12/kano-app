@@ -6,14 +6,18 @@ import { CARD_STATUSES, STATUS_STYLE } from "@/lib/status";
 
 const WEB_ROOT = path.resolve(__dirname, "..");
 
-describe("Tailwind scanner sources and static class strings (Task 49.5)", () => {
-  it("globals.css scans components, hooks, and lib, and defines label-gray tokens", () => {
+describe("Tailwind scanner sources and static class strings (Task 49.5, Task 92.3)", () => {
+  // Feature: kano, Property 98: V17 static token discipline
+  it("Property 98: globals.css scans components, hooks, and lib, defines label-gray tokens, and defines all three data-theme mood blocks", () => {
     const css = fs.readFileSync(path.join(WEB_ROOT, "app", "globals.css"), "utf8");
     expect(css).toContain('@source "../components";');
     expect(css).toContain('@source "../hooks";');
     expect(css).toContain('@source "../lib";');
     expect(css).toContain("--color-label-gray-bg:");
     expect(css).toContain("--color-label-gray-fg:");
+    expect(css).toContain('[data-theme="morning"]');
+    expect(css).toContain('[data-theme="pine"]');
+    expect(css).toContain('[data-theme="dusk"]');
   });
 
   it("every class string exported from lib/status.ts and lib/labelColor.ts is a complete literal without interpolation", () => {

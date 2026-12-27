@@ -3383,8 +3383,8 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: B35 (Card Modal, Notifications, My Tasks)_
     - Depends on: 89.1, 89.2
 
-- [ ] 92. Phase 55 (V17): Frontend unit tests and visual-token test updates (Vitest)
-  - [ ] 92.1 Write `web/__tests__/v17Theme.test.tsx`
+- [x] 92. Phase 55 (V17): Frontend unit tests and visual-token test updates (Vitest)
+  - [x] 92.1 Write `web/__tests__/v17Theme.test.tsx`
     - fast-check property test over `parseMood` for arbitrary inputs; `readStoredMood`/`writeStoredMood` round-trip and throwing `localStorage` fallback; `ThemeProvider` + `MoodSwitcher` in `Header` updates `document.documentElement.dataset.theme` (`morning`, `pine`, `dusk`), persists to `localStorage`, sends zero `fetch` calls, and writes zero cookies
     - Property test: **Property 95: Environment mood parsing and persistence**
     - **Validates: Requirements 52.2, 52.6, 52.7, 55.1**
@@ -3392,7 +3392,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 95, Testing Strategy V17 additions_
     - Depends on: 87.3, 87.4, 89.2
 
-  - [ ] 92.2 Write `web/__tests__/v17DragPhysics.test.ts` and `web/__tests__/v17AmbientCanvas.test.tsx`
+  - [x] 92.2 Write `web/__tests__/v17DragPhysics.test.ts` and `web/__tests__/v17AmbientCanvas.test.tsx`
     - fast-check property test over `clampDragTilt(vx)` (bounds `[-10, 10]`, sign preservation, `0` for `NaN`/`±Infinity`) and `shouldAnimateDrag`
     - `AmbientWaterCanvas` test: renders `<canvas aria-hidden="true">` with `pointer-events-none`, starts zero `requestAnimationFrame` loops when `prefers-reduced-motion: reduce` matches, and cleans up listeners/frames on unmount
     - Property tests: **Property 96: Buoyant drag velocity tilt clamping**, **Property 97: Reduced-motion and non-interactive ambient canvas**
@@ -3401,7 +3401,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Properties 96 and 97, Testing Strategy V17 additions_
     - Depends on: 88.1, 88.2
 
-  - [ ] 92.3 Update existing visual-token unit tests (`Footer.test.tsx`, `welcomePage.test.tsx`, `tailwind-sources.test.ts`)
+  - [x] 92.3 Update existing visual-token unit tests (`Footer.test.tsx`, `welcomePage.test.tsx`, `tailwind-sources.test.ts`)
     - Update flat-style assertions in `Footer.test.tsx` and `welcomePage.test.tsx` to match V17 River_Glass & buoyant shadow tokens while keeping every functional, accessibility, no-fetch, no-cookie, and Property 60 (`findForbiddenClaims`) assertion intact
     - Extend `tailwind-sources.test.ts` to assert all three `[data-theme]` mood blocks in `globals.css` alongside `@source` directives and static `STATUS_STYLE`/`LABEL_CLASS` strings
     - Property test: **Property 98: V17 static token discipline**
@@ -3412,13 +3412,13 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - Depends on: 89.2, 90.1, 91.4
 
 - [ ] 93. Phase 56 (V17): Playwright E2E checks and full frontend verification
-  - [ ] 93.1 Create `web/e2e/v17ThemeAndUi.spec.ts` and extend the no-literal-credentials check
+  - [x] 93.1 Create `web/e2e/v17ThemeAndUi.spec.ts` and extend the no-literal-credentials check
     - Verify mood switching (`morning` -> `pine` -> `dusk`) updates `data-theme` and persists across reload on `/welcome` and Dashboard; verify zero horizontal document scroll and >= 44 px tap targets at 375 px and 1920 px on `/welcome`, `/`, and a board page; credentials only via `requireCredentials()`, zero `waitForTimeout`; include `v17ThemeAndUi.spec.ts` in the credentials scan
     - _Requirements: 55.3, 33.6, 33.10, 33.12, 27.1, 27.6_
     - _Design: Testing Strategy V17 additions (Playwright), Correctness Property 58_
     - Depends on: 92.1, 92.2, 92.3
 
-  - [ ] 93.2 Run `npm test`, `npm run build`, and repository hygiene checks
+  - [x] 93.2 Run `npm test`, `npm run build`, and repository hygiene checks
     - From `web/` run `npm test` and `npm run build`; from repository root run `scripts/check_file_size.py` over `web/`, `scripts/check_repo_hygiene.py`, and `scripts/check_readme_links.py`; verify zero files under `app/` were modified; fix any failure at its cause without deleting or weakening any test
     - _Requirements: 55.4, 30.6, 32.10, 35.1_
     - _Design: Testing Strategy V17 additions_

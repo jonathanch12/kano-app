@@ -104,15 +104,15 @@ describe("Footer (Task 40.5)", () => {
     }
   });
 
-  it("uses only design-system tokens without shadows, gradients, arbitrary values, or font-bold", () => {
+  it("uses only V17 visual design tokens without raw arbitrary values, gradients, or font-bold", () => {
     render(<Footer />);
     const footer = screen.getByRole("contentinfo");
+    expect(footer.className).toContain("river-glass");
     const allElements = [footer, ...Array.from(footer.querySelectorAll("*"))];
 
     for (const el of allElements) {
       const classAttr = el.getAttribute("class") ?? "";
       for (const token of classAttr.split(/\s+/).filter(Boolean)) {
-        expect(token.startsWith("shadow-")).toBe(false);
         expect(token.startsWith("bg-[")).toBe(false);
         expect(token.startsWith("text-[")).toBe(false);
         expect(token.startsWith("p-[")).toBe(false);
