@@ -17,7 +17,7 @@ export interface RegisterFormProps {
 }
 
 const INPUT_CLASSES =
-  "w-full min-h-[44px] rounded-md border border-field bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-500 focus-visible:border-primary-500";
+  "w-full min-h-[44px] rounded-2xl border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-cedar focus-visible:border-cedar transition-colors duration-200";
 
 /** Controlled registration form with client validation and 409 email-in-use handling. */
 export function RegisterForm({ next = null }: RegisterFormProps) {
@@ -79,10 +79,10 @@ export function RegisterForm({ next = null }: RegisterFormProps) {
         void handleSubmit(e);
       }}
       noValidate
-      className="bg-surface border border-line rounded-lg p-6 w-full max-w-md mx-auto flex flex-col gap-4"
+      className="river-glass-strong animate-paddle-enter rounded-[32px] p-7 w-full max-w-md mx-auto flex flex-col gap-4"
     >
       <div>
-        <h1 className="text-xl font-semibold text-ink">Create your account</h1>
+        <h1 className="font-display text-2xl font-normal text-ink">Create your account</h1>
         <p className="text-sm text-ink-muted mt-1">Sign up to start organizing your boards.</p>
       </div>
 
@@ -154,7 +154,7 @@ export function RegisterForm({ next = null }: RegisterFormProps) {
         Already have an account?{" "}
         <Link
           href={withNext("/login", validatedNext)}
-          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-primary-600 hover:text-primary-700 hover:underline"
+          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-cedar hover:underline font-medium"
         >
           Log in
         </Link>

@@ -42,7 +42,7 @@ export function CommentList({ cardId, readOnly = false }: CommentListProps) {
 
   return (
     <section aria-label="Comments" className="border-t border-line pt-4 mt-4">
-      <h3 className="text-base font-semibold text-ink mb-3">Comments</h3>
+      <h3 className="font-display text-base font-normal text-ink mb-3">Comments</h3>
 
       {loading ? (
         <p className="text-sm text-ink-muted py-2">Loading comments...</p>

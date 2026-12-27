@@ -70,7 +70,7 @@ export function ColumnHeader({ column, onRename, onDelete }: ColumnHeaderProps) 
             aria-label="Column name"
             value={draftName}
             onChange={(e) => setDraftName(e.target.value)}
-            className="w-full min-h-[44px] rounded-md border border-field bg-surface px-2 text-sm text-ink"
+            className="w-full min-h-[44px] rounded-2xl border border-line-strong bg-surface px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-cedar"
           />
           {error ? (
             <p role="alert" className="text-xs text-danger-ink">
@@ -97,8 +97,8 @@ export function ColumnHeader({ column, onRename, onDelete }: ColumnHeaderProps) 
       ) : (
         <div className="flex items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <h2 className="text-base font-semibold text-ink truncate">{column.name}</h2>
-            <span className="text-xs text-ink-muted bg-surface rounded-full px-2 py-0.5 shrink-0">
+            <h2 className="font-display text-base font-normal text-ink truncate">{column.name}</h2>
+            <span className="text-xs text-ink-muted bg-surface border border-line rounded-full px-2.5 py-0.5 shrink-0 tabular-nums">
               {column.cards.length}
             </span>
           </div>

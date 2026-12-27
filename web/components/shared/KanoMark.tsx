@@ -3,7 +3,7 @@ export function KanoMark() {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex items-center justify-center size-6 rounded-md bg-primary-500 text-white text-xs font-semibold"
+      className="material-grain inline-flex items-center justify-center size-7 rounded-full bg-cedar text-white font-display text-sm font-medium shadow-rest"
     >
       K
     </span>

@@ -17,7 +17,7 @@ export interface LoginFormProps {
 }
 
 const INPUT_CLASSES =
-  "w-full min-h-[44px] rounded-md border border-field bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-500 focus-visible:border-primary-500";
+  "w-full min-h-[44px] rounded-2xl border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-cedar focus-visible:border-cedar transition-colors duration-200";
 
 /** Controlled login form with client validation and generic 401 feedback. */
 export function LoginForm({ next = null }: LoginFormProps) {
@@ -77,15 +77,15 @@ export function LoginForm({ next = null }: LoginFormProps) {
         void handleSubmit(e);
       }}
       noValidate
-      className="bg-surface border border-line rounded-lg p-6 w-full max-w-md mx-auto flex flex-col gap-4"
+      className="river-glass-strong animate-paddle-enter rounded-[32px] p-7 w-full max-w-md mx-auto flex flex-col gap-4"
     >
       <div>
-        <h1 className="text-xl font-semibold text-ink">Log in to Kano</h1>
+        <h1 className="font-display text-2xl font-normal text-ink">Log in to Kano</h1>
         <p className="text-sm text-ink-muted mt-1">Enter your email and password to continue.</p>
       </div>
 
       {errors.form ? (
-        <div role="alert" className="rounded-md bg-danger-soft text-danger-ink px-3 py-2 text-sm">
+        <div role="alert" className="rounded-2xl bg-danger-soft text-danger-ink px-3.5 py-2.5 text-sm">
           {errors.form}
         </div>
       ) : null}
@@ -138,7 +138,7 @@ export function LoginForm({ next = null }: LoginFormProps) {
         Need an account?{" "}
         <Link
           href={withNext("/register", validatedNext)}
-          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-primary-600 hover:text-primary-700 hover:underline"
+          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-cedar hover:underline font-medium"
         >
           Register
         </Link>

@@ -32,13 +32,13 @@ export function NotificationBell() {
         aria-label="Notifications"
         aria-expanded={open}
         onClick={handleToggle}
-        className="relative px-2"
+        className="relative px-2.5"
       >
         <Bell className="size-5" aria-hidden="true" />
         {badge ? (
           <span
             data-testid="notification-badge"
-            className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-danger text-white text-xs font-medium"
+            className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-danger text-white text-xs font-medium tabular-nums"
           >
             {badge}
           </span>

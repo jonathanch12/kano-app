@@ -33,15 +33,15 @@ export function InviteJoinCard({
   if (notFound || !info) {
     return (
       <div className="mx-auto w-full max-w-xl px-4 py-12 min-w-0">
-        <div className="bg-surface border border-line rounded-lg p-6 flex flex-col gap-4">
-          <h1 className="text-xl font-semibold text-ink">Invitation not found</h1>
+        <div className="river-glass-strong animate-paddle-enter rounded-[32px] p-7 flex flex-col gap-4">
+          <h1 className="font-display text-2xl font-normal text-ink">Invitation not found</h1>
           <p className="text-sm text-ink-muted">
             This invitation link is invalid, expired, or has been replaced.
           </p>
           <div>
             <Link
               href="/"
-              className="inline-flex items-center min-h-[44px] text-sm font-medium text-primary-600 hover:text-primary-700 hover:underline"
+              className="inline-flex items-center min-h-[44px] text-sm font-medium text-cedar hover:underline"
             >
               Back to dashboard
             </Link>
@@ -75,10 +75,10 @@ export function InviteJoinCard({
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-12 min-w-0">
-      <div className="bg-surface border border-line rounded-lg p-6 flex flex-col gap-4">
+      <div className="river-glass-strong animate-paddle-enter rounded-[32px] p-7 flex flex-col gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-ink-muted">Board invitation</p>
-          <h1 className="text-xl font-semibold text-ink break-words mt-1">{info.board_name}</h1>
+          <p className="text-xs font-medium uppercase tracking-wider text-cedar">Board invitation</p>
+          <h1 className="font-display text-2xl font-normal text-ink break-words mt-1">{info.board_name}</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +94,7 @@ export function InviteJoinCard({
             <div className="flex flex-col gap-2 sm:flex-row">
               <Link
                 href={`/boards/${info.board_id}`}
-                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-4 rounded-md bg-primary-500 text-white text-sm font-medium hover:bg-primary-600"
+                className="material-grain inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-5 rounded-full bg-primary-500 text-white text-sm font-medium shadow-rest hover:bg-primary-600 transition-colors duration-200"
               >
                 Open board
               </Link>

@@ -3288,62 +3288,62 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
 
 **V17 revision (requirements V17, design V17, frontend only).** V17 refines the visual look and UI of `web/` based on `guidelines/kano_design_style_guide.md` (Requirements 52 to 55, amended Requirements 18.21 and 38.20, design D34 to D38 and B31 to B35, Properties 95 to 98) while preserving 100% of existing functionality and making **zero changes to `app/` (backend), database migrations, or API contracts**. All tasks 1 to 86, their checkboxes, and waves 0 to 167 stay untouched as history. Every V17 task reads `guidelines/frontend.md` and `guidelines/kano_design_style_guide.md` first (read-only: never modify `guidelines/`), keeps every file under `web/` at or below 300 lines (Requirement 30.6), uses one React component per file (G-FE-03), writes complete static Tailwind class strings (G-FE-15), uses zero `dangerouslySetInnerHTML` (G-FE-20), and preserves 44 px tap targets and 375–1920 px responsiveness.
 
-- [ ] 87. Phase 50 (V17): Design tokens, typography, and theme foundation (frontend only)
-  - [ ] 87.1 Update `web/app/globals.css` with V17 tokens, three Environment_Moods, River_Glass surfaces, and motion curves
+- [x] 87. Phase 50 (V17): Design tokens, typography, and theme foundation (frontend only)
+  - [x] 87.1 Update `web/app/globals.css` with V17 tokens, three Environment_Moods, River_Glass surfaces, and motion curves
     - Define `:root, [data-theme="morning"]`, `[data-theme="pine"]`, and `[data-theme="dusk"]` CSS custom property blocks matching `guidelines/kano_design_style_guide.md` (`--bg-base`, `--surface-glass`, `--surface-glass-strong`, `--surface-border`, `--surface-highlight`, `--ink-primary`, `--ink-secondary`, `--ink-muted`, `--accent-cedar`, `--accent-cedar-soft`, `--accent-moss`, `--accent-amber`, `--shadow-rest`, `--shadow-buoy`, `--pill-active-bg`, `--pill-active-text`)
     - Map existing Tailwind `@theme` semantic tokens (`canvas`, `surface`, `sunken`, `line`, `line-strong`, `field`, `ink`, `ink-muted`, `ink-subtle`, `primary-*`, `success*`, `warning*`, `danger*`, and all 8 `label-*` color pairs) to theme-aware CSS variables achieving >= 4.5:1 contrast in all three moods (including Dusk Paddle dark mode)
     - Add V17 radii (`rounded-full`, `rounded-3xl`, `rounded-[32px]`), `.font-display`, `.tabular-nums`, `.river-glass`, `.river-glass-strong`, `.material-grain`, Paddle Stroke / Drift / Buoy Settle motion curves and keyframes, and `@media (prefers-reduced-motion: reduce)` overrides; keep `@source "../components";`, `@source "../hooks";`, and `@source "../lib";`
     - _Requirements: 52.1, 52.2, 52.4, 52.5, 52.8, 53.3, 53.6_
     - _Design: D34, B31_
 
-  - [ ] 87.2 Load `Fraunces` and `Plus Jakarta Sans` in `web/app/layout.tsx`
+  - [x] 87.2 Load `Fraunces` and `Plus Jakarta Sans` in `web/app/layout.tsx`
     - Replace `Inter` with `Fraunces` (weights `300`, `400`, normal & italic, `--font-fraunces`) and `Plus_Jakarta_Sans` (weights `400`, `500`, `600`, `700`, `--font-jakarta`) via `next/font/google`
     - Attach both font variables and `data-theme="morning"` on `<html>`, wrap children in `ThemeProvider`, and place `Header`, `main`, and `Footer` in a `relative z-10` layer without altering `AuthProvider` or cookie reading
     - _Requirements: 52.2, 52.3, 52.7_
     - _Design: D35, B31_
     - Depends on: 87.1, 87.3
 
-  - [ ] 87.3 Create pure theme helpers (`web/lib/theme.ts`) and `ThemeProvider` (`web/components/shared/ThemeProvider.tsx`)
+  - [x] 87.3 Create pure theme helpers (`web/lib/theme.ts`) and `ThemeProvider` (`web/components/shared/ThemeProvider.tsx`)
     - `web/lib/theme.ts`: export `EnvironmentMood`, `ENVIRONMENT_MOODS`, `DEFAULT_MOOD`, `THEME_STORAGE_KEY`, `MOOD_META`, `parseMood`, `readStoredMood`, and `writeStoredMood` (with `try/catch` fallback to `"morning"` when `localStorage` is unavailable)
     - `web/components/shared/ThemeProvider.tsx`: `'use client'` provider managing `mood` state, syncing `document.documentElement.dataset.theme` and `localStorage`, exporting `ThemeProvider` and `useTheme`; zero `fetch` calls and zero cookie writes
     - _Requirements: 52.2, 52.7_
     - _Design: D36, B32_
 
-  - [ ] 87.4 Create `MoodSwitcher` (`web/components/shared/MoodSwitcher.tsx`)
+  - [x] 87.4 Create `MoodSwitcher` (`web/components/shared/MoodSwitcher.tsx`)
     - Accessible pill segmented control (`role="radiogroup"`, `aria-label="Environment mood"`) switching between Morning Mist (`morning`), Riverbank Pine (`pine`), and Dusk Paddle (`dusk`) with `min-h-[44px] min-w-[44px]` tap targets, active pill styling (`--pill-active-bg` / `--pill-active-text`), and compact responsive labels that never cause horizontal overflow at 375 px
     - _Requirements: 52.6, 54.8, 27.1, 27.6_
     - _Design: D36, B32_
     - Depends on: 87.3
 
-- [ ] 88. Phase 51 (V17): Ambient water canvas and buoyant drag physics (frontend only)
-  - [ ] 88.1 Create `AmbientWaterCanvas` (`web/components/shared/AmbientWaterCanvas.tsx`) and mount it in `web/app/layout.tsx`
+- [x] 88. Phase 51 (V17): Ambient water canvas and buoyant drag physics (frontend only)
+  - [x] 88.1 Create `AmbientWaterCanvas` (`web/components/shared/AmbientWaterCanvas.tsx`) and mount it in `web/app/layout.tsx`
     - Full-viewport `<canvas aria-hidden="true" className="fixed inset-0 z-0 h-full w-full pointer-events-none" />` drawing gentle flowing sine-wave current lines, drifting radial caustic light patches, and concentric click ripples tinted to the active Environment_Mood
     - Respect `prefers-reduced-motion: reduce` (render at most a static calm frame with no `requestAnimationFrame` loop or ripples); clean up animation frame, resize listener, and passive pointer listener on unmount
     - _Requirements: 53.1, 53.2, 53.6_
     - _Design: D37, B33_
     - Depends on: 87.2, 87.3
 
-  - [ ] 88.2 Create pure buoyant drag physics helper (`web/lib/dragPhysics.ts`)
+  - [x] 88.2 Create pure buoyant drag physics helper (`web/lib/dragPhysics.ts`)
     - Export `MAX_TILT_DEG = 10`, `VELOCITY_TILT_FACTOR = 0.75`, `clampDragTilt(vx: number): number` (clamps `vx * 0.75` to `[-10, 10]`, returns `0` for non-finite inputs), and `shouldAnimateDrag(reducedMotion: boolean): boolean`
     - _Requirements: 53.4, 53.6_
     - _Design: D38, B34_
 
-- [ ] 89. Phase 52 (V17): Visual refinement of shared primitives and global shell (frontend only)
-  - [ ] 89.1 Restyle shared primitives in `web/components/shared/`
+- [x] 89. Phase 52 (V17): Visual refinement of shared primitives and global shell (frontend only)
+  - [x] 89.1 Restyle shared primitives in `web/components/shared/`
     - Update `BaseButton.tsx` (pill `rounded-full`, warm Cedar/Deep Current primary with `.material-grain`, River_Glass secondary, harmonized destructive, ghost; keep exact 4 variants, disabled semantics, and 44 px min tap targets), `BaseBadge.tsx` & `StatusBadge.tsx` (theme-aware pills with `tabular-nums`), `KanoMark.tsx` (warm Cedar Hull badge with matte grain), `BaseModal.tsx` (`river-glass-strong rounded-[32px]` with Paddle Stroke transition; keep portal, focus trap, Escape/backdrop close, and mobile viewport fit), `ConfirmDialog.tsx`, and `ErrorPanel.tsx`
     - _Requirements: 54.1, 54.8, 18.1 to 18.12, 27.4 to 27.6_
     - _Design: B35 (Shared primitives)_
     - Depends on: 87.1
 
-  - [ ] 89.2 Restyle `Header`, `Footer`, `UserMenu`, `NotificationBell`, and `Toaster`
+  - [x] 89.2 Restyle `Header`, `Footer`, `UserMenu`, `NotificationBell`, and `Toaster`
     - Update `web/components/Header.tsx` (translucent `river-glass` bar, `Fraunces` brand wordmark, integrate `MoodSwitcher`, preserve single `"Kano"` logo link via `logoTarget` and auth-gated nav), `web/components/Footer.tsx` (`river-glass` bar, `Fraunces` wordmark, preserve attribution text, GitHub/LinkedIn `target="_blank" rel="noopener noreferrer"`, and 44 px links), `UserMenu.tsx`, `NotificationBell.tsx` (`tabular-nums` badge), and `Toaster` styling in `layout.tsx`
     - Supersedes the V8/V9 flat-surface styling of tasks 34.x and 40.x (they stay as history)
     - _Requirements: 54.2, 54.8, 18.13 to 18.21, 27.11, 27.12_
     - _Design: B35 (Global shell)_
     - Depends on: 87.4, 89.1
 
-- [ ] 90. Phase 53 (V17): Visual refinement of Welcome, Auth, Profile, and Invite pages (frontend only)
-  - [ ] 90.1 Restyle the Welcome page (`web/components/welcome/*`)
+- [x] 90. Phase 53 (V17): Visual refinement of Welcome, Auth, Profile, and Invite pages (frontend only)
+  - [x] 90.1 Restyle the Welcome page (`web/components/welcome/*`)
     - Apply `Fraunces` light/italic display hero typography, gentle Drift eyebrow badge, `river-glass rounded-3xl` feature cards, `river-glass-strong` decorative board preview with buoyant dragged preview Card (`shadow-buoy` + cedar border), and `river-glass rounded-[32px]` bottom CTA panel
     - Preserve exact section order, `WELCOME_COPY`/`FEATURES` text, 5 navigation actions, `aria-hidden` preview + `tabindex="-1"` scroller, zero API calls, and Property 60 (`findForbiddenClaims`)
     - Supersedes the V8 flat-surface styling of task 35.x (stays as history)
@@ -3351,33 +3351,33 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: B35 (Welcome page)_
     - Depends on: 89.1, 89.2
 
-  - [ ] 90.2 Restyle `/login`, `/register`, `/profile`, and `/invite/[token]`
+  - [x] 90.2 Restyle `/login`, `/register`, `/profile`, and `/invite/[token]`
     - Update page wrappers and `LoginForm.tsx`, `RegisterForm.tsx`, `ProfileForm.tsx`, and `InviteJoinCard.tsx` with centered `river-glass-strong rounded-[32px]` cards, `Fraunces` headings, refined tactile form inputs with cedar/amber focus rings, and zero functional changes to validation, `next` redirects, read-only email, password change, or invite join/404 states
     - _Requirements: 54.4, 54.8, 19.1 to 19.12, 26.1 to 26.8, 37.18 to 37.20_
     - _Design: B35 (Auth, Profile, Invite)_
     - Depends on: 89.1, 89.2
 
-- [ ] 91. Phase 54 (V17): Visual refinement of Dashboard, Board Detail, Kanban, and Modals (frontend only)
-  - [ ] 91.1 Restyle Dashboard (`web/app/(boards)/page.tsx`, `BoardList.tsx`, `CreateBoardModal.tsx`)
+- [x] 91. Phase 54 (V17): Visual refinement of Dashboard, Board Detail, Kanban, and Modals (frontend only)
+  - [x] 91.1 Restyle Dashboard (`web/app/(boards)/page.tsx`, `BoardList.tsx`, `CreateBoardModal.tsx`)
     - Apply `Fraunces` page heading, buoyant `river-glass rounded-3xl` board cards with subtle hover lift (`-translate-y-1`, `shadow-buoy`), and `tabular-nums` member/card counts; preserve single `<Link>` per board card, `formatCount`, `Board_Patches`, and empty/error retry states
     - _Requirements: 54.5, 20.1 to 20.10, 47.11 to 47.13_
     - _Design: B35 (Dashboard)_
     - Depends on: 89.1, 89.2
 
-  - [ ] 91.2 Restyle Board Detail shell, toolbar, search, members, invite links, and analytics
+  - [x] 91.2 Restyle Board Detail shell, toolbar, search, members, invite links, and analytics
     - Update `BoardView.tsx`, `BoardToolbar.tsx`, `CardSearchInput.tsx`, `MemberPanel.tsx`, `MemberList.tsx`, `AddMemberForm.tsx`, `RoleSelect.tsx`, `InviteLinksPanel.tsx`, `InviteLinkRow.tsx`, `AnalyticsView.tsx`, `BoardAccessMessage.tsx`, `RenameBoardModal.tsx`, and `DeleteBoardControl.tsx` with River_Glass surfaces, `Fraunces` board title, `tabular-nums` analytics numbers, and a single themed `1px` `role="separator"` between toolbar and columns; keep `BoardView.tsx` at or below 300 lines and preserve all `can(role, action)` gating and deep-link behavior
     - _Requirements: 54.6, 54.8, 21.1 to 21.32, 37.15 to 37.17, 43.13 to 43.15, 45.1 to 45.14_
     - _Design: B35 (Board & Kanban)_
     - Depends on: 89.1, 89.2
 
-  - [ ] 91.3 Restyle Kanban columns/cards and layer buoyant drag-and-drop visuals
+  - [x] 91.3 Restyle Kanban columns/cards and layer buoyant drag-and-drop visuals
     - Update `KanbanColumn.tsx`, `ColumnHeader.tsx`, `AddColumnForm.tsx`, `CardItem.tsx`, `CardMetaRow.tsx`, `AddCardForm.tsx`, and `AssigneeAvatarStack.tsx` with `river-glass rounded-3xl` columns and cards, `tabular-nums` checklist/link/date metadata, subtle hover buoyancy, and cedar drop-zone halo
     - Layer buoyant drag visuals (grab scale `1.035`, `-4px` lift, `--shadow-buoy`, `--accent-cedar` border, `clampDragTilt(vx)` velocity tilt when reduced motion is off, soft wake rings, and Buoy Settle release transition) over `useDragAndDrop.ts` without modifying FLOAT ordering (`lib/order.ts`), optimistic update timing, error revert, touch 300 ms long-press/panning, or guest drag disabling
     - _Requirements: 53.4, 53.5, 53.6, 54.6, 22.1 to 22.19, 27.3, 27.8_
     - _Design: D38, B34, B35 (Board & Kanban)_
     - Depends on: 88.2, 89.1, 89.2
 
-  - [ ] 91.4 Restyle CardDetailModal, checklists, links, comments, notifications, and My Tasks
+  - [x] 91.4 Restyle CardDetailModal, checklists, links, comments, notifications, and My Tasks
     - Update `CardDetailModal.tsx`, `CardDetailForm.tsx`, `StatusSelect.tsx`, `AssigneeMultiSelect.tsx`, `ChecklistSection.tsx`, `ChecklistItemRow.tsx`, `AddChecklistForm.tsx`, `LinksSection.tsx`, `LinkRow.tsx`, `LinkForm.tsx`, `CommentList.tsx`, `CommentItem.tsx`, `CommentForm.tsx`, `NotificationList.tsx`, and `MyTasksList.tsx` with `river-glass` / `river-glass-strong` surfaces, organic radii, `Fraunces` section titles, and `tabular-nums` timestamps/progress; preserve all API calls, optimistic checklist toggles, comment ownership rules, overdue list, and Notification Card_Deep_Link navigation
     - _Requirements: 54.7, 54.8, 23.1 to 23.25, 24.1 to 24.12, 25.1 to 25.8, 40.10 to 40.15, 41.12 to 41.17, 42.11 to 42.16_
     - _Design: B35 (Card Modal, Notifications, My Tasks)_

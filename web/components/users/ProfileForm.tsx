@@ -13,7 +13,7 @@ import type { ProfileUpdate, User } from "@/lib/types";
 import { validateName, validatePasswordSection } from "@/lib/validation";
 
 const INPUT_CLASSES =
-  "w-full min-h-[44px] rounded-md border border-field bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle";
+  "w-full min-h-[44px] rounded-2xl border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-cedar focus-visible:border-cedar transition-colors duration-200";
 
 /** Profile settings form for updating name and optionally changing password (fixed email). */
 export function ProfileForm() {
@@ -90,10 +90,10 @@ export function ProfileForm() {
         void handleSubmit(e);
       }}
       noValidate
-      className="bg-surface border border-line rounded-lg p-6 w-full max-w-xl mx-auto flex flex-col gap-4"
+      className="river-glass-strong animate-paddle-enter rounded-[32px] p-7 w-full max-w-xl mx-auto flex flex-col gap-5"
     >
       <div>
-        <h1 className="text-xl font-semibold text-ink">Profile</h1>
+        <h1 className="font-display text-2xl font-normal text-ink">Profile</h1>
         <p className="text-sm text-ink-muted mt-1">
           Update your display name or change your password.
         </p>

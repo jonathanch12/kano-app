@@ -45,7 +45,7 @@ export function AssigneeMultiSelect({
             return (
               <li
                 key={id}
-                className="inline-flex items-center gap-1 rounded-full bg-primary-50 text-primary-700 border border-line pl-3 pr-1 py-0.5 text-xs font-medium"
+                className="inline-flex items-center gap-1 rounded-full bg-cedar-soft text-ink border border-cedar/25 pl-3 pr-1 py-0.5 text-xs font-medium"
               >
                 <span className="truncate max-w-[160px]">{name}</span>
                 <BaseButton
@@ -70,7 +70,7 @@ export function AssigneeMultiSelect({
         </p>
       ) : null}
 
-      <div className="max-h-40 overflow-y-auto rounded-md border border-field bg-surface p-2 flex flex-col gap-1">
+      <div className="max-h-40 overflow-y-auto rounded-2xl border border-line-strong bg-surface p-2 flex flex-col gap-1">
         {options.map((member) => {
           const isChecked = selected.includes(member.user_id);
           const inputId = `${idPrefix}-assignee-${member.user_id}`;
@@ -78,7 +78,7 @@ export function AssigneeMultiSelect({
             <label
               key={member.user_id}
               htmlFor={inputId}
-              className="flex items-center gap-2 min-h-[36px] px-2 py-1 rounded-sm text-sm text-ink hover:bg-sunken cursor-pointer"
+              className="flex items-center gap-2 min-h-[36px] px-2.5 py-1 rounded-xl text-sm text-ink hover:bg-sunken cursor-pointer transition-colors duration-150"
             >
               <input
                 id={inputId}
@@ -86,7 +86,7 @@ export function AssigneeMultiSelect({
                 checked={isChecked}
                 disabled={atLimit && !isChecked}
                 onChange={() => onChange(toggleAssignee(selected, member.user_id))}
-                className="h-4 w-4 rounded-sm border border-field text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed"
+                className="h-4 w-4 rounded-sm border border-line-strong accent-[var(--accent-cedar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cedar disabled:cursor-not-allowed"
               />
               <span className="truncate">{member.name}</span>
             </label>

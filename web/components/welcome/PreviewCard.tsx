@@ -28,18 +28,18 @@ interface PreviewCardProps {
 /** Decorative sample card rendered inside the welcome board preview. */
 export function PreviewCard({ card }: PreviewCardProps) {
   const cardClasses = card.isDragged
-    ? "bg-surface border border-primary-200 rounded-md p-3 flex flex-col gap-2 rotate-2 shadow-overlay"
-    : "bg-surface border border-line rounded-md p-3 flex flex-col gap-2";
+    ? "river-glass-strong border-cedar rounded-3xl p-3.5 flex flex-col gap-2 rotate-2 scale-[1.02] shadow-overlay"
+    : "river-glass rounded-3xl p-3.5 flex flex-col gap-2";
 
   return (
     <>
       <div className={cardClasses}>
         {card.labels.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1.5">
             {card.labels.map((label) => (
               <span
                 key={label.text}
-                className={`inline-flex items-center h-5 px-2 rounded-sm text-xs font-medium ${LABEL_COLOR_CLASSES[label.color]}`}
+                className={`inline-flex items-center h-5 px-2.5 rounded-full text-xs font-medium ${LABEL_COLOR_CLASSES[label.color]}`}
               >
                 {label.text}
               </span>
@@ -64,7 +64,7 @@ export function PreviewCard({ card }: PreviewCardProps) {
       </div>
 
       {card.showPlaceholderAfter ? (
-        <div className="h-16 rounded-md border-2 border-dashed border-primary-200 bg-primary-50" />
+        <div className="h-16 rounded-3xl border-2 border-dashed border-cedar/40 bg-cedar-soft" />
       ) : null}
     </>
   );

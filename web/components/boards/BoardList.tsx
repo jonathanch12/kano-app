@@ -30,7 +30,7 @@ export function BoardList({ initialBoards, initialError = null }: BoardListProps
   if (initialError) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-8">
-        <h1 className="text-xl font-semibold text-ink mb-4">Your boards</h1>
+        <h1 className="font-display text-2xl font-normal text-ink mb-4">Your boards</h1>
         <ErrorPanel message={initialError} onRetry={() => router.refresh()} />
       </div>
     );
@@ -38,8 +38,8 @@ export function BoardList({ initialBoards, initialError = null }: BoardListProps
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h1 className="text-xl font-semibold text-ink">Your boards</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
+        <h1 className="font-display text-2xl md:text-3xl font-normal text-ink">Your boards</h1>
         <BaseButton onClick={() => setCreateOpen(true)}>
           <Plus className="size-4" aria-hidden="true" />
           <span>Create board</span>
@@ -47,31 +47,31 @@ export function BoardList({ initialBoards, initialError = null }: BoardListProps
       </div>
 
       {shown.length === 0 ? (
-        <div className="bg-surface border border-line rounded-lg p-12 text-center flex flex-col items-center gap-3">
-          <LayoutGrid className="size-12 text-ink-subtle" aria-hidden="true" />
-          <h2 className="text-base font-semibold text-ink">No boards yet</h2>
+        <div className="river-glass-strong rounded-[32px] p-12 text-center flex flex-col items-center gap-3">
+          <LayoutGrid className="size-12 text-cedar" aria-hidden="true" />
+          <h2 className="font-display text-xl font-normal text-ink">No boards yet</h2>
           <p className="text-sm text-ink-muted">
             Create your first board to start organizing tasks.
           </p>
           <BaseButton onClick={() => setCreateOpen(true)}>Create board</BaseButton>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {shown.map((board) => (
             <li key={board.board_id} className="min-w-0">
               <Link
                 href={`/boards/${board.board_id}`}
-                className="block bg-surface border border-line rounded-md p-4 hover:border-line-strong transition-colors duration-150 min-h-[44px]"
+                className="river-glass block rounded-3xl p-5 hover:-translate-y-1 hover:shadow-buoy hover:border-cedar/40 transition-all duration-300 min-h-[44px]"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-base font-semibold text-ink break-words min-w-0">
+                  <span className="font-display text-lg font-normal text-ink break-words min-w-0">
                     {board.name}
                   </span>
                   <BaseBadge variant={ROLE_VARIANT[board.my_role]}>
                     {board.my_role}
                   </BaseBadge>
                 </div>
-                <p className="mt-1 text-xs text-ink-muted flex flex-wrap items-center gap-1.5">
+                <p className="mt-2.5 text-xs text-ink-muted tabular-nums flex flex-wrap items-center gap-1.5">
                   <span>{formatCount(board.member_count, "member")}</span>
                   <span aria-hidden="true">·</span>
                   <span>{formatCount(board.card_count, "card")}</span>

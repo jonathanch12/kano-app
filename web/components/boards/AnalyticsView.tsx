@@ -55,41 +55,41 @@ export function AnalyticsView({ open, onClose, boardId }: AnalyticsViewProps) {
       {loading ? (
         <p className="text-sm text-ink-muted py-4">Loading analytics...</p>
       ) : error ? (
-        <div role="alert" className="rounded-md bg-danger-soft text-danger-ink p-3 text-sm">
+        <div role="alert" className="rounded-2xl bg-danger-soft text-danger-ink p-3.5 text-sm">
           {error}
         </div>
       ) : data ? (
         <div className="flex flex-col gap-6">
-          <div className="rounded-md border border-line bg-sunken p-4">
+          <div className="river-glass rounded-3xl p-5">
             <p className="text-xs font-medium text-ink-muted">Completed this week</p>
-            <p className="text-2xl font-semibold text-ink mt-1">{data.completed_this_week}</p>
+            <p className="font-display text-3xl font-normal text-ink mt-1 tabular-nums">{data.completed_this_week}</p>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-ink mb-2">Cards per column</h3>
+            <h3 className="font-display text-base font-normal text-ink mb-2.5">Cards per column</h3>
             <ul className="flex flex-col gap-2">
               {data.cards_per_column.map((col) => (
                 <li
                   key={col.column_id}
-                  className="flex items-center justify-between rounded-md border border-line px-3 py-2 text-sm"
+                  className="river-glass flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm"
                 >
                   <span className="text-ink">{col.name}</span>
-                  <span className="font-semibold text-ink">{col.count}</span>
+                  <span className="font-semibold text-ink tabular-nums">{col.count}</span>
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-ink mb-2">Member activity</h3>
+            <h3 className="font-display text-base font-normal text-ink mb-2.5">Member activity</h3>
             <ul className="flex flex-col gap-2">
               {data.member_activity.map((member) => (
                 <li
                   key={member.user_id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line px-3 py-2 text-sm"
+                  className="river-glass flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm"
                 >
                   <span className="font-medium text-ink">{member.name}</span>
-                  <span className="text-xs text-ink-muted">
+                  <span className="text-xs text-ink-muted tabular-nums">
                     {member.assigned_cards} assigned · {member.comments} comments
                   </span>
                 </li>

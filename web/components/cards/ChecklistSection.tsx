@@ -36,9 +36,9 @@ export function ChecklistSection({
   return (
     <section aria-label="Checklist" className="border-t border-line pt-4 mt-6">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="text-base font-semibold text-ink">Checklist</h3>
+        <h3 className="font-display text-base font-normal text-ink">Checklist</h3>
         {totalCount > 0 ? (
-          <span className="text-xs text-ink-muted">{`${doneCount}/${totalCount}`}</span>
+          <span className="text-xs text-ink-muted tabular-nums">{`${doneCount}/${totalCount}`}</span>
         ) : null}
       </div>
 
@@ -46,8 +46,8 @@ export function ChecklistSection({
         <div className="h-2 rounded-full bg-sunken overflow-hidden mb-3">
           <div
             className={cn(
-              "h-2 rounded-full",
-              pct === 100 ? "bg-success" : "bg-primary-500"
+              "h-2 rounded-full transition-all duration-300",
+              pct === 100 ? "bg-success" : "bg-cedar"
             )}
             style={{ width: `${pct}%` }}
           />

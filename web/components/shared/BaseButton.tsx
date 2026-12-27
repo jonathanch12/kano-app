@@ -11,20 +11,20 @@ export interface BaseButtonProps
 }
 
 const BASE_CLASSES =
-  "inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-md text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cedar disabled:cursor-not-allowed";
 
 const VARIANT_CLASSES: Record<BaseButtonVariant, string> = {
   primary:
-    "bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 disabled:bg-sunken disabled:text-ink-subtle",
+    "material-grain bg-primary-500 text-white shadow-rest hover:bg-primary-600 hover:-translate-y-0.5 active:translate-y-0 active:bg-primary-700 disabled:bg-sunken disabled:text-ink-subtle disabled:shadow-none disabled:hover:translate-y-0",
   secondary:
-    "bg-surface text-ink border border-line-strong hover:bg-sunken active:bg-line disabled:bg-sunken disabled:text-ink-subtle disabled:border-line",
+    "river-glass text-ink hover:bg-surface hover:-translate-y-0.5 active:translate-y-0 disabled:bg-sunken disabled:text-ink-subtle disabled:shadow-none disabled:hover:translate-y-0",
   destructive:
-    "bg-danger text-white hover:bg-danger-hover active:bg-danger-ink disabled:bg-sunken disabled:text-ink-subtle",
+    "material-grain bg-danger text-white shadow-rest hover:bg-danger-hover hover:-translate-y-0.5 active:translate-y-0 active:bg-danger-ink disabled:bg-sunken disabled:text-ink-subtle disabled:shadow-none disabled:hover:translate-y-0",
   ghost:
     "bg-transparent text-ink-muted hover:bg-sunken hover:text-ink active:bg-line disabled:text-ink-subtle disabled:hover:bg-transparent",
 };
 
-/** Shared button primitive enforcing Kano tokens, 44 px tap target, and disabled semantics. */
+/** Shared button primitive enforcing Kano V17 tokens, 44 px tap target, and disabled semantics. */
 export function BaseButton({
   variant = "primary",
   disabled = false,

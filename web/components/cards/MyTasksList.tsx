@@ -29,7 +29,7 @@ export function MyTasksList({ initialCards, initialError = null }: MyTasksListPr
   if (initialError) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <h1 className="text-xl font-semibold text-ink mb-4">My Tasks</h1>
+        <h1 className="font-display text-2xl font-normal text-ink mb-4">My Tasks</h1>
         <ErrorPanel message={initialError} onRetry={() => router.refresh()} />
       </div>
     );
@@ -39,12 +39,12 @@ export function MyTasksList({ initialCards, initialError = null }: MyTasksListPr
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 min-w-0">
-      <h1 className="text-xl font-semibold text-ink mb-6">My Tasks</h1>
+      <h1 className="font-display text-2xl md:text-3xl font-normal text-ink mb-6">My Tasks</h1>
 
       {groups.length === 0 ? (
-        <div className="bg-surface border border-line rounded-lg p-12 text-center flex flex-col items-center gap-3">
-          <CheckSquare className="size-12 text-ink-subtle" aria-hidden="true" />
-          <h2 className="text-base font-semibold text-ink">No tasks assigned</h2>
+        <div className="river-glass-strong rounded-[32px] p-12 text-center flex flex-col items-center gap-3">
+          <CheckSquare className="size-12 text-cedar" aria-hidden="true" />
+          <h2 className="font-display text-xl font-normal text-ink">No tasks assigned</h2>
           <p className="text-sm text-ink-muted">
             Cards assigned to you across your boards will appear here.
           </p>
@@ -55,32 +55,32 @@ export function MyTasksList({ initialCards, initialError = null }: MyTasksListPr
             <section
               key={group.board_id}
               aria-label={group.board_name}
-              className="bg-surface border border-line rounded-lg p-4"
+              className="river-glass-strong rounded-3xl p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line mb-3">
-                <h2 className="text-base font-semibold text-ink">{group.board_name}</h2>
+                <h2 className="font-display text-lg font-normal text-ink">{group.board_name}</h2>
                 <Link
                   href={`/boards/${group.board_id}`}
-                  className="inline-flex items-center min-h-[44px] px-2 text-sm font-medium text-primary-600 hover:text-primary-700 hover:underline"
+                  className="inline-flex items-center min-h-[44px] px-3 rounded-full text-sm font-medium text-cedar hover:bg-cedar-soft transition-colors duration-200"
                 >
                   Open board
                 </Link>
               </div>
 
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-2.5">
                 {group.cards.map((card) => (
                   <li
                     key={card.card_id}
-                    className="rounded-md border border-line p-3 flex flex-wrap items-center justify-between gap-2"
+                    className="river-glass rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 hover:border-cedar/40 transition-colors duration-200"
                   >
                     <div className="min-w-0">
                       <Link
                         href={`/boards/${card.board_id}?card=${encodeURIComponent(card.card_id)}`}
-                        className="text-sm font-medium text-ink hover:text-primary-600 hover:underline break-words"
+                        className="text-sm font-medium text-ink hover:text-cedar hover:underline break-words"
                       >
                         {card.title}
                       </Link>
-                      <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-ink-muted">
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-ink-muted tabular-nums">
                         <BaseBadge variant="gray">{card.column_name}</BaseBadge>
                         <StatusBadge status={card.status} />
                         <span className="inline-flex items-center gap-1">

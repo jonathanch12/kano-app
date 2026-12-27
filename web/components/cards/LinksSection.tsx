@@ -89,7 +89,7 @@ export function LinksSection({
 
   return (
     <section aria-label="Workspace links" className="border-t border-line pt-4 mt-6">
-      <h3 className="text-base font-semibold text-ink mb-3">Workspace links</h3>
+      <h3 className="font-display text-base font-normal text-ink mb-3">Workspace links</h3>
 
       {loading ? (
         <p className="text-sm text-ink-muted">Loading workspace links...</p>

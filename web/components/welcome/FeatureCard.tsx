@@ -17,15 +17,15 @@ export function FeatureCard({ feature }: FeatureCardProps) {
   const Icon = FEATURE_ICONS[feature.icon];
 
   return (
-    <div className="bg-surface border border-line rounded-lg p-6 flex flex-col gap-3 min-w-0">
+    <div className="river-glass rounded-3xl p-6 flex flex-col gap-3 min-w-0 hover:-translate-y-1">
       <div
         aria-hidden="true"
-        className="size-10 rounded-md bg-primary-50 text-primary-600 inline-flex items-center justify-center shrink-0"
+        className="size-11 rounded-2xl bg-cedar-soft text-cedar inline-flex items-center justify-center shrink-0"
       >
         <Icon className="size-5" strokeWidth={1.75} />
       </div>
-      <h3 className="text-base font-semibold text-ink">{feature.title}</h3>
-      <p className="text-sm text-ink-muted max-w-prose">{feature.description}</p>
+      <h3 className="font-display text-lg font-normal text-ink">{feature.title}</h3>
+      <p className="text-sm text-ink-muted max-w-prose leading-relaxed">{feature.description}</p>
     </div>
   );
 }

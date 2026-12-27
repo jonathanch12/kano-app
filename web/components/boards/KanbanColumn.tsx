@@ -47,8 +47,8 @@ export function KanbanColumn({
       onDragOver={allowEditCards ? onDragOver : undefined}
       onDrop={allowEditCards && onDrop ? (e) => onDrop(e, column.column_id) : undefined}
       className={cn(
-        "w-72 min-w-[240px] shrink-0 rounded-lg bg-sunken p-2 flex flex-col gap-2",
-        isDragTarget && "outline-2 outline-dashed outline-primary-200"
+        "river-glass w-72 min-w-[240px] shrink-0 rounded-3xl p-3 flex flex-col gap-2.5",
+        isDragTarget && "outline-2 outline-dashed outline-cedar bg-cedar-soft"
       )}
     >
       <ColumnHeader

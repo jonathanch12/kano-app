@@ -17,7 +17,7 @@ export interface BaseModalProps {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Accessible modal dialog rendered in a portal with focus trap and Escape/backdrop close. */
+/** Accessible River Glass modal dialog rendered in a portal with focus trap and Escape/backdrop close. */
 export function BaseModal({ open, onClose, title, className, children }: BaseModalProps) {
   const titleId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -82,7 +82,7 @@ export function BaseModal({ open, onClose, title, className, children }: BaseMod
   return createPortal(
     <div
       data-testid="modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-2 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 backdrop-blur-sm p-2 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -93,12 +93,12 @@ export function BaseModal({ open, onClose, title, className, children }: BaseMod
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
         className={cn(
-          "bg-surface rounded-lg border border-line shadow-overlay p-6 max-h-[100dvh] overflow-y-auto w-[calc(100vw-1rem)] max-w-lg focus:outline-none",
+          "river-glass-strong animate-paddle-enter rounded-[32px] p-6 max-h-[100dvh] overflow-y-auto w-[calc(100vw-1rem)] max-w-lg focus:outline-none",
           className
         )}
       >
-        <div className="sticky top-0 z-10 bg-surface flex items-center justify-between gap-2 pb-4 border-b border-line mb-4">
-          <h2 id={titleId} className="text-lg font-semibold text-ink">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 pb-4 border-b border-line mb-4 bg-[var(--surface-glass-strong)] backdrop-blur-md -mx-6 px-6 -mt-6 pt-6 rounded-t-[32px]">
+          <h2 id={titleId} className="font-display text-xl font-normal text-ink">
             {title}
           </h2>
           <BaseButton

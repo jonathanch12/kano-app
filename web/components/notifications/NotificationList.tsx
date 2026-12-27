@@ -40,10 +40,10 @@ export function NotificationList({
     <div
       role="region"
       aria-label="Notifications"
-      className="bg-surface rounded-lg border border-line shadow-overlay p-2 w-80 max-w-[calc(100vw-2rem)] max-h-96 overflow-y-auto"
+      className="river-glass-strong animate-paddle-enter rounded-3xl p-3 w-80 max-w-[calc(100vw-2rem)] max-h-96 overflow-y-auto"
     >
-      <div className="px-2 py-1.5 border-b border-line mb-1">
-        <h3 className="text-sm font-semibold text-ink">Notifications</h3>
+      <div className="px-2 py-1.5 border-b border-line mb-2">
+        <h3 className="font-display text-base font-normal text-ink">Notifications</h3>
       </div>
 
       {isEmpty ? (
@@ -73,8 +73,8 @@ export function NotificationList({
                 <li
                   key={item.notification_id}
                   data-unread={item.is_read ? "false" : "true"}
-                  className={`rounded-md p-2 border border-line text-sm transition-colors duration-150 ${
-                    item.is_read ? "bg-surface text-ink-muted" : "bg-primary-50 text-ink"
+                  className={`rounded-2xl p-2.5 border border-line text-sm transition-colors duration-200 ${
+                    item.is_read ? "bg-surface text-ink-muted" : "bg-cedar-soft border-cedar/30 text-ink"
                   }`}
                 >
                   <Link

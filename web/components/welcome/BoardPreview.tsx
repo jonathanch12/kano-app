@@ -5,7 +5,7 @@ import { PREVIEW_SAMPLE } from "@/lib/welcomeContent";
 export function BoardPreview() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 min-w-0">
-      <div className="bg-surface border border-line rounded-lg p-4 md:p-6 min-w-0">
+      <div className="river-glass-strong rounded-[32px] p-4 md:p-6 min-w-0">
         <div tabIndex={-1} className="overflow-x-auto min-w-0">
           <div
             aria-hidden="true"

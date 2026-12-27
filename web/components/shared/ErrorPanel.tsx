@@ -14,7 +14,7 @@ export function ErrorPanel({ message, onRetry }: ErrorPanelProps) {
   return (
     <div
       role="alert"
-      className="rounded-lg border border-line bg-danger-soft text-danger-ink p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+      className="river-glass rounded-3xl border border-danger/30 bg-danger-soft text-danger-ink p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
     >
       <div className="flex items-start gap-2 text-sm">
         <AlertCircle className="size-4 shrink-0 mt-0.5" aria-hidden="true" />

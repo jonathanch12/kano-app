@@ -53,12 +53,12 @@ export function BoardToolbar({
       <div className="flex flex-wrap items-center gap-3 min-w-0">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 min-h-[44px] min-w-[44px] px-2 rounded-md text-sm text-ink-muted hover:bg-sunken hover:text-ink"
+          className="inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-full text-sm font-medium text-ink-muted hover:bg-sunken hover:text-ink transition-colors duration-200"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           <span>Boards</span>
         </Link>
-        <h1 className="text-xl font-semibold text-ink break-words">{currentName}</h1>
+        <h1 className="font-display text-2xl font-normal text-ink break-words">{currentName}</h1>
         <BaseBadge variant={ROLE_VARIANT[role]}>{roleLabel}</BaseBadge>
       </div>
 

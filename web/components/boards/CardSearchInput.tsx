@@ -76,7 +76,7 @@ export function CardSearchInput({ boardId, onResults, onClear }: CardSearchInput
             }
           }}
           placeholder="Search cards..."
-          className="w-full min-h-[44px] rounded-md border border-field bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-subtle"
+          className="river-glass w-full min-h-[44px] rounded-full pl-9 pr-3.5 text-sm text-ink placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-cedar"
         />
       </div>
       {text ? (

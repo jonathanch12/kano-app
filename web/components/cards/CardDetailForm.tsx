@@ -32,7 +32,7 @@ export interface CardDetailFormProps {
 }
 
 const INPUT_CLASSES =
-  "w-full min-h-[44px] rounded-md border border-field bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle disabled:bg-sunken disabled:text-ink-subtle disabled:cursor-not-allowed";
+  "w-full min-h-[44px] rounded-2xl border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-cedar disabled:bg-sunken disabled:text-ink-subtle disabled:cursor-not-allowed transition-colors duration-200";
 
 /** Form fields and actions inside CardDetailModal, supporting editable and guest read-only modes. */
 export function CardDetailForm({
@@ -92,7 +92,7 @@ export function CardDetailForm({
           disabled={readOnly}
           onChange={(e) => onDescriptionChange(e.target.value)}
           rows={3}
-          className="w-full min-h-[80px] rounded-md border border-field bg-surface p-3 text-sm text-ink disabled:bg-sunken disabled:text-ink-subtle disabled:cursor-not-allowed"
+          className="w-full min-h-[80px] rounded-2xl border border-line-strong bg-surface p-3.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-cedar disabled:bg-sunken disabled:text-ink-subtle disabled:cursor-not-allowed transition-colors duration-200"
         />
       </div>
 
