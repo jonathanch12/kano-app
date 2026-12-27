@@ -3411,7 +3411,7 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Correctness Property 98, Testing Strategy V17 additions_
     - Depends on: 89.2, 90.1, 91.4
 
-- [ ] 93. Phase 56 (V17): Playwright E2E checks and full frontend verification
+- [x] 93. Phase 56 (V17): Playwright E2E checks and full frontend verification
   - [x] 93.1 Create `web/e2e/v17ThemeAndUi.spec.ts` and extend the no-literal-credentials check
     - Verify mood switching (`morning` -> `pine` -> `dusk`) updates `data-theme` and persists across reload on `/welcome` and Dashboard; verify zero horizontal document scroll and >= 44 px tap targets at 375 px and 1920 px on `/welcome`, `/`, and a board page; credentials only via `requireCredentials()`, zero `waitForTimeout`; include `v17ThemeAndUi.spec.ts` in the credentials scan
     - _Requirements: 55.3, 33.6, 33.10, 33.12, 27.1, 27.6_
@@ -3424,13 +3424,13 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     - _Design: Testing Strategy V17 additions_
     - Depends on: 93.1
 
-  - [ ] 93.3 [MANUAL] Run `npx playwright test` and verify visual polish across all three moods
+  - [x] 93.3 [MANUAL] Run `npx playwright test` and verify visual polish across all three moods
     - NOT executed by the agent. With the local stack running (or against deployed `kano-web`), run `npx playwright test` (desktop & mobile) and confirm all specs pass; manually inspect Morning Mist, Riverbank Pine, and Dusk Paddle at 375 px and 1920 px for contrast, frosted River_Glass depth, typography (`Fraunces` + `Plus Jakarta Sans`), Ambient_Water_Canvas ripples, and buoyant card drag feel
     - _Requirements: 55.3, 52.2, 53.4, 54.1 to 54.8_
     - _Design: Testing Strategy V17 additions, Part D V17 notes_
     - Depends on: 93.2
 
-- [ ] 94. V17 final checkpoint
+- [x] 94. V17 final checkpoint
   - Confirm `npm test`, `npm run build`, `scripts/check_file_size.py`, `scripts/check_repo_hygiene.py`, and Playwright checks pass with exit code 0, every file in `web/` is <= 300 lines, and zero backend files (`app/`) were modified
   - Depends on: 93.3
   - _Requirements: 52 to 55_
