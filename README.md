@@ -29,11 +29,11 @@ The project started from a written brief that described Kano's purpose, the per-
 
 ### How Kiro generated and iterated the specifications
 
-Kiro generated the requirements in EARS form, then a design document, and then a task plan, all in [`.kiro/specs/kano/`](.kiro/specs/kano/). Each requested change became a new version (V1 to V9 so far), recorded in [`CHANGELOG.md`](.kiro/specs/kano/CHANGELOG.md) with the text before and after, the reason, and the affected requirements, design sections, and tasks. Two workspace steering rules made this repeatable. One requires a version history for every revision. The other requires design and task updates and a consistency check after every change. Kiro executed the plan task by task, and a task is only checked off once its tests pass.
+Kiro generated the requirements in EARS form, then a design document, and then a task plan, all in [`.kiro/specs/kano/`](.kiro/specs/kano/). Each requested change became a new version (V1 to V17), recorded in [`CHANGELOG.md`](.kiro/specs/kano/CHANGELOG.md) with the text before and after, the reason, and the affected requirements, design sections, and tasks. Two workspace steering rules made this repeatable. One requires a version history for every revision. The other requires design and task updates and a consistency check after every change. Kiro executed the plan task by task, and a task is only checked off once its tests pass.
 
 ### How the Guidelines were authored and applied
 
-The coding rules live in [`guidelines/`](guidelines/): [`backend.md`](guidelines/backend.md) (G-BE), [`database.md`](guidelines/database.md) (G-DB), and [`frontend.md`](guidelines/frontend.md) (G-FE). Each entry has a one-sentence Rule, a short Rationale, and a concrete Kano Example, and each file ends with a quick checklist. Implementation tasks in `tasks.md` name the entries they must follow, and the generator reads the guideline files before writing code. The files are deliberately not copied into `.kiro/steering/`, which `scripts/check_repo_hygiene.py` verifies.
+The coding rules live in [`guidelines/`](guidelines/): [`backend.md`](guidelines/backend.md) (G-BE), [`database.md`](guidelines/database.md) (G-DB), and [`frontend.md`](guidelines/frontend.md) (G-FE), alongside the visual language guide in [`kano_design_style_guide.md`](guidelines/kano_design_style_guide.md). Each coding guideline entry has a one-sentence Rule, a short Rationale, and a concrete Kano Example, and each file ends with a quick checklist. Implementation tasks in `tasks.md` name the entries they must follow, and the generator reads the guideline files before writing code. The files are deliberately not copied into `.kiro/steering/`, which `scripts/check_repo_hygiene.py` verifies.
 
 ### How code was reviewed against the Guidelines
 
@@ -46,7 +46,7 @@ Every violation found is recorded in [`docs/violation-report.md`](docs/violation
 ### How Antigravity was used in the workflow
 
 **Antigravity (Frontend & E2E Testing)**
-The client side of the application was built and verified using Antigravity. It handled the **Next.js** architecture, UI components, and client-side state management, while also driving the testing phase by generating and running **Playwright** end-to-end test suites to ensure reliable user flows.
+The client side of the application was built and verified using Antigravity. It handled the **Next.js** architecture, UI components, client-side state management, and the V17 visual UI refinement (River Glass surfaces, selectable environment moods, ambient water canvas, buoyant drag feedback, and geometric canoe-and-paddle icon), while also driving the testing phase by generating and running **Vitest** and **Playwright** end-to-end test suites to ensure reliable user flows.
 
 ### How Claude Code generated and refined tests and documentation
 
@@ -64,7 +64,7 @@ The server side was developed and validated using Claude Code. It managed the **
 - **Workspace links:** attach external `http`/`https` URLs (URLs only, no file upload, up to 10 links per card) with provider icons and hostnames.
 - **Board members with roles:** admin, manager, member, and guest. Managers can manage columns, members, and invite links; members can edit cards and comments but no longer manage columns; only admins can rename or delete boards, grant the manager role, or view analytics; guests are read-only.
 - **Board invitation links with the guest role:** one member link and one guest link per board, which admins and managers can view and regenerate.
-- **Drag-and-drop with FLOAT ordering:** mouse and touch (300 ms long-press). A move stores one new order value without renumbering siblings.
+- **Drag-and-drop with FLOAT ordering:** mouse and touch (300 ms long-press) with buoyant drag visual feedback (card lift, shadow elevation, cedar border accent, velocity-based tilt, and Buoy Settle release). A move stores one new order value without renumbering siblings.
 - **Comments:** add, edit, and delete your own comments on a card.
 - **Notifications and overdue alerts:** stored notifications on assignment (only for newly added assignees; none on removal) and new comments (for every card participant with the role `admin`, `manager`, or `member`; never for guests or the author), polled every 30 seconds, where clicking a notification navigates directly to its board and card, plus compute-on-read overdue notifications and card-face overdue badges.
 - **Card search:** debounced search across your boards or within one board.
@@ -72,6 +72,7 @@ The server side was developed and validated using Claude Code. It managed the **
 - **User profile:** change your name and password. The email is fixed after registration.
 - **Board analytics:** cards per column, cards completed this week, and member activity, visible to admins.
 - **Welcome page:** a landing page for first-time visitors.
+- **Visual design & environment moods:** frosted River Glass surfaces, `Fraunces` display typography paired with `Plus Jakarta Sans` UI copy and `tabular-nums` metadata, a custom geometric canoe-and-paddle brand mark and favicon, a non-interactive ambient HTML5 water canvas with flowing currents and click ripples, three selectable environment moods (**Morning Mist**, **Riverbank Pine**, and **Dusk Paddle**) persisted in `localStorage` via the Header mood switcher, and full `prefers-reduced-motion` support.
 
 ## Technologies
 
