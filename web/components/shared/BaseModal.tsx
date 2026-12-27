@@ -93,11 +93,11 @@ export function BaseModal({ open, onClose, title, className, children }: BaseMod
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
         className={cn(
-          "river-glass-strong animate-paddle-enter rounded-[32px] p-6 max-h-[100dvh] overflow-y-auto w-[calc(100vw-1rem)] max-w-lg focus:outline-none",
+          "river-glass-strong animate-paddle-enter rounded-[32px] max-h-[100dvh] overflow-y-auto w-[calc(100vw-1rem)] max-w-lg focus:outline-none",
           className
         )}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 pb-4 border-b border-line mb-4 bg-[var(--surface-glass-strong)] backdrop-blur-md -mx-6 px-6 -mt-6 pt-6 rounded-t-[32px]">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-6 pt-5 pb-4 border-b border-line bg-[var(--surface-glass-strong)] backdrop-blur-md">
           <h2 id={titleId} className="font-display text-xl font-normal text-ink">
             {title}
           </h2>
@@ -110,7 +110,7 @@ export function BaseModal({ open, onClose, title, className, children }: BaseMod
             <X className="size-5" aria-hidden="true" />
           </BaseButton>
         </div>
-        {children}
+        <div className="px-6 pt-4 pb-6">{children}</div>
       </div>
     </div>,
     document.body
