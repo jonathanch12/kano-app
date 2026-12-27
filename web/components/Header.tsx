@@ -19,7 +19,7 @@ export function Header() {
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <Link
             href={logoTarget(isAuth)}
-            className="inline-flex items-center gap-2.5 min-h-[44px] min-w-[44px] px-1 rounded-full font-display text-lg font-normal text-ink hover:text-cedar transition-colors duration-200"
+            className="group inline-flex items-center gap-2.5 min-h-[44px] min-w-[44px] px-1 rounded-full font-display text-lg font-normal text-ink hover:text-cedar transition-colors duration-200"
           >
             <KanoMark />
             <span>Kano</span>

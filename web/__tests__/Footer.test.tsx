@@ -43,7 +43,7 @@ describe("Footer (Task 40.5)", () => {
     const footer = screen.getByRole("contentinfo");
     const scoped = within(footer);
 
-    const mark = scoped.getByText("K");
+    const mark = scoped.getByTestId("kano-mark");
     expect(mark).toHaveAttribute("aria-hidden", "true");
 
     const wordmark = scoped.getByText("Kano");
@@ -186,9 +186,9 @@ describe("Footer (Task 40.5)", () => {
         logoTarget(status === "authenticated")
       );
 
-      const marks = screen.getAllByText("K");
+      const marks = screen.getAllByTestId("kano-mark");
       expect(marks).toHaveLength(2);
-      expect(marks[0].className).toBe(marks[1].className);
+      expect(marks[0].getAttribute("class")).toBe(marks[1].getAttribute("class"));
       unmount();
     }
 
