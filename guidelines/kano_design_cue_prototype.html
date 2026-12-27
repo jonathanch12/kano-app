@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="morning">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kano — Visual Language & Design Cue</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Fraunces (for expressive calm display serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & ENVIRONMENT MOODS
+           ========================================================================== */
+        :root, [data-theme="morning"] {
+            --bg-base: #F2F4F2;
+            --surface-glass: rgba(255, 255, 255, 0.58);
+            --surface-glass-strong: rgba(255, 255, 255, 0.78);
+            --surface-border: rgba(31, 58, 61, 0.09);
+            --surface-highlight: rgba(255, 255, 255, 0.85);
+            --ink-primary: #1F3A3D;
+            --ink-secondary: #536B6E;
+            --ink-muted: #7C9294;
+            --accent-cedar: #B46A44;
+            --accent-cedar-soft: rgba(180, 106, 68, 0.12);
+            --accent-moss: #5B7364;
+            --accent-amber: #C98A3A;
+            --shadow-buoy: 0 24px 48px -12px rgba(31, 58, 61, 0.16), 0 8px 16px -4px rgba(31, 58, 61, 0.06);
+            --shadow-rest: 0 10px 30px -10px rgba(31, 58, 61, 0.08), 0 2px 6px rgba(31, 58, 61, 0.03);
+            --pill-active-bg: #1F3A3D;
+            --pill-active-text: #F2F4F2;
+        }
+
+        [data-theme="pine"] {
+            --bg-base: #E6ECE7;
+            --surface-glass: rgba(244, 248, 244, 0.62);
+            --surface-glass-strong: rgba(250, 252, 250, 0.82);
+            --surface-border: rgba(32, 58, 46, 0.12);
+            --surface-highlight: rgba(255, 255, 255, 0.9);
+            --ink-primary: #1E382D;
+            --ink-secondary: #436153;
+            --ink-muted: #6C8579;
+            --accent-cedar: #9E5938;
+            --accent-cedar-soft: rgba(158, 89, 56, 0.14);
+            --accent-moss: #3B634E;
+            --accent-amber: #C87E2A;
+            --shadow-buoy: 0 26px 52px -12px rgba(30, 56, 45, 0.2), 0 8px 18px -4px rgba(30, 56, 45, 0.08);
+            --shadow-rest: 0 12px 32px -10px rgba(30, 56, 45, 0.1), 0 2px 8px rgba(30, 56, 45, 0.04);
+            --pill-active-bg: #244738;
+            --pill-active-text: #F4F8F4;
+        }
+
+        [data-theme="dusk"] {
+            --bg-base: #0E1B24;
+            --surface-glass: rgba(22, 39, 51, 0.56);
+            --surface-glass-strong: rgba(26, 46, 61, 0.78);
+            --surface-border: rgba(186, 214, 232, 0.14);
+            --surface-highlight: rgba(255, 255, 255, 0.12);
+            --ink-primary: #E8F0F5;
+            --ink-secondary: #A3BAC9;
+            --ink-muted: #6D8899;
+            --accent-cedar: #E0925F;
+            --accent-cedar-soft: rgba(224, 146, 95, 0.16);
+            --accent-moss: #6EA18D;
+            --accent-amber: #F0B45A;
+            --shadow-buoy: 0 28px 56px -12px rgba(2, 8, 12, 0.65), 0 0 24px rgba(240, 180, 90, 0.08);
+            --shadow-rest: 0 14px 36px -12px rgba(2, 8, 12, 0.45), 0 2px 6px rgba(2, 8, 12, 0.2);
+            --pill-active-bg: #F0B45A;
+            --pill-active-text: #0E1B24;
+        }
+
+        /* ==========================================================================
+           BASE STYLES & TYPOGRAPHY
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--ink-primary);
+            transition: background-color 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .font-display {
+            font-family: 'Fraunces', Georgia, serif;
+            font-variation-settings: "SOFT" 50, "WONK" 0;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Full-screen animated water canvas */
+        #water-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           GLASSMORPHISM & SURFACE TEXTURES
+           ========================================================================== */
+        .river-glass {
+            background: var(--surface-glass);
+            backdrop-filter: blur(18px) saturate(130%);
+            -webkit-backdrop-filter: blur(18px) saturate(130%);
+            border: 1px solid var(--surface-border);
+            box-shadow: var(--shadow-rest), inset 0 1px 0 0 var(--surface-highlight);
+            transition: background 0.65s ease, border-color 0.65s ease, box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .river-glass-strong {
+            background: var(--surface-glass-strong);
+            backdrop-filter: blur(22px) saturate(140%);
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
+            border: 1px solid var(--surface-border);
+            box-shadow: var(--shadow-rest), inset 0 1px 0 0 var(--surface-highlight);
+            transition: background 0.65s ease, border-color 0.65s ease, box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Subtle grain overlay for tactile matte feel */
+        .material-grain {
+            position: relative;
+            overflow: hidden;
+        }
+        .material-grain::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.04;
+            background-image: radial-gradient(circle at 20% 20%, currentColor 0.8px, transparent 0.8px);
+            background-size: 6px 6px;
+        }
+
+        /* ==========================================================================
+           KINETIC & AMBIENT ANIMATIONS
+           ========================================================================== */
+        @keyframes gentleDrift {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(0.6deg); }
+        }
+
+        .animate-drift {
+            animation: gentleDrift 7s ease-in-out infinite;
+        }
+
+        .animate-drift-delayed {
+            animation: gentleDrift 8.5s ease-in-out -3s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.55; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.25); }
+        }
+
+        .status-dot {
+            animation: pulseGlow 3.2s ease-in-out infinite;
+        }
+
+        /* ==========================================================================
+           BUOYANT PLAYGROUND
+           ========================================================================== */
+        #playground-stage {
+            position: relative;
+            min-height: 410px;
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        .buoy-card {
+            position: absolute;
+            width: 240px;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+            will-change: transform, box-shadow;
+            touch-action: none;
+            transition: box-shadow 0.28s ease, border-color 0.28s ease;
+        }
+
+        .buoy-card.is-dragging {
+            cursor: grabbing;
+            box-shadow: var(--shadow-buoy), inset 0 1px 0 0 var(--surface-highlight);
+            border-color: var(--accent-cedar);
+            z-index: 40;
+        }
+
+        .wake-ring {
+            position: absolute;
+            border-radius: 9999px;
+            border: 1.5px solid var(--accent-cedar);
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.3);
+            opacity: 0.45;
+            animation: wakeExpand 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            z-index: 1;
+        }
+
+        @keyframes wakeExpand {
+            0% {
+                transform: translate(-50%, -50%) scale(0.25);
+                opacity: 0.48;
+                border-width: 1.5px;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2.6);
+                opacity: 0;
+                border-width: 0.5px;
+            }
+        }
+
+        /* ==========================================================================
+           MOTION CURVE INDICATORS
+           ========================================================================== */
+        .motion-track {
+            position: relative;
+            height: 4px;
+            border-radius: 9999px;
+            background: var(--surface-border);
+            overflow: visible;
+        }
+
+        .motion-dot {
+            position: absolute;
+            top: 50%;
+            left: 0%;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            transform: translate(-50%, -50%);
+            background: var(--accent-cedar);
+            box-shadow: 0 2px 10px rgba(180, 106, 68, 0.4);
+        }
+
+        .dot-paddle.play {
+            animation: paddleStroke 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes paddleStroke {
+            0% { left: 0%; transform: translate(-50%, -50%) scale(1); }
+            35% { left: 78%; transform: translate(-50%, -50%) scale(1.22); }
+            100% { left: 100%; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .dot-drift.play {
+            animation: driftWave 2.4s ease-in-out forwards;
+        }
+        @keyframes driftWave {
+            0% { left: 0%; transform: translate(-50%, -50%); }
+            25% { left: 32%; transform: translate(-50%, calc(-50% - 7px)); }
+            50% { left: 55%; transform: translate(-50%, calc(-50% + 5px)); }
+            75% { left: 82%; transform: translate(-50%, calc(-50% - 4px)); }
+            100% { left: 100%; transform: translate(-50%, -50%); }
+        }
+
+        .dot-buoy.play {
+            animation: buoySettle 1.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes buoySettle {
+            0% { left: 0%; transform: translate(-50%, -50%) scale(0.9); }
+            55% { left: 94%; transform: translate(-50%, -50%) scale(1.18); }
+            100% { left: 100%; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* ==========================================================================
+           TOAST & MOOD PILLS
+           ========================================================================== */
+        .mood-btn {
+            color: var(--ink-secondary);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .mood-btn.active {
+            background-color: var(--pill-active-bg);
+            color: var(--pill-active-text);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 640px) {
+            .buoy-card {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#B46A44]/20">
+
+    <!-- Animated Serene Water Background -->
+    <canvas id="water-canvas" aria-hidden="true"></canvas>
+
+    <!-- Floating Frosted-Glass Navigation / Mood Switcher -->
+    <header class="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 flex justify-center pointer-events-none">
+        <nav class="pointer-events-auto river-glass-strong rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-3 sm:gap-6 max-w-2xl w-full">
+            <!-- Brand Wordmark + Geometric Canoe/Paddle Icon -->
+            <a href="#top" class="flex items-center gap-2.5 pl-1 pr-2 group">
+                <svg class="w-7 h-7 transition-transform duration-500 group-hover:rotate-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <!-- Minimalist Canoe Hull -->
+                    <path d="M5 17C5 17 9.5 23 16 23C22.5 23 27 17 27 17C27 17 22.5 19.2 16 19.2C9.5 19.2 5 17 5 17Z" fill="var(--accent-cedar)"/>
+                    <!-- Subtle Waterline -->
+                    <path d="M7.5 25.2C10.2 26.2 13 26.2 16 25.2C19 24.2 21.8 24.2 24.5 25.2" stroke="var(--ink-primary)" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round"/>
+                    <!-- Minimalist Diagonal Paddle -->
+                    <path d="M12.5 18.5L21.5 6.5" stroke="var(--ink-primary)" stroke-width="1.6" stroke-linecap="round"/>
+                    <ellipse cx="22.4" cy="5.5" rx="2.1" ry="3.2" transform="rotate(37 22.4 5.5)" fill="var(--ink-primary)"/>
+                </svg>
+                <span class="font-display text-lg font-medium tracking-tight" style="color: var(--ink-primary);">Kano</span>
+            </a>
+
+            <!-- Environment Mood Toggle -->
+            <div class="flex items-center gap-1 p-1 rounded-full border" style="border-color: var(--surface-border); background: rgba(128,128,128,0.06);" role="tablist" aria-label="Environment mood">
+                <button data-mood="morning" class="mood-btn active text-xs sm:text-sm font-medium px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap" role="tab" aria-selected="true">
+                    Morning Mist
+                </button>
+                <button data-mood="pine" class="mood-btn text-xs sm:text-sm font-medium px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap" role="tab" aria-selected="false">
+                    Riverbank Pine
+                </button>
+                <button data-mood="dusk" class="mood-btn text-xs sm:text-sm font-medium px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap" role="tab" aria-selected="false">
+                    Dusk Paddle
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Showcase Content -->
+    <main id="top" class="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 pt-32 pb-28 space-y-24 sm:space-y-28">
+
+        <!-- ==================================================================
+             HERO SECTION
+             ================================================================== -->
+        <section class="text-center max-w-3xl mx-auto pt-6 sm:pt-12">
+            <!-- Drifting Current Badge -->
+            <div class="inline-flex items-center gap-2.5 river-glass rounded-full px-4 py-1.5 mb-8 animate-drift">
+                <span class="w-2 h-2 rounded-full status-dot" style="background-color: var(--accent-cedar);"></span>
+                <span class="text-xs font-medium tracking-wide uppercase" style="color: var(--ink-secondary);">
+                    Design Cue Prototype &middot; v0.1
+                </span>
+            </div>
+
+            <!-- Kinetic Display Headline -->
+            <h1 class="font-display text-4xl sm:text-6xl lg:text-[64px] leading-[1.08] tracking-tight font-light mb-6" style="color: var(--ink-primary);">
+                Flow like water.<br>
+                <span class="italic font-normal" style="color: var(--accent-cedar);">Move with intention.</span>
+            </h1>
+
+            <p class="text-base sm:text-lg leading-relaxed max-w-xl mx-auto mb-9" style="color: var(--ink-secondary);">
+                A tactile visual language for Kano—trading harsh digital grids for frosted river-glass, warm cedar accents, and buoyant motion inspired by a quiet paddle downstream.
+            </p>
+
+            <!-- Tactile Feel Pill Tags -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <span class="river-glass rounded-full px-4 py-2 text-xs sm:text-sm font-medium" style="color: var(--ink-primary);">Buoyant</span>
+                <span class="river-glass rounded-full px-4 py-2 text-xs sm:text-sm font-medium" style="color: var(--ink-primary);">Calm</span>
+                <span class="river-glass rounded-full px-4 py-2 text-xs sm:text-sm font-medium" style="color: var(--ink-primary);">Tactile</span>
+                <span class="river-glass rounded-full px-4 py-2 text-xs sm:text-sm font-medium" style="color: var(--ink-primary);">Unhurried</span>
+            </div>
+
+            <p class="mt-8 text-xs tracking-wide" style="color: var(--ink-muted);">
+                Tip: Click anywhere on the water to create a ripple
+            </p>
+        </section>
+
+        <!-- ==================================================================
+             COLOR & MATERIAL TOKENS
+             ================================================================== -->
+        <section id="tokens" class="space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] mb-2" style="color: var(--accent-cedar);">01 &middot; Surfaces & Palette</p>
+                    <h2 class="font-display text-3xl sm:text-4xl font-light tracking-tight" style="color: var(--ink-primary);">Color & Material Tokens</h2>
+                </div>
+                <p class="text-sm max-w-xs" style="color: var(--ink-secondary);">Click any swatch card to copy its hex value and feel the ripple response.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Swatch 1: Foam Alabaster -->
+                <button data-hex="#F2F4F2" data-name="Foam Alabaster" class="swatch-card group text-left river-glass rounded-3xl p-4 hover:-translate-y-1 transition-all duration-300">
+                    <div class="h-28 rounded-2xl mb-4 material-grain border" style="background: linear-gradient(135deg, #F8FAF8 0%, #E6ECEA 100%); border-color: rgba(31,58,61,0.08);"></div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm" style="color: var(--ink-primary);">Foam Alabaster</div>
+                            <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Matte daylight canvas</div>
+                        </div>
+                        <span class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-full" style="background: var(--accent-cedar-soft); color: var(--accent-cedar);">#F2F4F2</span>
+                    </div>
+                </button>
+
+                <!-- Swatch 2: River Glass -->
+                <button data-hex="#FFFFFF94" data-name="River Glass" class="swatch-card group text-left river-glass rounded-3xl p-4 hover:-translate-y-1 transition-all duration-300">
+                    <div class="h-28 rounded-2xl mb-4 relative overflow-hidden border" style="background: linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(210,228,229,0.28) 100%); backdrop-filter: blur(12px); border-color: rgba(255,255,255,0.5);">
+                        <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full blur-xl opacity-60" style="background: var(--accent-cedar);"></div>
+                        <div class="absolute inset-x-0 top-0 h-px bg-white/70"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm" style="color: var(--ink-primary);">River Glass</div>
+                            <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Frosted blur &middot; 18px</div>
+                        </div>
+                        <span class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-full" style="background: var(--accent-cedar-soft); color: var(--accent-cedar);">58% α</span>
+                    </div>
+                </button>
+
+                <!-- Swatch 3: Deep Current -->
+                <button data-hex="#1F3A3D" data-name="Deep Current" class="swatch-card group text-left river-glass rounded-3xl p-4 hover:-translate-y-1 transition-all duration-300">
+                    <div class="h-28 rounded-2xl mb-4 material-grain" style="background: linear-gradient(145deg, #27494D 0%, #162B2D 100%);"></div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm" style="color: var(--ink-primary);">Deep Current</div>
+                            <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Primary slate-teal ink</div>
+                        </div>
+                        <span class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-full" style="background: var(--accent-cedar-soft); color: var(--accent-cedar);">#1F3A3D</span>
+                    </div>
+                </button>
+
+                <!-- Swatch 4: Cedar Hull -->
+                <button data-hex="#B46A44" data-name="Cedar Hull" class="swatch-card group text-left river-glass rounded-3xl p-4 hover:-translate-y-1 transition-all duration-300">
+                    <div class="h-28 rounded-2xl mb-4 relative overflow-hidden" style="background: linear-gradient(135deg, #C77C54 0%, #9E5734 100%);">
+                        <div class="absolute inset-0 opacity-20" style="background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, transparent 60%);"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm" style="color: var(--ink-primary);">Cedar Hull</div>
+                            <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Warm satin wood accent</div>
+                        </div>
+                        <span class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-full" style="background: var(--accent-cedar-soft); color: var(--accent-cedar);">#B46A44</span>
+                    </div>
+                </button>
+
+                <!-- Swatch 5: Moss Bank -->
+                <button data-hex="#5B7364" data-name="Moss Bank" class="swatch-card group text-left river-glass rounded-3xl p-4 hover:-translate-y-1 transition-all duration-300">
+                    <div class="h-28 rounded-2xl mb-4 material-grain" style="background: linear-gradient(135deg, #6A8574 0%, #485E50 100%);"></div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm" style="color: var(--ink-primary);">Moss Bank</div>
+                            <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Grounded calm state</div>
+                        </div>
+                        <span class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-full" style="background: var(--accent-cedar-soft); color: var(--accent-cedar);">#5B7364</span>
+                    </div>
+                </button>
+
+                <!-- Swatch 6: Lantern Amber -->
+                <button data-hex="#F0B45A" data-name="Lantern Amber" class="swatch-card group text-left river-glass rounded-3xl p-4 hover:-translate-y-1 transition-all duration-300">
+                    <div class="h-28 rounded-2xl mb-4 relative overflow-hidden" style="background: radial-gradient(circle at 35% 30%, #FAD089 0%, #E09C3B 65%, #B87720 100%);">
+                        <div class="absolute inset-0 bg-white/10"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm" style="color: var(--ink-primary);">Lantern Amber</div>
+                            <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Dusk glow & focus</div>
+                        </div>
+                        <span class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-full" style="background: var(--accent-cedar-soft); color: var(--accent-cedar);">#F0B45A</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             BUOYANT DRAG-AND-DROP PHYSICS PLAYGROUND
+             ================================================================== -->
+        <section id="physics" class="space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] mb-2" style="color: var(--accent-cedar);">02 &middot; Interaction Physics</p>
+                    <h2 class="font-display text-3xl sm:text-4xl font-light tracking-tight" style="color: var(--ink-primary);">Buoyant Drag Playground</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm" style="color: var(--ink-secondary);">Drag cards freely to feel the lean &amp; wake.</span>
+                    <button id="reset-cards-btn" class="river-glass text-xs font-medium px-3.5 py-2 rounded-full hover:-translate-y-0.5 transition-transform" style="color: var(--ink-primary);">
+                        Re-center
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Stage -->
+            <div id="playground-stage" class="river-glass rounded-[32px] w-full p-6 border relative">
+                <!-- Subtle grid / current guide line -->
+                <div class="absolute inset-x-10 top-1/2 -translate-y-1/2 border-t border-dashed pointer-events-none opacity-25" style="border-color: var(--ink-primary);"></div>
+
+                <!-- Sample Floating Card 1 -->
+                <div class="buoy-card river-glass-strong rounded-3xl p-5" data-initial-x="0.14" data-initial-y="0.22">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent-cedar);"></span>
+                        <span class="text-[11px] font-medium tabular-nums" style="color: var(--ink-muted);">01 &middot; Cedar</span>
+                    </div>
+                    <h3 class="font-display text-lg font-normal mb-1.5" style="color: var(--ink-primary);">Morning Current</h3>
+                    <p class="text-xs leading-relaxed mb-4" style="color: var(--ink-secondary);">Lifts softly on grab with a subtle depth shadow.</p>
+                    <div class="h-1.5 w-14 rounded-full" style="background: var(--accent-cedar-soft);"></div>
+                </div>
+
+                <!-- Sample Floating Card 2 -->
+                <div class="buoy-card river-glass-strong rounded-3xl p-5" data-initial-x="0.41" data-initial-y="0.34">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent-moss);"></span>
+                        <span class="text-[11px] font-medium tabular-nums" style="color: var(--ink-muted);">02 &middot; Moss</span>
+                    </div>
+                    <h3 class="font-display text-lg font-normal mb-1.5" style="color: var(--ink-primary);">Quiet Bend</h3>
+                    <p class="text-xs leading-relaxed mb-4" style="color: var(--ink-secondary);">Tilts with drag velocity like a canoe in a turn.</p>
+                    <div class="h-1.5 w-20 rounded-full opacity-30" style="background: var(--accent-moss);"></div>
+                </div>
+
+                <!-- Sample Floating Card 3 -->
+                <div class="buoy-card river-glass-strong rounded-3xl p-5" data-initial-x="0.68" data-initial-y="0.18">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent-amber);"></span>
+                        <span class="text-[11px] font-medium tabular-nums" style="color: var(--ink-muted);">03 &middot; Amber</span>
+                    </div>
+                    <h3 class="font-display text-lg font-normal mb-1.5" style="color: var(--ink-primary);">Dusk Lantern</h3>
+                    <p class="text-xs leading-relaxed mb-4" style="color: var(--ink-secondary);">Settles back with a buoyant spring ripple.</p>
+                    <div class="h-1.5 w-12 rounded-full opacity-35" style="background: var(--accent-amber);"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             MOTION & TYPOGRAPHY SPECIMEN
+             ================================================================== -->
+        <section id="motion-type" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+            <!-- Motion Curves -->
+            <div class="lg:col-span-5 river-glass rounded-[32px] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] mb-2" style="color: var(--accent-cedar);">03 &middot; Motion Feel</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-light tracking-tight" style="color: var(--ink-primary);">Easing Language</h2>
+                    <p class="text-sm mt-2" style="color: var(--ink-secondary);">Hover or click any pill to feel the timing curve.</p>
+                </div>
+
+                <div class="space-y-6 pt-2">
+                    <!-- Curve 1: Paddle Stroke -->
+                    <button class="motion-trigger w-full text-left space-y-2.5 group" data-dot="dot-paddle">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold" style="color: var(--ink-primary);">Paddle Stroke</span>
+                            <span class="text-xs tabular-nums" style="color: var(--ink-muted);">ease-out pull &middot; 1.15s</span>
+                        </div>
+                        <div class="motion-track">
+                            <div class="motion-dot dot-paddle" id="dot-paddle"></div>
+                        </div>
+                    </button>
+
+                    <!-- Curve 2: Drift -->
+                    <button class="motion-trigger w-full text-left space-y-2.5 group" data-dot="dot-drift">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold" style="color: var(--ink-primary);">Drift</span>
+                            <span class="text-xs tabular-nums" style="color: var(--ink-muted);">sinusoidal float &middot; 2.4s</span>
+                        </div>
+                        <div class="motion-track">
+                            <div class="motion-dot dot-drift" id="dot-drift" style="background: var(--accent-moss);"></div>
+                        </div>
+                    </button>
+
+                    <!-- Curve 3: Buoy Settle -->
+                    <button class="motion-trigger w-full text-left space-y-2.5 group" data-dot="dot-buoy">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold" style="color: var(--ink-primary);">Buoy Settle</span>
+                            <span class="text-xs tabular-nums" style="color: var(--ink-muted);">gentle spring &middot; 1.35s</span>
+                        </div>
+                        <div class="motion-track">
+                            <div class="motion-dot dot-buoy" id="dot-buoy" style="background: var(--accent-amber);"></div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Typography Specimen -->
+            <div class="lg:col-span-7 river-glass rounded-[32px] p-6 sm:p-8 flex flex-col justify-between space-y-7">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] mb-2" style="color: var(--accent-cedar);">04 &middot; Typography</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-light tracking-tight" style="color: var(--ink-primary);">Calm Hierarchy</h2>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Display -->
+                    <div class="pb-5 border-b" style="border-color: var(--surface-border);">
+                        <div class="flex items-baseline justify-between mb-1">
+                            <span class="text-xs uppercase tracking-wider" style="color: var(--ink-muted);">Display &middot; Fraunces Light</span>
+                            <span class="text-xs tabular-nums" style="color: var(--ink-muted);">48px / 1.08</span>
+                        </div>
+                        <div class="font-display text-3xl sm:text-4xl font-light" style="color: var(--ink-primary);">
+                            Still waters carry steady work.
+                        </div>
+                    </div>
+
+                    <!-- UI Heading & Body -->
+                    <div class="pb-5 border-b" style="border-color: var(--surface-border);">
+                        <div class="flex items-baseline justify-between mb-1">
+                            <span class="text-xs uppercase tracking-wider" style="color: var(--ink-muted);">Body &middot; Plus Jakarta Sans</span>
+                            <span class="text-xs tabular-nums" style="color: var(--ink-muted);">15px / 1.6</span>
+                        </div>
+                        <p class="text-[15px] leading-relaxed" style="color: var(--ink-secondary);">
+                            Generous line-height and soft slate-teal contrast prevent visual fatigue during long planning sessions—keeping your attention effortless and clear.
+                        </p>
+                    </div>
+
+                    <!-- Tabular Metadata -->
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs uppercase tracking-wider mb-1" style="color: var(--ink-muted);">Tabular Metadata</div>
+                            <div class="text-xl font-semibold tabular-nums tracking-tight" style="color: var(--ink-primary);">
+                                09:46 &nbsp;&middot;&nbsp; 14.2 km/h &nbsp;&middot;&nbsp; 04 Cards
+                            </div>
+                        </div>
+                        <span class="text-xs font-medium px-3 py-1.5 rounded-full" style="background: var(--accent-cedar-soft); color: var(--accent-cedar);">
+                            tabular-nums
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Minimal Footer -->
+        <footer class="text-center pt-6 pb-4">
+            <p class="text-xs tracking-wide" style="color: var(--ink-muted);">
+                Kano &mdash; Visual Language &amp; Design Cue Exploration
+            </p>
+        </footer>
+    </main>
+
+    <!-- Copied Feedback Toast -->
+    <div id="toast" class="river-glass-strong rounded-full px-5 py-2.5 flex items-center gap-2.5 shadow-lg">
+        <span class="w-2 h-2 rounded-full" style="background: var(--accent-cedar);"></span>
+        <span id="toast-text" class="text-xs font-medium" style="color: var(--ink-primary);">Copied to clipboard</span>
+    </div>
+
+    <!-- ==========================================================================
+         JAVASCRIPT: WATER CANVAS, MOODS, BUOYANT PHYSICS, INTERACTIONS
+         ========================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            /* ------------------------------------------------------------------
+               1. MOOD PALETTE CONFIGURATIONS
+               ------------------------------------------------------------------ */
+            const MOODS = {
+                morning: {
+                    bgTop: '#F4F6F4',
+                    bgBottom: '#E7EEEC',
+                    lineColor: 'rgba(31, 58, 61, 0.055)',
+                    causticColor: 'rgba(255, 252, 245, 0.42)',
+                    rippleColor: 'rgba(31, 58, 61, ',
+                    speed: 0.35,
+                    waveAmp: 14
+                },
+                pine: {
+                    bgTop: '#E9EFEA',
+                    bgBottom: '#D6E2D9',
+                    lineColor: 'rgba(30, 56, 45, 0.085)',
+                    causticColor: 'rgba(235, 248, 232, 0.36)',
+                    rippleColor: 'rgba(59, 99, 78, ',
+                    speed: 0.58,
+                    waveAmp: 19
+                },
+                dusk: {
+                    bgTop: '#0E1B24',
+                    bgBottom: '#081118',
+                    lineColor: 'rgba(180, 212, 235, 0.065)',
+                    causticColor: 'rgba(240, 180, 90, 0.08)',
+                    rippleColor: 'rgba(240, 180, 90, ',
+                    speed: 0.28,
+                    waveAmp: 12
+                }
+            };
+
+            let currentMoodKey = 'morning';
+            let currentMood = MOODS.morning;
+
+            /* ------------------------------------------------------------------
+               2. ANIMATED WATER BACKGROUND (HTML5 Canvas)
+               ------------------------------------------------------------------ */
+            const canvas = document.getElementById('water-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const pointer = { x: width * 0.5, y: height * 0.5, active: false };
+            const ripples = [];
+            const caustics = [];
+            let time = 0;
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            // Initialize soft drifting sunlight caustics
+            function initCaustics() {
+                caustics.length = 0;
+                const count = 6;
+                for (let i = 0; i < count; i++) {
+                    caustics.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: 160 + Math.random() * 200,
+                        vx: (Math.random() * 0.25 + 0.1) * (Math.random() > 0.5 ? 1 : -1),
+                        vy: (Math.random() * 0.12 - 0.06),
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            function spawnWaterRipple(x, y, maxRadius = 150, alpha = 0.22) {
+                ripples.push({
+                    x,
+                    y,
+                    r: 6,
+                    maxR: maxRadius,
+                    alpha,
+                    lineWidth: 1.5
+                });
+                // Gentle second concentric ring
+                setTimeout(() => {
+                    ripples.push({
+                        x,
+                        y,
+                        r: 4,
+                        maxR: maxRadius * 0.72,
+                        alpha: alpha * 0.75,
+                        lineWidth: 1.1
+                    });
+                }, 140);
+            }
+
+            function drawWater() {
+                time += 0.012 * (currentMood.speed / 0.35);
+
+                // Subtle gradient water bed
+                const grad = ctx.createLinearGradient(0, 0, 0, height);
+                grad.addColorStop(0, currentMood.bgTop);
+                grad.addColorStop(1, currentMood.bgBottom);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, width, height);
+
+                // Drifting sunlight caustics / dusk reflections
+                for (const c of caustics) {
+                    c.x += c.vx * currentMood.speed;
+                    c.y += c.vy + Math.sin(time + c.phase) * 0.12;
+                    if (c.x < -c.r) c.x = width + c.r;
+                    if (c.x > width + c.r) c.x = -c.r;
+                    if (c.y < -c.r) c.y = height + c.r;
+                    if (c.y > height + c.r) c.y = -c.r;
+
+                    const cg = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
+                    cg.addColorStop(0, currentMood.causticColor);
+                    cg.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = cg;
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Serene flowing current lines
+                ctx.strokeStyle = currentMood.lineColor;
+                ctx.lineWidth = 1.25;
+                const lineCount = 11;
+                const spacing = height / (lineCount - 1);
+
+                for (let i = 0; i < lineCount; i++) {
+                    const baseY = i * spacing;
+                    ctx.beginPath();
+                    for (let x = -20; x <= width + 20; x += 28) {
+                        const wave1 = Math.sin(x * 0.0042 + time + i * 0.7) * currentMood.waveAmp;
+                        const wave2 = Math.cos(x * 0.0021 - time * 0.65 + i) * (currentMood.waveAmp * 0.45);
+                        let dy = wave1 + wave2;
+
+                        // Gentle reaction to pointer movement
+                        if (pointer.active) {
+                            const dx = x - pointer.x;
+                            const distY = baseY + dy - pointer.y;
+                            const dist = Math.sqrt(dx * dx + distY * distY);
+                            if (dist < 180) {
+                                const force = (1 - dist / 180) * 18;
+                                dy += (distY >= 0 ? 1 : -1) * force;
+                            }
+                        }
+
+                        if (x === -20) {
+                            ctx.moveTo(x, baseY + dy);
+                        } else {
+                            ctx.lineTo(x, baseY + dy);
+                        }
+                    }
+                    ctx.stroke();
+                }
+
+                // Expanding concentric water ripples
+                for (let i = ripples.length - 1; i >= 0; i--) {
+                    const rp = ripples[i];
+                    rp.r += 1.55;
+                    const progress = rp.r / rp.maxR;
+                    const currentAlpha = rp.alpha * (1 - progress);
+
+                    if (progress >= 1 || currentAlpha <= 0.005) {
+                        ripples.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                    ctx.strokeStyle = currentMood.rippleColor + currentAlpha.toFixed(3) + ')';
+                    ctx.lineWidth = rp.lineWidth * (1 - progress * 0.5);
+                    ctx.stroke();
+                }
+
+                requestAnimationFrame(drawWater);
+            }
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                positionCards();
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+                pointer.active = true;
+            });
+
+            window.addEventListener('click', (e) => {
+                // Spawn gentle ripple anywhere on click
+                spawnWaterRipple(e.clientX, e.clientY, 165, currentMoodKey === 'dusk' ? 0.28 : 0.2);
+            });
+
+            /* ------------------------------------------------------------------
+               3. MOOD SWITCHER
+               ------------------------------------------------------------------ */
+            const moodButtons = document.querySelectorAll('.mood-btn');
+            moodButtons.forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const mood = btn.getAttribute('data-mood');
+                    if (!mood || mood === currentMoodKey) return;
+
+                    currentMoodKey = mood;
+                    currentMood = MOODS[mood];
+                    document.documentElement.setAttribute('data-theme', mood);
+
+                    moodButtons.forEach((b) => {
+                        const isActive = b === btn;
+                        b.classList.toggle('active', isActive);
+                        b.setAttribute('aria-selected', String(isActive));
+                    });
+
+                    // Emit a calm celebratory ripple from center
+                    spawnWaterRipple(width * 0.5, 80, 260, mood === 'dusk' ? 0.26 : 0.16);
+                });
+            });
+
+            /* ------------------------------------------------------------------
+               4. SWATCH COPY-TO-CLIPBOARD & TOAST
+               ------------------------------------------------------------------ */
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            let toastTimer = null;
+
+            function showToast(msg) {
+                toastText.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 1800);
+            }
+
+            function copyText(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                } catch (_) { /* silent fallback */ }
+                document.body.removeChild(ta);
+            }
+
+            document.querySelectorAll('.swatch-card').forEach((card) => {
+                card.addEventListener('click', (e) => {
+                    const hex = card.getAttribute('data-hex');
+                    const name = card.getAttribute('data-name');
+                    copyText(hex);
+                    showToast(`Copied ${name} (${hex})`);
+                    spawnWaterRipple(e.clientX, e.clientY, 130, 0.24);
+                });
+            });
+
+            /* ------------------------------------------------------------------
+               5. BUOYANT DRAG-AND-DROP PHYSICS PLAYGROUND
+               ------------------------------------------------------------------ */
+            const stage = document.getElementById('playground-stage');
+            const buoyCards = Array.from(document.querySelectorAll('.buoy-card'));
+
+            function spawnWakeRing(x, y, size = 76) {
+                const ring = document.createElement('div');
+                ring.className = 'wake-ring';
+                ring.style.left = x + 'px';
+                ring.style.top = y + 'px';
+                ring.style.width = size + 'px';
+                ring.style.height = size + 'px';
+                stage.appendChild(ring);
+                setTimeout(() => ring.remove(), 1200);
+            }
+
+            function positionCards(animate = false) {
+                const rect = stage.getBoundingClientRect();
+                buoyCards.forEach((card, idx) => {
+                    const cw = card.offsetWidth || 220;
+                    const ch = card.offsetHeight || 150;
+                    let ix = parseFloat(card.getAttribute('data-initial-x')) * rect.width;
+                    let iy = parseFloat(card.getAttribute('data-initial-y')) * rect.height;
+
+                    // Stack neatly on narrow mobile viewports
+                    if (rect.width < 640) {
+                        ix = (rect.width - cw) * 0.5;
+                        iy = 24 + idx * 124;
+                    } else {
+                        ix = Math.max(20, Math.min(rect.width - cw - 20, ix - cw * 0.35));
+                        iy = Math.max(20, Math.min(rect.height - ch - 20, iy));
+                    }
+
+                    card.dataset.x = ix;
+                    card.dataset.y = iy;
+
+                    if (animate) {
+                        card.style.transition = 'transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease';
+                    }
+                    card.style.transform = `translate3d(${ix}px, ${iy}px, 0) rotate(0deg) scale(1)`;
+                    if (animate) {
+                        setTimeout(() => { card.style.transition = 'box-shadow 0.28s ease, border-color 0.28s ease'; }, 720);
+                    }
+                });
+            }
+
+            buoyCards.forEach((card) => {
+                let dragging = false;
+                let startPointerX = 0;
+                let startPointerY = 0;
+                let startX = 0;
+                let startY = 0;
+                let lastX = 0;
+                let currentTilt = 0;
+                let lastWakeTime = 0;
+
+                const onPointerDown = (e) => {
+                    dragging = true;
+                    card.setPointerCapture(e.pointerId);
+                    card.classList.add('is-dragging');
+                    card.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
+
+                    startPointerX = e.clientX;
+                    startPointerY = e.clientY;
+                    startX = parseFloat(card.dataset.x) || 0;
+                    startY = parseFloat(card.dataset.y) || 0;
+                    lastX = startX;
+
+                    card.style.transform = `translate3d(${startX}px, ${startY - 4}px, 0) rotate(0deg) scale(1.035)`;
+                };
+
+                const onPointerMove = (e) => {
+                    if (!dragging) return;
+                    const rect = stage.getBoundingClientRect();
+                    const cw = card.offsetWidth;
+                    const ch = card.offsetHeight;
+
+                    let nx = startX + (e.clientX - startPointerX);
+                    let ny = startY + (e.clientY - startPointerY);
+
+                    // Keep within playground bounds
+                    nx = Math.max(8, Math.min(rect.width - cw - 8, nx));
+                    ny = Math.max(8, Math.min(rect.height - ch - 8, ny));
+
+                    const vx = nx - lastX;
+                    lastX = nx;
+
+                    // Lean gently based on horizontal drag velocity
+                    const targetTilt = Math.max(-10, Math.min(10, vx * 0.75));
+                    currentTilt += (targetTilt - currentTilt) * 0.28;
+
+                    card.dataset.x = nx;
+                    card.dataset.y = ny;
+                    card.style.transform = `translate3d(${nx}px, ${ny}px, 0) rotate(${currentTilt.toFixed(2)}deg) scale(1.04)`;
+
+                    // Emit subtle wake ripples while moving
+                    const now = performance.now();
+                    if (Math.abs(vx) > 1.2 && now - lastWakeTime > 120) {
+                        spawnWakeRing(nx + cw * 0.5, ny + ch * 0.5, 68);
+                        lastWakeTime = now;
+                    }
+                };
+
+                const onPointerUp = (e) => {
+                    if (!dragging) return;
+                    dragging = false;
+                    card.releasePointerCapture(e.pointerId);
+                    card.classList.remove('is-dragging');
+
+                    const x = parseFloat(card.dataset.x) || 0;
+                    const y = parseFloat(card.dataset.y) || 0;
+
+                    // Buoyant spring settle
+                    card.style.transition = 'transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease';
+                    card.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(0deg) scale(1)`;
+                    spawnWakeRing(x + card.offsetWidth * 0.5, y + card.offsetHeight * 0.5, 110);
+
+                    setTimeout(() => {
+                        if (!dragging) card.style.transition = 'box-shadow 0.28s ease, border-color 0.28s ease';
+                    }, 680);
+                };
+
+                card.addEventListener('pointerdown', onPointerDown);
+                card.addEventListener('pointermove', onPointerMove);
+                card.addEventListener('pointerup', onPointerUp);
+                card.addEventListener('pointercancel', onPointerUp);
+            });
+
+            document.getElementById('reset-cards-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                positionCards(true);
+            });
+
+            /* ------------------------------------------------------------------
+               6. MOTION CURVE DEMO TRIGGERS
+               ------------------------------------------------------------------ */
+            document.querySelectorAll('.motion-trigger').forEach((btn) => {
+                const dotId = btn.getAttribute('data-dot');
+                const trigger = () => {
+                    const dot = document.getElementById(dotId);
+                    if (!dot) return;
+                    dot.classList.remove('play');
+                    void dot.offsetWidth; // force reflow to restart animation
+                    dot.classList.add('play');
+                };
+                btn.addEventListener('mouseenter', trigger);
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    trigger();
+                });
+            });
+
+            /* ------------------------------------------------------------------
+               BOOT
+               ------------------------------------------------------------------ */
+            window.addEventListener('load', () => {
+                resizeCanvas();
+                initCaustics();
+                positionCards(false);
+                drawWater();
+                // Trigger initial gentle ambient ripple
+                spawnWaterRipple(width * 0.5, height * 0.35, 220, 0.14);
+            });
+        })();
+    </script>
+</body>
+</html>

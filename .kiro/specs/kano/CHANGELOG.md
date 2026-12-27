@@ -971,3 +971,53 @@ Only `tasks.md` and this file are changed in this step. `requirements.md` and `d
 - R24.11 and R46.4 open no modal for a Card that is not in the board state (design Open issue 84); R21.31 words the chip "1 more assignees" (Open issue 88). The tasks follow the requirements.
 - `guidelines/` is never edited by an agent task, so the follow-up of G-DB-10 is the manual task 81.4; the README fix is task 81.1. The repository has no Postman collection file, so task 83 is manual.
 - The existing frontend type is `CardAssignee`; the design calls it `AssigneeRef` (task 76.1 renames it). The Task Dependency Graph has no entry for tasks 70.1 to 70.8 (not added in V13 to V15); V16 does not add them.
+
+## V17 - 2026-12-27
+Frontend-only visual UI refinement specification update based on `guidelines/kano_design_style_guide.md`. All four spec files (`requirements.md`, `design.md`, `tasks.md`, and `CHANGELOG.md`) are updated to V17 together. Zero backend (`app/`), database, migration, or API contract changes. No application code or test code is modified in this step; all V17 tasks (87 to 94) are unchecked and appended below task 86.
+
+### Changes
+#### Specification changes (`requirements.md`, now V17)
+- Version header bumped to V17 (keeping V16 text).
+- Glossary extended with `Environment_Mood`, `River_Glass`, and `Ambient_Water_Canvas`.
+- Added **Part J: V17 Visual UI Refinement (Frontend Only)** with Requirements 52 to 55:
+  - **Requirement 52 (Design Tokens, Typography, and Environment Moods):** adopts `guidelines/kano_design_style_guide.md` color, surface, shadow, radius, and typography tokens in `web/app/globals.css`; supports three Environment_Moods via `data-theme` (`morning`, `pine`, `dusk`); loads `Fraunces` (display/wordmark) and `Plus Jakarta Sans` (body/UI/`tabular-nums` metadata) via `next/font/google`; bridges semantic/status/label tokens to theme-aware CSS variables with >= 4.5:1 contrast across all three moods; adds an accessible 44 px mood switcher in `Header` persisted in `localStorage` with zero API/cookie side effects; preserves static Tailwind class discipline (G-FE-15).
+  - **Requirement 53 (Ambient Water Canvas, Motion Curves, and Buoyant Drag-and-Drop Visuals):** full-viewport non-interactive `AmbientWaterCanvas` (`fixed inset-0 z-0 pointer-events-none`) with sine-wave currents, drifting caustics, and click ripples; Paddle Stroke, Drift, and Buoy Settle easing curves; buoyant drag visual feedback (scale `1.035`, `-4px` lift, `--shadow-buoy`, `--accent-cedar` border, horizontal velocity tilt clamped `[-10deg, 10deg]`, wake rings, Buoy Settle release) layered over `useDragAndDrop` without changing any Requirement 22 functional behavior; full `prefers-reduced-motion: reduce` support.
+  - **Requirement 54 (Visual Refinement of Shared Shell, Pages, and Modals):** cohesive visual restyling across `BaseButton`, `BaseBadge`, `StatusBadge`, `KanoMark`, `BaseModal`, `ConfirmDialog`, `ErrorPanel`, `Header`, `Footer`, Welcome page, `/login`, `/register`, `/profile`, `/invite/[token]`, Dashboard, Board Detail, Kanban columns/cards, `CardDetailModal`, `NotificationList`, `MyTasksList`, and `Toaster`, preserving all existing functionality, accessibility, 44 px tap targets, 375–1920 px zero horizontal scroll, single board toolbar separator, and 300-line file limit.
+  - **Requirement 55 (V17 Frontend Visual UI Tests and Regression Verification):** new Vitest unit/property tests for theme persistence, buoyant drag tilt clamping, and ambient canvas reduced-motion/cleanup; updates to existing visual-token tests (`Footer.test.tsx`, `welcomePage.test.tsx`, `tailwind-sources.test.ts`) without deleting or weakening functional/security assertions; Playwright mood-switching & responsive checks (`v17ThemeAndUi.spec.ts`); full `npm test`, `npm run build`, and hygiene checks passing with zero changes under `app/`.
+- Amended **Requirement 18 criterion 21** (Footer tokens) and **Requirement 38 criterion 20** (Welcome_Page visual tokens) to reference the V17 River_Glass / `Fraunces` / `Plus Jakarta Sans` visual language, keeping the V1 to V16 wording inside `(V17. V1 to V16 text: ...)` markers.
+
+#### Before / After
+- R18.21 before: "THE Footer SHALL use only design-system tokens (Requirement 38 criterion 20: the Inter font in the weights 400, 500, and 600, the defined color, radius, and spacing tokens, flat surfaces, no gradient, blur, or shadow), SHALL send no request to the Kano_API, SHALL set and read no cookie, and SHALL read no environment variable."
+- R18.21 after: "THE Footer SHALL use only the V17 visual design tokens of `guidelines/kano_design_style_guide.md` and Requirement 52 (River_Glass surface, `Fraunces` wordmark and `Plus Jakarta Sans` UI text, theme-aware ink and border tokens, and organic radii), SHALL send no request to the Kano_API, SHALL set and read no cookie, and SHALL read no environment variable." (V1 to V16 text preserved in marker.)
+- R38.20 before: "THE Welcome_Page SHALL follow the Kano design system in `guidelines/design-system.md`: the Inter font in the weights 400, 500, and 600 only, only the defined color, radius (`rounded-md` and `rounded-lg`), and spacing tokens, flat surfaces with 1 px `line` borders and no gradient, blur, or glass effect, and no drop shadow except the design-system overlay shadow (`shadow-overlay`), ..."
+- R38.20 after: "THE Welcome_Page SHALL follow the Kano visual language in `guidelines/kano_design_style_guide.md` and Requirement 52: `Fraunces` for the hero display headline and section headings, `Plus Jakarta Sans` for body and UI text, River_Glass frosted surfaces with `--surface-border`, top inner highlight, and `--shadow-rest` (with `--shadow-buoy` and `--accent-cedar` border on the dragged preview Card of criterion 18), organic border radii (`rounded-full`, `rounded-3xl`, `rounded-[32px]`), full support for all three Environment_Moods (`morning`, `pine`, `dusk`), ..." (V1 to V16 text preserved in marker.)
+
+#### Design changes (`design.md`, now V17)
+- Version header bumped to V17 with a V17 change summary and section index.
+- Added decisions **D34 to D38** (CSS variable bridge for 3 moods + semantic tokens, `next/font/google` for `Fraunces` + `Plus Jakarta Sans`, `ThemeProvider`/`MoodSwitcher` with `localStorage` persistence, `AmbientWaterCanvas` with `prefers-reduced-motion`, buoyant drag physics as a pure presentation layer).
+- Added **V17 Design: Frontend Visual UI (B31 to B35)**: token & font setup (`globals.css`, `layout.tsx`), `lib/theme.ts` + `ThemeProvider` + `MoodSwitcher`, `AmbientWaterCanvas`, `lib/dragPhysics.ts` + buoyant drag layering, and full component/page visual refinement map preserving all functional invariants.
+- Added **Correctness Properties 95 to 98** (environment mood parsing & persistence, buoyant drag velocity tilt clamping, reduced-motion & non-interactive ambient canvas, V17 static token discipline).
+- Added **Testing Strategy: V17 additions**, **V17 additions to the Traceability Matrix**, **Part D: V17 notes**, and **V17 open issues (89 to 92)**.
+
+#### Tasks changes (`tasks.md`, now V17)
+- Version header bumped to V17. All existing tasks 1 to 86, their checkboxes, and waves 0 to 167 stay untouched as history.
+- Appended **V17 Tasks** (tasks **87 to 94**, all unchecked, frontend-only) covering: Phase 50 tokens/fonts/theme (`87.1`–`87.4`), Phase 51 ambient canvas & drag physics (`88.1`–`88.2`), Phase 52 shared primitives & shell (`89.1`–`89.2`), Phase 53 Welcome/Auth/Profile/Invite (`90.1`–`90.2`), Phase 54 Dashboard/Board/Kanban/Modals (`91.1`–`91.4`), Phase 55 Vitest unit & visual-token test updates (`92.1`–`92.3`), Phase 56 Playwright & frontend verification (`93.1`–`93.3`), and V17 final checkpoint (`94`).
+- Appended waves **168 to 178** to the Task Dependency Graph and added **V17 Notes**.
+
+#### Implementation changes
+- None. No code in `web/` or `app/` was modified in this spec-update step.
+
+#### Breaking changes
+- None (no backend, database, or API changes; no functional regressions).
+
+### Reason
+- Requested by the user to elevate Kano's frontend visual UI to the buoyant, calm, tactile river-glass visual language defined in `guidelines/kano_design_style_guide.md` while keeping all existing functionality intact and leaving the backend untouched.
+
+### Impact
+- Requirements: Glossary, 18.21, 38.20, and new Part J (Requirements 52 to 55).
+- Design: D34 to D38, B31 to B35, Properties 95 to 98, Testing Strategy V17, Traceability V17, Part D V17, Open issues 89 to 92.
+- Tasks: new pending frontend-only tasks 87 to 94 and waves 168 to 178.
+- Backend (`app/`): untouched.
+
+### Open points
+- Recorded as Design Open issues 89 to 92: brief SSR flash of `morning` before `localStorage` hydration when `dusk` is saved (89); updating flat-style visual assertions in `Footer.test.tsx` and `welcomePage.test.tsx` (90); native HTML5 DnD ghost image rotation limitations vs. pointer/touch drag tilt (91); coexistence of `guidelines/design-system.md` and `guidelines/kano_design_style_guide.md` since `guidelines/` is read-only for agent tasks (92).

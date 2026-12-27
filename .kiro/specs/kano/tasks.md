@@ -1,6 +1,6 @@
 # Implementation Plan: Kano
 
-**Version:** V16 (V16 appends tasks 71 to 86 for the multiple Card assignees (requirements 49 to 51, design A23 to A25, B28 to B30, D28 to D33, Properties 84 to 94): code, the manual Migration_Step for `card_assignees` (task 72), services, tests, documentation, and the manual release; all tasks 1 to 70.8 and their checkboxes are unchanged history; the waves 143 to 167 are appended to the Task Dependency Graph; V15 text follows) V15 (V15 adds task 70.7: the pinned dependencies move to the repository root `requirements.txt` and `app/requirements.txt` includes it, per Requirement 1 criterion 11 (V15); task 2.1 is kept as history; V14 text follows) V14 (V14 adds task 70.5 for the root `pyproject.toml` Vercel entrypoint and moves the manual redeploy checks of task 70 after it; V13 text follows) V13 (V13 adds task 70 for the backend Vercel deployment fix: remove the root `vercel.json`, add `.python-version`, and verify the function deploys; all earlier tasks and checkboxes are unchanged and task 22.1 is kept as history; V12 text follows) V12 (V12 adds tasks 57 to 69 for board rename and delete on the board page, the My Tasks deep link, the member and card counts on the Dashboard, and the run-first baseline with fully passing `pytest`, `npm test`, and `npx playwright test`, with no table change; V11 adds tasks 44 to 56 for the URGENT status and label colors, the overdue notification, the card checklist, workspace links, and the Manager role, with 9 tables; V10 relaxed the screenshot set of tasks 23.4 and 23.5 to at least three images in `docs/screenshots/`; V1 to V5 tasks 1 to 22.2 preserved as history; V6 tasks added as 25 to 33; V7 narrows task 33.1; V8 frontend-only tasks added as 34 to 39; V9 footer tasks added as 40 to 43)
+**Version:** V17 (V17 is frontend-only visual UI refinement based on `guidelines/kano_design_style_guide.md`: appends tasks 87 to 94 below task 86 for V17 design tokens, Fraunces and Plus Jakarta Sans typography, three Environment_Moods (`morning`, `pine`, `dusk`), Ambient_Water_Canvas, buoyant drag-and-drop visuals, cohesive visual restyling of all shared components/pages/modals, and frontend tests, with zero backend changes; all tasks 1 to 86 and their checkboxes are unchanged history; waves 168 to 178 are appended to the Task Dependency Graph; V16 text follows) V16 (V16 appends tasks 71 to 86 for the multiple Card assignees (requirements 49 to 51, design A23 to A25, B28 to B30, D28 to D33, Properties 84 to 94): code, the manual Migration_Step for `card_assignees` (task 72), services, tests, documentation, and the manual release; all tasks 1 to 70.8 and their checkboxes are unchanged history; the waves 143 to 167 are appended to the Task Dependency Graph; V15 text follows) V15 (V15 adds task 70.7: the pinned dependencies move to the repository root `requirements.txt` and `app/requirements.txt` includes it, per Requirement 1 criterion 11 (V15); task 2.1 is kept as history; V14 text follows) V14 (V14 adds task 70.5 for the root `pyproject.toml` Vercel entrypoint and moves the manual redeploy checks of task 70 after it; V13 text follows) V13 (V13 adds task 70 for the backend Vercel deployment fix: remove the root `vercel.json`, add `.python-version`, and verify the function deploys; all earlier tasks and checkboxes are unchanged and task 22.1 is kept as history; V12 text follows) V12 (V12 adds tasks 57 to 69 for board rename and delete on the board page, the My Tasks deep link, the member and card counts on the Dashboard, and the run-first baseline with fully passing `pytest`, `npm test`, and `npx playwright test`, with no table change; V11 adds tasks 44 to 56 for the URGENT status and label colors, the overdue notification, the card checklist, workspace links, and the Manager role, with 9 tables; V10 relaxed the screenshot set of tasks 23.4 and 23.5 to at least three images in `docs/screenshots/`; V1 to V5 tasks 1 to 22.2 preserved as history; V6 tasks added as 25 to 33; V7 narrows task 33.1; V8 frontend-only tasks added as 34 to 39; V9 footer tasks added as 40 to 43)
 
 ## Overview
 
@@ -2687,7 +2687,18 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
     { "id": 164, "tasks": ["82"] },
     { "id": 165, "tasks": ["84"] },
     { "id": 166, "tasks": ["85"] },
-    { "id": 167, "tasks": ["86"] }
+    { "id": 167, "tasks": ["86"] },
+    { "id": 168, "tasks": ["87.1", "87.3", "88.2"] },
+    { "id": 169, "tasks": ["87.2", "87.4"] },
+    { "id": 170, "tasks": ["88.1", "89.1"] },
+    { "id": 171, "tasks": ["89.2"] },
+    { "id": 172, "tasks": ["90.1", "90.2", "91.1"] },
+    { "id": 173, "tasks": ["91.2", "91.3", "91.4"] },
+    { "id": 174, "tasks": ["92.1", "92.2", "92.3"] },
+    { "id": 175, "tasks": ["93.1"] },
+    { "id": 176, "tasks": ["93.2"] },
+    { "id": 177, "tasks": ["93.3"] },
+    { "id": 178, "tasks": ["94"] }
 
   ]
 }
@@ -3272,3 +3283,162 @@ Kano is built backend first, then frontend, as the user ordered. Phases: 0 found
 - Test sub-tasks: the earlier task lists mark no test sub-task optional (the first notes state that all test sub-tasks are required), and Requirement 51 states the tests as SHALL criteria, so the V16 test sub-tasks carry no `*` postfix. This follows the existing convention instead of the request to mark them optional; see the notes to the user. If optional marking is wanted, add the postfix to 74.2 to 74.13, 78.2 to 78.10, and 79.2 to 79.3.
 - Known inconsistencies and gaps found while planning (the specification documents were not edited): (1) Requirement 1 criterion 5 and the design name the module `app/permissions.py`, but the repository has the package `app/permissions/` (`helpers.py`, `__init__.py`); task 71.4 changes the package and the requirement text still needs the package form. (2) Requirement 3 criterion 12 covers only the development and test databases, but a deployed database with assigned Cards needs the same migration; task 84 does it from the design Part D V16 notes and Open issue 85, and no criterion states it. (3) The migration downgrade is unspecified (Open issue 85); task 72.2 asks the user to decide. (4) R11.23 (guest gets 403) and R49.8 (a request with `assignee_id` gets 400) do not say which wins for a guest; task 71.3 follows the request lifecycle of the design (400, Open issue 79). (5) R24.11 and R46.4 open nothing for a Card that is not in the board state, but a Notification is most likely about a Card created after the page loaded (Open issue 84); tasks 76.5 and 78.9 follow the requirements. (6) R21.31 words the chip as "N more assignees", which is wrong for N = 1; tasks 77.2 and 78.5 follow it word for word (Open issue 88). (7) `guidelines/database.md` and the README state the old query count and the single assignee; an agent task never edits `guidelines/`, so the guideline edit is the manual task 81.4 and the README edit is task 81.1. (8) The repository has no Postman collection file, so task 83 is manual. (9) The existing frontend type is named `CardAssignee` (`web/lib/types.ts`), while the design names it `AssigneeRef`; task 76.1 renames it. (10) The Task Dependency Graph has no entry for tasks 70.1 to 70.8 (added in V13 to V15 without waves); V16 does not add them, and the pending manual tasks 70.2 to 70.8 stay outside the graph. (11) The Notes list "All test sub-tasks are required, not optional", which contradicts the request to mark the V16 test sub-tasks optional (see the test sub-task note above).
 - Wave ids: the new wave ids 143 to 167 are append-only, so they come after the V12 waves; see the Task Dependency Graph. Tasks that write the same file are in different waves (for example 73.2 and 73.6, because the Card delete cascade may live in `card_service.py`; 76.2, 76.3, and 77.3 touch different files in different waves).
+
+## V17 Tasks (Frontend Visual UI Refinement Only)
+
+**V17 revision (requirements V17, design V17, frontend only).** V17 refines the visual look and UI of `web/` based on `guidelines/kano_design_style_guide.md` (Requirements 52 to 55, amended Requirements 18.21 and 38.20, design D34 to D38 and B31 to B35, Properties 95 to 98) while preserving 100% of existing functionality and making **zero changes to `app/` (backend), database migrations, or API contracts**. All tasks 1 to 86, their checkboxes, and waves 0 to 167 stay untouched as history. Every V17 task reads `guidelines/frontend.md` and `guidelines/kano_design_style_guide.md` first (read-only: never modify `guidelines/`), keeps every file under `web/` at or below 300 lines (Requirement 30.6), uses one React component per file (G-FE-03), writes complete static Tailwind class strings (G-FE-15), uses zero `dangerouslySetInnerHTML` (G-FE-20), and preserves 44 px tap targets and 375–1920 px responsiveness.
+
+- [ ] 87. Phase 50 (V17): Design tokens, typography, and theme foundation (frontend only)
+  - [ ] 87.1 Update `web/app/globals.css` with V17 tokens, three Environment_Moods, River_Glass surfaces, and motion curves
+    - Define `:root, [data-theme="morning"]`, `[data-theme="pine"]`, and `[data-theme="dusk"]` CSS custom property blocks matching `guidelines/kano_design_style_guide.md` (`--bg-base`, `--surface-glass`, `--surface-glass-strong`, `--surface-border`, `--surface-highlight`, `--ink-primary`, `--ink-secondary`, `--ink-muted`, `--accent-cedar`, `--accent-cedar-soft`, `--accent-moss`, `--accent-amber`, `--shadow-rest`, `--shadow-buoy`, `--pill-active-bg`, `--pill-active-text`)
+    - Map existing Tailwind `@theme` semantic tokens (`canvas`, `surface`, `sunken`, `line`, `line-strong`, `field`, `ink`, `ink-muted`, `ink-subtle`, `primary-*`, `success*`, `warning*`, `danger*`, and all 8 `label-*` color pairs) to theme-aware CSS variables achieving >= 4.5:1 contrast in all three moods (including Dusk Paddle dark mode)
+    - Add V17 radii (`rounded-full`, `rounded-3xl`, `rounded-[32px]`), `.font-display`, `.tabular-nums`, `.river-glass`, `.river-glass-strong`, `.material-grain`, Paddle Stroke / Drift / Buoy Settle motion curves and keyframes, and `@media (prefers-reduced-motion: reduce)` overrides; keep `@source "../components";`, `@source "../hooks";`, and `@source "../lib";`
+    - _Requirements: 52.1, 52.2, 52.4, 52.5, 52.8, 53.3, 53.6_
+    - _Design: D34, B31_
+
+  - [ ] 87.2 Load `Fraunces` and `Plus Jakarta Sans` in `web/app/layout.tsx`
+    - Replace `Inter` with `Fraunces` (weights `300`, `400`, normal & italic, `--font-fraunces`) and `Plus_Jakarta_Sans` (weights `400`, `500`, `600`, `700`, `--font-jakarta`) via `next/font/google`
+    - Attach both font variables and `data-theme="morning"` on `<html>`, wrap children in `ThemeProvider`, and place `Header`, `main`, and `Footer` in a `relative z-10` layer without altering `AuthProvider` or cookie reading
+    - _Requirements: 52.2, 52.3, 52.7_
+    - _Design: D35, B31_
+    - Depends on: 87.1, 87.3
+
+  - [ ] 87.3 Create pure theme helpers (`web/lib/theme.ts`) and `ThemeProvider` (`web/components/shared/ThemeProvider.tsx`)
+    - `web/lib/theme.ts`: export `EnvironmentMood`, `ENVIRONMENT_MOODS`, `DEFAULT_MOOD`, `THEME_STORAGE_KEY`, `MOOD_META`, `parseMood`, `readStoredMood`, and `writeStoredMood` (with `try/catch` fallback to `"morning"` when `localStorage` is unavailable)
+    - `web/components/shared/ThemeProvider.tsx`: `'use client'` provider managing `mood` state, syncing `document.documentElement.dataset.theme` and `localStorage`, exporting `ThemeProvider` and `useTheme`; zero `fetch` calls and zero cookie writes
+    - _Requirements: 52.2, 52.7_
+    - _Design: D36, B32_
+
+  - [ ] 87.4 Create `MoodSwitcher` (`web/components/shared/MoodSwitcher.tsx`)
+    - Accessible pill segmented control (`role="radiogroup"`, `aria-label="Environment mood"`) switching between Morning Mist (`morning`), Riverbank Pine (`pine`), and Dusk Paddle (`dusk`) with `min-h-[44px] min-w-[44px]` tap targets, active pill styling (`--pill-active-bg` / `--pill-active-text`), and compact responsive labels that never cause horizontal overflow at 375 px
+    - _Requirements: 52.6, 54.8, 27.1, 27.6_
+    - _Design: D36, B32_
+    - Depends on: 87.3
+
+- [ ] 88. Phase 51 (V17): Ambient water canvas and buoyant drag physics (frontend only)
+  - [ ] 88.1 Create `AmbientWaterCanvas` (`web/components/shared/AmbientWaterCanvas.tsx`) and mount it in `web/app/layout.tsx`
+    - Full-viewport `<canvas aria-hidden="true" className="fixed inset-0 z-0 h-full w-full pointer-events-none" />` drawing gentle flowing sine-wave current lines, drifting radial caustic light patches, and concentric click ripples tinted to the active Environment_Mood
+    - Respect `prefers-reduced-motion: reduce` (render at most a static calm frame with no `requestAnimationFrame` loop or ripples); clean up animation frame, resize listener, and passive pointer listener on unmount
+    - _Requirements: 53.1, 53.2, 53.6_
+    - _Design: D37, B33_
+    - Depends on: 87.2, 87.3
+
+  - [ ] 88.2 Create pure buoyant drag physics helper (`web/lib/dragPhysics.ts`)
+    - Export `MAX_TILT_DEG = 10`, `VELOCITY_TILT_FACTOR = 0.75`, `clampDragTilt(vx: number): number` (clamps `vx * 0.75` to `[-10, 10]`, returns `0` for non-finite inputs), and `shouldAnimateDrag(reducedMotion: boolean): boolean`
+    - _Requirements: 53.4, 53.6_
+    - _Design: D38, B34_
+
+- [ ] 89. Phase 52 (V17): Visual refinement of shared primitives and global shell (frontend only)
+  - [ ] 89.1 Restyle shared primitives in `web/components/shared/`
+    - Update `BaseButton.tsx` (pill `rounded-full`, warm Cedar/Deep Current primary with `.material-grain`, River_Glass secondary, harmonized destructive, ghost; keep exact 4 variants, disabled semantics, and 44 px min tap targets), `BaseBadge.tsx` & `StatusBadge.tsx` (theme-aware pills with `tabular-nums`), `KanoMark.tsx` (warm Cedar Hull badge with matte grain), `BaseModal.tsx` (`river-glass-strong rounded-[32px]` with Paddle Stroke transition; keep portal, focus trap, Escape/backdrop close, and mobile viewport fit), `ConfirmDialog.tsx`, and `ErrorPanel.tsx`
+    - _Requirements: 54.1, 54.8, 18.1 to 18.12, 27.4 to 27.6_
+    - _Design: B35 (Shared primitives)_
+    - Depends on: 87.1
+
+  - [ ] 89.2 Restyle `Header`, `Footer`, `UserMenu`, `NotificationBell`, and `Toaster`
+    - Update `web/components/Header.tsx` (translucent `river-glass` bar, `Fraunces` brand wordmark, integrate `MoodSwitcher`, preserve single `"Kano"` logo link via `logoTarget` and auth-gated nav), `web/components/Footer.tsx` (`river-glass` bar, `Fraunces` wordmark, preserve attribution text, GitHub/LinkedIn `target="_blank" rel="noopener noreferrer"`, and 44 px links), `UserMenu.tsx`, `NotificationBell.tsx` (`tabular-nums` badge), and `Toaster` styling in `layout.tsx`
+    - Supersedes the V8/V9 flat-surface styling of tasks 34.x and 40.x (they stay as history)
+    - _Requirements: 54.2, 54.8, 18.13 to 18.21, 27.11, 27.12_
+    - _Design: B35 (Global shell)_
+    - Depends on: 87.4, 89.1
+
+- [ ] 90. Phase 53 (V17): Visual refinement of Welcome, Auth, Profile, and Invite pages (frontend only)
+  - [ ] 90.1 Restyle the Welcome page (`web/components/welcome/*`)
+    - Apply `Fraunces` light/italic display hero typography, gentle Drift eyebrow badge, `river-glass rounded-3xl` feature cards, `river-glass-strong` decorative board preview with buoyant dragged preview Card (`shadow-buoy` + cedar border), and `river-glass rounded-[32px]` bottom CTA panel
+    - Preserve exact section order, `WELCOME_COPY`/`FEATURES` text, 5 navigation actions, `aria-hidden` preview + `tabindex="-1"` scroller, zero API calls, and Property 60 (`findForbiddenClaims`)
+    - Supersedes the V8 flat-surface styling of task 35.x (stays as history)
+    - _Requirements: 54.3, 38.1 to 38.21, 27.9, 27.10_
+    - _Design: B35 (Welcome page)_
+    - Depends on: 89.1, 89.2
+
+  - [ ] 90.2 Restyle `/login`, `/register`, `/profile`, and `/invite/[token]`
+    - Update page wrappers and `LoginForm.tsx`, `RegisterForm.tsx`, `ProfileForm.tsx`, and `InviteJoinCard.tsx` with centered `river-glass-strong rounded-[32px]` cards, `Fraunces` headings, refined tactile form inputs with cedar/amber focus rings, and zero functional changes to validation, `next` redirects, read-only email, password change, or invite join/404 states
+    - _Requirements: 54.4, 54.8, 19.1 to 19.12, 26.1 to 26.8, 37.18 to 37.20_
+    - _Design: B35 (Auth, Profile, Invite)_
+    - Depends on: 89.1, 89.2
+
+- [ ] 91. Phase 54 (V17): Visual refinement of Dashboard, Board Detail, Kanban, and Modals (frontend only)
+  - [ ] 91.1 Restyle Dashboard (`web/app/(boards)/page.tsx`, `BoardList.tsx`, `CreateBoardModal.tsx`)
+    - Apply `Fraunces` page heading, buoyant `river-glass rounded-3xl` board cards with subtle hover lift (`-translate-y-1`, `shadow-buoy`), and `tabular-nums` member/card counts; preserve single `<Link>` per board card, `formatCount`, `Board_Patches`, and empty/error retry states
+    - _Requirements: 54.5, 20.1 to 20.10, 47.11 to 47.13_
+    - _Design: B35 (Dashboard)_
+    - Depends on: 89.1, 89.2
+
+  - [ ] 91.2 Restyle Board Detail shell, toolbar, search, members, invite links, and analytics
+    - Update `BoardView.tsx`, `BoardToolbar.tsx`, `CardSearchInput.tsx`, `MemberPanel.tsx`, `MemberList.tsx`, `AddMemberForm.tsx`, `RoleSelect.tsx`, `InviteLinksPanel.tsx`, `InviteLinkRow.tsx`, `AnalyticsView.tsx`, `BoardAccessMessage.tsx`, `RenameBoardModal.tsx`, and `DeleteBoardControl.tsx` with River_Glass surfaces, `Fraunces` board title, `tabular-nums` analytics numbers, and a single themed `1px` `role="separator"` between toolbar and columns; keep `BoardView.tsx` at or below 300 lines and preserve all `can(role, action)` gating and deep-link behavior
+    - _Requirements: 54.6, 54.8, 21.1 to 21.32, 37.15 to 37.17, 43.13 to 43.15, 45.1 to 45.14_
+    - _Design: B35 (Board & Kanban)_
+    - Depends on: 89.1, 89.2
+
+  - [ ] 91.3 Restyle Kanban columns/cards and layer buoyant drag-and-drop visuals
+    - Update `KanbanColumn.tsx`, `ColumnHeader.tsx`, `AddColumnForm.tsx`, `CardItem.tsx`, `CardMetaRow.tsx`, `AddCardForm.tsx`, and `AssigneeAvatarStack.tsx` with `river-glass rounded-3xl` columns and cards, `tabular-nums` checklist/link/date metadata, subtle hover buoyancy, and cedar drop-zone halo
+    - Layer buoyant drag visuals (grab scale `1.035`, `-4px` lift, `--shadow-buoy`, `--accent-cedar` border, `clampDragTilt(vx)` velocity tilt when reduced motion is off, soft wake rings, and Buoy Settle release transition) over `useDragAndDrop.ts` without modifying FLOAT ordering (`lib/order.ts`), optimistic update timing, error revert, touch 300 ms long-press/panning, or guest drag disabling
+    - _Requirements: 53.4, 53.5, 53.6, 54.6, 22.1 to 22.19, 27.3, 27.8_
+    - _Design: D38, B34, B35 (Board & Kanban)_
+    - Depends on: 88.2, 89.1, 89.2
+
+  - [ ] 91.4 Restyle CardDetailModal, checklists, links, comments, notifications, and My Tasks
+    - Update `CardDetailModal.tsx`, `CardDetailForm.tsx`, `StatusSelect.tsx`, `AssigneeMultiSelect.tsx`, `ChecklistSection.tsx`, `ChecklistItemRow.tsx`, `AddChecklistForm.tsx`, `LinksSection.tsx`, `LinkRow.tsx`, `LinkForm.tsx`, `CommentList.tsx`, `CommentItem.tsx`, `CommentForm.tsx`, `NotificationList.tsx`, and `MyTasksList.tsx` with `river-glass` / `river-glass-strong` surfaces, organic radii, `Fraunces` section titles, and `tabular-nums` timestamps/progress; preserve all API calls, optimistic checklist toggles, comment ownership rules, overdue list, and Notification Card_Deep_Link navigation
+    - _Requirements: 54.7, 54.8, 23.1 to 23.25, 24.1 to 24.12, 25.1 to 25.8, 40.10 to 40.15, 41.12 to 41.17, 42.11 to 42.16_
+    - _Design: B35 (Card Modal, Notifications, My Tasks)_
+    - Depends on: 89.1, 89.2
+
+- [ ] 92. Phase 55 (V17): Frontend unit tests and visual-token test updates (Vitest)
+  - [ ] 92.1 Write `web/__tests__/v17Theme.test.tsx`
+    - fast-check property test over `parseMood` for arbitrary inputs; `readStoredMood`/`writeStoredMood` round-trip and throwing `localStorage` fallback; `ThemeProvider` + `MoodSwitcher` in `Header` updates `document.documentElement.dataset.theme` (`morning`, `pine`, `dusk`), persists to `localStorage`, sends zero `fetch` calls, and writes zero cookies
+    - Property test: **Property 95: Environment mood parsing and persistence**
+    - **Validates: Requirements 52.2, 52.6, 52.7, 55.1**
+    - _Requirements: 52.2, 52.6, 52.7, 55.1_
+    - _Design: Correctness Property 95, Testing Strategy V17 additions_
+    - Depends on: 87.3, 87.4, 89.2
+
+  - [ ] 92.2 Write `web/__tests__/v17DragPhysics.test.ts` and `web/__tests__/v17AmbientCanvas.test.tsx`
+    - fast-check property test over `clampDragTilt(vx)` (bounds `[-10, 10]`, sign preservation, `0` for `NaN`/`±Infinity`) and `shouldAnimateDrag`
+    - `AmbientWaterCanvas` test: renders `<canvas aria-hidden="true">` with `pointer-events-none`, starts zero `requestAnimationFrame` loops when `prefers-reduced-motion: reduce` matches, and cleans up listeners/frames on unmount
+    - Property tests: **Property 96: Buoyant drag velocity tilt clamping**, **Property 97: Reduced-motion and non-interactive ambient canvas**
+    - **Validates: Requirements 53.1, 53.2, 53.4, 53.6, 55.1**
+    - _Requirements: 53.1, 53.2, 53.4, 53.6, 55.1_
+    - _Design: Correctness Properties 96 and 97, Testing Strategy V17 additions_
+    - Depends on: 88.1, 88.2
+
+  - [ ] 92.3 Update existing visual-token unit tests (`Footer.test.tsx`, `welcomePage.test.tsx`, `tailwind-sources.test.ts`)
+    - Update flat-style assertions in `Footer.test.tsx` and `welcomePage.test.tsx` to match V17 River_Glass & buoyant shadow tokens while keeping every functional, accessibility, no-fetch, no-cookie, and Property 60 (`findForbiddenClaims`) assertion intact
+    - Extend `tailwind-sources.test.ts` to assert all three `[data-theme]` mood blocks in `globals.css` alongside `@source` directives and static `STATUS_STYLE`/`LABEL_CLASS` strings
+    - Property test: **Property 98: V17 static token discipline**
+    - Supersedes the V8/V9 flat-token assertions of tasks 37.2 and 40.5 (they stay as history)
+    - **Validates: Requirements 52.4, 52.8, 55.2**
+    - _Requirements: 52.4, 52.8, 55.2, 18.21, 38.20_
+    - _Design: Correctness Property 98, Testing Strategy V17 additions_
+    - Depends on: 89.2, 90.1, 91.4
+
+- [ ] 93. Phase 56 (V17): Playwright E2E checks and full frontend verification
+  - [ ] 93.1 Create `web/e2e/v17ThemeAndUi.spec.ts` and extend the no-literal-credentials check
+    - Verify mood switching (`morning` -> `pine` -> `dusk`) updates `data-theme` and persists across reload on `/welcome` and Dashboard; verify zero horizontal document scroll and >= 44 px tap targets at 375 px and 1920 px on `/welcome`, `/`, and a board page; credentials only via `requireCredentials()`, zero `waitForTimeout`; include `v17ThemeAndUi.spec.ts` in the credentials scan
+    - _Requirements: 55.3, 33.6, 33.10, 33.12, 27.1, 27.6_
+    - _Design: Testing Strategy V17 additions (Playwright), Correctness Property 58_
+    - Depends on: 92.1, 92.2, 92.3
+
+  - [ ] 93.2 Run `npm test`, `npm run build`, and repository hygiene checks
+    - From `web/` run `npm test` and `npm run build`; from repository root run `scripts/check_file_size.py` over `web/`, `scripts/check_repo_hygiene.py`, and `scripts/check_readme_links.py`; verify zero files under `app/` were modified; fix any failure at its cause without deleting or weakening any test
+    - _Requirements: 55.4, 30.6, 32.10, 35.1_
+    - _Design: Testing Strategy V17 additions_
+    - Depends on: 93.1
+
+  - [ ] 93.3 [MANUAL] Run `npx playwright test` and verify visual polish across all three moods
+    - NOT executed by the agent. With the local stack running (or against deployed `kano-web`), run `npx playwright test` (desktop & mobile) and confirm all specs pass; manually inspect Morning Mist, Riverbank Pine, and Dusk Paddle at 375 px and 1920 px for contrast, frosted River_Glass depth, typography (`Fraunces` + `Plus Jakarta Sans`), Ambient_Water_Canvas ripples, and buoyant card drag feel
+    - _Requirements: 55.3, 52.2, 53.4, 54.1 to 54.8_
+    - _Design: Testing Strategy V17 additions, Part D V17 notes_
+    - Depends on: 93.2
+
+- [ ] 94. V17 final checkpoint
+  - Confirm `npm test`, `npm run build`, `scripts/check_file_size.py`, `scripts/check_repo_hygiene.py`, and Playwright checks pass with exit code 0, every file in `web/` is <= 300 lines, and zero backend files (`app/`) were modified
+  - Depends on: 93.3
+  - _Requirements: 52 to 55_
+
+## V17 Notes
+
+- V17 scope: **frontend visual UI refinement only** (`web/`). Zero backend (`app/`), database, migration, or OpenAPI changes.
+- History rule: tasks 1 to 86, their checkboxes, and waves 0 to 167 are unchanged history. New tasks 87 to 94 are appended below task 86, all unchecked, with waves 168 to 178 appended to the Task Dependency Graph.
+- Manual V17 task: `93.3` (Playwright run against live/local stack and visual inspection across all three Environment_Moods).
+- Property coverage (95 to 98): 95 in `92.1`; 96 and 97 in `92.2`; 98 in `92.3`. Older properties preserved: 58 in `93.1`, 60 in `90.1` and `92.3`.
+- Requirement coverage: R52 -> 87.1 to 87.4, 92.1, 92.3 · R53 -> 88.1, 88.2, 91.3, 92.2 · R54 -> 89.1, 89.2, 90.1, 90.2, 91.1 to 91.4 · R55 -> 92.1 to 92.3, 93.1 to 93.3, 94 · amended R18.21 -> 89.2, 92.3 · amended R38.20 -> 90.1, 92.3.
